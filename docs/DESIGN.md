@@ -532,10 +532,14 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   write the words and set that attribute. Over a date stands the day in words, which the caller writes; the browser's
   own field shows while it is empty, and while it has the focus where a pointer can hover. On a page without React the
   server leaves the words empty and the script writes them, at load and at each change: words from the server would
-  stay when somebody changes the day before the script runs. The words leave the browser's calendar button free, but
-  not in a window under 372 px, where they need the place. They wrap and the box grows with them, and the room for the
-  button grows with large text only as the button does. With text at 200 % and two fields side by side on a phone, a
-  long month is wider than its place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in
+  stay when somebody changes the day before the script runs. At the right edge of a date stands a small calendar of
+  our own, the same in every browser: 20 px, 28 px with text at 200 %, in the ink of the text, also while the field is
+  empty or has the focus. It is a picture, hidden from a screen reader, and presses go through it. Chromium's own
+  button keeps its place under it, its press and its Tab stop, and has no picture; Firefox's lies covered. The words
+  and the mark share a line where it holds both, and where it does not the mark gives its place to the words: their
+  own width decides, and no width of the window. At the usual text size every day has room beside the mark from a page
+  of 300 px on. The words wrap and the box grows with them. With text at 200 % and two fields side by side on a phone,
+  a long month is wider than its place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in
   a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 - **Strip**: the purchases still held, one stripe each, the oldest at the left, with the `line` that explains it. Above

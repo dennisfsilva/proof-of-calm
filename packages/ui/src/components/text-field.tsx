@@ -1,3 +1,4 @@
+import { CalendarIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { WithClassName } from '#lib/types';
 import { cn } from '#lib/utils';
@@ -7,22 +8,36 @@ import { cn } from '#lib/utils';
 // their ids, writes the words and the error, and sets `aria-invalid`. So the places of both are always there, hidden
 // while empty, and `aria-invalid` alone draws a wrong field.
 //
-// A date's words lie over the browser's own field in one grid cell, in the flow, so the box grows with them. They
-// cover its text and leave its border and its calendar free; presses go through them. The places are those of the
-// input's text: its padding and its border of 1.25 px. A wrong field's border is 2 px, shadow included.
+// A date's words and its small calendar lie over the browser's own field in one grid cell, in the flow, so the box
+// grows with the words. They cover its text and leave its border free; presses go through them. The places are those
+// of the input's text: its padding and its border of 1.25 px. A wrong field's border is 2 px, shadow included.
 // The padding is the drawing's 14 px and grows with the text, but not past 6 % of the field: in a narrow box Chromium
 // cuts the first digit of its own date, and "31/12/2026" then reads as another real day.
+//
+// The small calendar is ours in every browser, since a phone's draws none and each of the others another one. It is a
+// picture and no button. Chromium's own button keeps its place under it, its press and its Tab stop. It loses only its
+// picture, and its ring goes round ours. Firefox's cannot be reached by a page's styles, so there the mark's part covers
+// it with the ground, and the box shows the focus.
 //
 // Chromium's calendar button takes the focus inside the input, which then matches `:focus-within` and neither `:focus`
 // nor `:focus-visible`. So `:focus-within` marks the box and hides the words, and the box names the whole line itself.
 
 const INPUT =
-  'peer col-start-1 row-start-1 min-h-action w-full min-w-0 appearance-none rounded-control border-[1.25px] border-line-2 bg-background px-[clamp(14px,6%,0.875rem)] text-left text-body text-ink placeholder:text-ink-3 placeholder:opacity-100 focus-within:border-ink focus-within:outline-[1.5px] focus-within:outline-ink focus-within:outline-solid focus-within:outline-offset-0 aria-invalid:border-ink aria-invalid:shadow-[inset_0_0_0_0.75px_var(--ink)] forced-colors:aria-invalid:border-2 [&::-webkit-date-and-time-value]:text-left';
+  'peer col-start-1 row-start-1 min-h-action w-full min-w-0 appearance-none rounded-control border-[1.25px] border-line-2 bg-background px-[clamp(14px,6%,0.875rem)] text-left text-body text-ink placeholder:text-ink-3 placeholder:opacity-100 focus-within:border-ink focus-within:outline-[1.5px] focus-within:outline-ink focus-within:outline-solid focus-within:outline-offset-0 aria-invalid:border-ink aria-invalid:shadow-[inset_0_0_0_0.75px_var(--ink)] forced-colors:aria-invalid:border-2 [&::-webkit-calendar-picker-indicator]:bg-none [&::-webkit-calendar-picker-indicator]:outline-offset-[5px] [&::-webkit-date-and-time-value]:text-left';
 
-// The room at the right is the drawing's 42 px, until large text makes the browser's calendar button need more.
-// Under a finger the day is turned on a wheel and not typed, so there the words stay and turn with it.
+// The words and the mark share a line while it holds both. Where it does not, the mark's part goes to a line of its
+// own, which has no height, and its cut hides the mark: so the words' own width decides, at any text size, and no
+// width of the window. Under a finger the day is turned on a wheel and not typed, so there the words stay and turn
+// with it; the mark always stays.
+const OVER =
+  'pointer-events-none col-start-1 row-start-1 mx-[calc(clamp(14px,6%,0.875rem)+1.25px)] my-[2.25px] flex min-w-0 flex-wrap content-center text-body text-ink leading-[1.25] forced-colors:peer-disabled:text-[GrayText] [@media(hover:hover)]:peer-focus-within:[&>:first-child]:invisible';
+
+// Their shadow covers what the browser writes between them and the mark. While empty they keep the line's height,
+// which the mark stands in.
 const WORDS =
-  'pointer-events-none col-start-1 row-start-1 my-[2.25px] mr-[calc(max(42px,clamp(14px,6%,0.875rem)+--spacing(4.5))+1.25px)] ml-[calc(clamp(14px,6%,0.875rem)+1.25px)] flex min-w-0 items-center bg-background py-0.5 text-body text-ink leading-[1.25] wrap-anywhere empty:hidden max-[372px]:mr-[7.25px] [@media(hover:hover)]:peer-focus-within:invisible';
+  'mr-[-8px] min-w-0 flex-auto bg-background py-0.5 shadow-[8px_0_0_var(--background)] wrap-anywhere empty:invisible empty:min-h-[calc(1lh+--spacing(1))]';
+const MARK =
+  'relative w-[calc(28px+--spacing(2))] flex-none self-stretch overflow-hidden bg-clip-content pl-[8px] [@supports(-moz-appearance:none)]:bg-background';
 
 type TextFieldProps = Omit<WithClassName<ComponentProps<'input'>>, 'id'> & {
   /** Names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. */
@@ -66,8 +81,16 @@ function TextField({
           {...props}
         />
         {type === 'date' && (
-          <span id={`${id}-words`} aria-hidden="true" className={WORDS}>
-            {words}
+          <span aria-hidden="true" className={OVER}>
+            <span id={`${id}-words`} className={WORDS}>
+              {words}
+            </span>
+            <span className={MARK}>
+              <CalendarIcon
+                strokeWidth={1.9}
+                className="absolute inset-y-0 right-0 my-auto size-[calc(12px+--spacing(2))]"
+              />
+            </span>
           </span>
         )}
       </div>
