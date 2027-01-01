@@ -184,7 +184,11 @@ at most 12 % of it, which `PageMain` in `apps/web/src/site/page.tsx` sets), `tex
 20 px, then 25 px, and never larger than the title), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
 section in it: 26 px, then 32 px, and at most a tenth of the window, so with larger text it stays under the title); the last six grow from 900 px.
 A heading of the second level in a long text has no step of its own: 19 px, then 21 px (`Subheading` in
-`apps/web/src/site/long-text.tsx`). A word
+`apps/web/src/site/long-text.tsx`). The landing page takes none of these for its headings. Its headline follows the
+window on a phone (11 %, and 13.2 % in Portuguese, whose words are shorter) up to 50 px and 60 px; beside the second column it
+follows what the column leaves of the page, up to 84 px and 96 px, so its longest line is never cut
+(`apps/web/src/site/landing/first.tsx`). The headings of its parts are 34 px, then 46 px, and at most a tenth of the window,
+or what their longest word leaves them in the left column (`part.tsx` beside it). A word
 of a section's heading or of a fold's question that is still wider than its line at 320 px with text at 200 % (such as «Responsabilidade»)
 carries a soft hyphen at a syllable, written as an escape in the message, and no other word does. Such a word is a box of its own
 (`unbroken`, in the same file): at every width of the page it goes to the next line whole, and breaks at its soft hyphen only where it is
@@ -660,6 +664,13 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
 
 **Six parts belong to the public site alone**, and stand beside its pages:
 
+- **The first screen of the landing page** (`apps/web/src/site/landing/first.tsx`): it ends where the window does, and
+  in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
+  opens, or beside them from 900 px while the page leaves room for both columns in the size of its text. Under them
+  three lines say what a stripe is and speak of the one that stands up, and the strip takes the height that is left, 128 px at the least with
+  the room of its raised stripe (204 px from 900 px). Out of sight stand the longest two sentences any stripe has, so the strip will not move
+  when another is spoken of. With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
+  the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion.
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
@@ -782,7 +793,8 @@ items only (an item wider than the line wraps inside its own box) and no line st
 The header holds the mark and the name, one link to the front page, then the links "This site": Pricing, Help and the
 other language, and under 900 px without Help, which a phone has in the foot. They wrap under the name when the text is
 large, and in English on a window narrower than 334 px. The foot holds the motto, on the pages that `docs/UX.md` §3
-names, then what Proof of Calm is not, then the links "For the tax return" and "More pages". From 900 px the links stand
+names, then what Proof of Calm is not, then the links "For the tax return" and "More pages". A page that has the two
+tools just above its foot, as the landing page, goes without the first of the two rows (`tools`). From 900 px the links stand
 at the right of the motto, and go under it as a whole, still at the right, where larger text leaves no room for its
 longest sentence.
 Nothing stands between two links but room, and each is a target of 44 × 44 px: a link has 8 px of its own at each side,

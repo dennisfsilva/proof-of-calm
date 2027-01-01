@@ -49,6 +49,7 @@ import { GuidePage, guideDescription } from './guide';
 import { headAssets } from './head';
 import { HelpPage } from './help';
 import { KeepPage } from './keep';
+import { LandingPage } from './landing/landing';
 import { SiteLayout } from './layout';
 import { legalValues } from './legal';
 import { longDate } from './long-date';
@@ -139,9 +140,9 @@ export function sitePages(data: SiteData): SitePage[] {
   ];
 }
 
-/** A page under /en/ or /pt/, whose prefix gives its language. */
-const prefixed = (name: SitePage) => name.startsWith('en/') || name.startsWith('pt/');
-const prefixLanguage = (name: SitePage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
+/** A page at /en or /pt or under one of them, whose prefix gives its language. */
+const prefixed = (name: SitePage) => /^(en|pt)(\/|$)/.test(name);
+export const languageAt = (name: string): 'en' | 'pt-PT' => (/^pt(\/|$)/.test(name) ? 'pt-PT' : 'en');
 /** Not a page of the table, nor the UK page or the one for a wrong address, which have a prefix and no address of their own. */
 export const isPublic = (name: SitePage): name is PublicPage =>
   prefixed(name) && !BUILT.has(name) && name !== 'pt/404' && name !== 'pt/not-available';
@@ -167,7 +168,7 @@ function publicPage(
     </SiteLayout>
   );
   const common = { canonical: `/${name}` };
-  const language = prefixLanguage(name);
+  const language = languageAt(name);
   if (name === 'en/record' || name === 'pt/record') {
     return { ...common, ...recordPage({ countries, coins, recordable, today, islands, language }) };
   }
@@ -263,9 +264,16 @@ const answered = (answer: 'yes' | 'no'): Rendered => {
 type Look = (language: PageLanguage, data?: SiteData) => Rendered;
 /**
  * The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. The
- * guide and the two answers may have a row here without being built, so that they come and leave by the table alone.
+ * landing page, the guide and the two answers may have a row here without being built, so that they come and leave by the
+ * table alone.
  */
-const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes' | 'answer-no', Look>> = {
+const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'landing' | 'guide' | 'answer-yes' | 'answer-no', Look>> = {
+  landing: (language, data) => {
+    if (data === undefined) throw new Error('the landing page renders from the loaded site data');
+    const t = siteTranslator('landing', language);
+    const body = <LandingPage language={language} data={data} />;
+    return { title: t('title'), description: t('description'), look: 'site', page: 'landing', body };
+  },
   pricing: (language) => {
     const description = siteTranslator('pricing', language)('description');
     const title = siteTranslator('site', language)('frame.pricing');
@@ -334,9 +342,9 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
   // 2026-12-09), as a pt-PT legal page's and the UK page's do, and `/` is English alone; every other site page is
   // English unless asked for in another language.
   const english = name === 'index' || name === 'not-available';
-  const language = prefixed(name) ? prefixLanguage(name) : english ? 'en' : (asked ?? 'en');
+  const language = prefixed(name) ? languageAt(name) : english ? 'en' : (asked ?? 'en');
   if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
-  if (name === 'not-available' || name === 'pt/not-available') return notAvailableHtml(prefixLanguage(name));
+  if (name === 'not-available' || name === 'pt/not-available') return notAvailableHtml(languageAt(name));
   // The public pages, the home page and the Risk disclosure read the site data; the other pages read nothing.
   const fromData = (render: (loaded: SiteData) => Rendered) => {
     if (data === undefined) throw new Error(`${name} renders from the loaded site data`);
