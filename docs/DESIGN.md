@@ -668,8 +668,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
   opens, or beside them from 900 px while the page leaves room for both columns in the size of its text. Under them
   three lines say what a stripe is and speak of the one that stands up, and the strip takes the height that is left, 128 px at the least with
-  the room of its raised stripe (204 px from 900 px). Out of sight stand the longest two sentences any stripe has, so the strip will not move
-  when another is spoken of. With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
+  the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, made on the day of the build.
+  With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
   the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion.
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
