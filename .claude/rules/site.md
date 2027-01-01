@@ -57,10 +57,12 @@ Rules and the tool that checks each:
   days of the three samples are fixed in their data and the daily rebuild never moves them. Which day
   each age and each picture is counted to: `docs/UX.md` §3. The answer's shade and ruler change with its words, always together (`showAnswer` in
   `apps/web/src/site/islands/landing-answer.ts`).
-- **The strips of the landing page get their purchases and sentences from a `<template>` after each**
-  (`apps/web/src/site/landing/strip-data.tsx`, read by `apps/web/src/site/islands/landing-strips.ts`; the test beside the
-  first compares what the script says with the app's own functions). The words of a read stripe stand in the same cell as
-  the text at rest (`apps/web/src/site/islands/readout.ts`), and nothing under them moves but for the one line `docs/UX.md` §3 allows (`apps/web/e2e/landing-strips.spec.ts`).
+- **The strips and charts of the landing page get their data and sentences from a `<template>` after each**
+  (`strip-data.tsx` and `chart-data.tsx` in `apps/web/src/site/landing/`, read by `landing-strips.ts` and `landing-charts.ts` in
+  `apps/web/src/site/islands/`; the test beside each of the first two compares what the script says with the app's own functions).
+  The words of a read stripe or day stand in the same cell as the text at rest, one voice at a time
+  (`apps/web/src/site/islands/readout.ts`), and nothing under them moves but for the one line `docs/UX.md` §3 allows
+  (`landing-strips.spec.ts` and `landing-charts.spec.ts` in `apps/web/e2e/`).
 - **The landing page's island has one day.** `apps/web/src/site/islands/landing.ts` reads it (`pageToday`) and hands it
   to each module it starts, every one in a task of its own, and reads it again when the reader comes back to the page: on
   another day each module counts anew (`CountTo`); a part of the page that moves is a module beside it and a line

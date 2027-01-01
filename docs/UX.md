@@ -116,7 +116,12 @@ paid. That place has the height of the longest words from the start, so nothing 
 size in a window under 360 px it may grow once by a line. Without the script the strips are drawn, with fewer years named
 and wider gaps on a computer, and name each purchase in a list.
 
-**Not there yet**: the charts answer no finger and offer no other range. The day a purchase turns 365 days old, and the
+The chart of a sample is read the same way, and its day stands in the same place: what the purchases were worth that day,
+how much more or less that was than what had been invested, and over how many purchases. That is the sentence of the app's
+chart (§7). Only one of the two pictures speaks: when the other is read, the first goes back to rest, and the text at
+rest comes back once nobody reads. Without the script the chart is a picture with a name, and on paper it always is one.
+
+**Not there yet**: the charts offer no range but the whole record. The day a purchase turns 365 days old, and the
 rule, wait for the words of Portugal's profile (#874), which the owner merges. Near the foot stand What to keep and the
 guide to tax.
 

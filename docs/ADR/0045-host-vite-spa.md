@@ -2115,7 +2115,7 @@ D8) once `PUBLISH.display` is on.
   - **It has one script**: the landing island (`apps/web/src/site/islands/landing.ts`), booted as
     the others are, counts the page's ages to the later of the day of the build and the reader's. It also answers for the
     date a reader gives in the page's one field, which stays unseen until the script is there, asks for nothing and keeps nothing.
-  - **That script also draws the four strips again and reads them** under a finger, a mouse or the keys. Its size stands in
+  - **That script also draws the four strips and the two charts again and reads them** under a finger, a mouse or the keys. Its size stands in
     `docs/ENGINEERING.md` §4.
   - **`/pt` is an address of its own now** and leaves the route for a wrong one. The build writes `en.html` and `pt.html`
     beside the folders `en/` and `pt/`, and `cleanUrls` answers `/en` and `/pt` with the files.
