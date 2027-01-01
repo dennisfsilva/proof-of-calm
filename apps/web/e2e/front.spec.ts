@@ -14,6 +14,16 @@ const LANGUAGES = [
     list: 'The sample’s purchases, oldest first',
     // Where the first screen ends at 320, 360 and 390 px: with the window where it fits, under it where it does not.
     ends: [843, 780, 844],
+    // The seven ages on 1 June 2035, in the page's order.
+    later: [
+      '15 years, 2 months',
+      '19 years, 6 months',
+      '17 years, 5 months',
+      '15 years, 5 months',
+      '13 years, 5 months',
+      '11 years, 5 months',
+      '9 years, 5 months',
+    ],
     description:
       'A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it. The record is kept on your own device, with no account.',
   },
@@ -22,6 +32,15 @@ const LANGUAGES = [
     title: 'Proof of Calm: a tua cripto, compra a compra',
     list: 'As compras do exemplo, da mais antiga à mais recente',
     ends: [873, 820, 844],
+    later: [
+      '15 anos e 2 meses',
+      '19 anos e 6 meses',
+      '17 anos e 5 meses',
+      '15 anos e 5 meses',
+      '13 anos e 5 meses',
+      '11 anos e 5 meses',
+      '9 anos e 5 meses',
+    ],
     description:
       'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens. O registo fica no teu dispositivo, sem conta.',
   },
@@ -31,6 +50,7 @@ const LANGUAGES = [
   description: string;
   list: string;
   ends: readonly number[];
+  later: readonly string[];
 }[];
 const FRONTS = LANGUAGES.flatMap((words) => {
   const path = pageLink('landing', words.language);
@@ -59,8 +79,8 @@ const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => firstScreen(page).locator('[data-slot="strip-picture"]');
 
-for (const { path, language, title, description, list, ends } of FRONTS) {
-  test(`${path} answers with the landing page, noindex, its strip named and no script`, async ({ page }) => {
+for (const { path, language, title, description, list, ends, later } of FRONTS) {
+  test(`${path} answers with the landing page, noindex, its strip named and one script`, async ({ page }) => {
     await page.addInitScript(recordCspViolations);
     const asked: { url: string; kind: string }[] = [];
     page.on('request', (request) => asked.push({ url: request.url(), kind: request.resourceType() }));
@@ -79,13 +99,15 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
     // No sitemap is written while no page is open (lib/site/indexing.ts), and then the answer is the 404 page.
     for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
       expect(await (await page.request.get(map)).text(), map).not.toContain(`proofofcalm.com${path}<`);
-    // A visit asks this site alone, for the document, its sheet, its fonts and its icons.
+    // A visit asks this site alone, for the document, its sheet, its fonts, its icons and its one script.
     const { origin } = new URL(page.url());
     expect(asked.filter(({ url }) => new URL(url).origin !== origin)).toEqual([]);
-    expect(asked.filter(({ kind }) => !['document', 'stylesheet', 'font', 'image', 'other'].includes(kind))).toEqual(
-      [],
-    );
+    const kinds = ['document', 'stylesheet', 'font', 'image', 'other', 'script'];
+    expect(asked.filter(({ kind }) => !kinds.includes(kind))).toEqual([]);
     expect(asked.filter(({ kind }) => kind === 'document')).toHaveLength(1);
+    expect(asked.filter(({ kind }) => kind === 'script').map(({ url }) => new URL(url).pathname)).toEqual([
+      expect.stringMatching(/^\/assets\/islands\/landing-[A-Z0-9]{8}\.js$/),
+    ]);
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await expect(page).toHaveTitle(title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
@@ -93,8 +115,36 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
     const purchases = firstScreen(page).getByRole('list', { name: list, exact: true });
     await expect(purchases).toHaveCount(1);
     expect(await purchases.getByRole('button').count()).toBeGreaterThan(100);
-    await expect(page.locator('script')).toHaveCount(0);
+    // The boot script and the module it loads.
+    await expect(page.locator('script')).toHaveCount(2);
     expect(await page.evaluate(cspViolations)).toEqual([]);
+  });
+
+  // The page's day is the later of the build's and the reader's, so neither clock here depends on the day of the build.
+  test(`${path}: the ages in the first screen and of the six purchases move together to the reader's day, and nothing else does`, async ({
+    page,
+  }) => {
+    const ages = page.locator('[data-since]');
+    /** Every word of the page but the ages that are counted. */
+    const rest = () =>
+      page.locator('main').evaluate((main) => {
+        const copy = main.cloneNode(true) as HTMLElement;
+        for (const age of copy.querySelectorAll('[data-since]')) age.remove();
+        return copy.textContent;
+      });
+    const html = await (await page.request.get(path)).text();
+    const built = [...html.matchAll(/ data-since="[^"]*">([^<]*)</g)].map(([, age = '']) => age);
+    expect(built).toHaveLength(7);
+
+    await page.clock.setFixedTime(new Date('2019-06-01T12:00:00Z'));
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await expect(ages, 'a clock behind the build').toHaveText(built);
+    const before = await rest();
+
+    await page.clock.setFixedTime(new Date('2035-06-01T12:00:00Z'));
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await expect(ages).toHaveText(later);
+    expect(await rest()).toBe(before);
   });
 
   test(`${path}: the first screen ends where the window does, and holds its picture where it cannot`, async ({
@@ -661,7 +711,8 @@ test.describe('the landing page’s plain parts and its end', () => {
               items.map((row) => {
                 const [title, value] = [...row.querySelectorAll('.font-strong > span')].map((part) => {
                   const drawn = document.createRange();
-                  drawn.selectNodeContents(part);
+                  // An age stands in an element of its own, whose box would count as a line more.
+                  drawn.selectNodeContents(part.querySelector('[data-since]') ?? part);
                   return { lines: drawn.getClientRects().length, box: drawn.getBoundingClientRect() };
                 });
                 if (!title || !value) throw new Error('a row without its age and its sum');
