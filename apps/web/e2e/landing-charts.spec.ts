@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
 import { WIDTHS } from '../src/site/landing/letter-widths';
-import { test } from './support';
+import { moveMouse, test } from './support';
 
 // The charts of the landing page's samples (docs/UX.md §3 and §10): a picture with a name until the page's script has
 // drawn them, and from then on a day of each is read by a finger, a mouse and the keys, in the place of the text over
@@ -70,11 +70,8 @@ const speaks = async (parts: Parts, who: 'rest' | 'day' | 'stripe', why: string)
   expect(await parts.hand.evaluate((hand) => hand.hasAttribute('data-up')), `${why}: the hand`).toBe(who === 'day');
 };
 const dayRead = async ({ day }: Parts) => plain((await day.locator('[data-line]').allTextContents()).join(' '));
-const choose = async (page: Page, name: string) => {
+const choose = async (page: Page, name: string) =>
   await page.locator('section[aria-labelledby="h-hard"] label').filter({ hasText: name }).click();
-  // Where the page scrolls the chart under it, a mouse that stands still reads too.
-  await page.mouse.move(0, 0);
-};
 
 /** The page once its script has drawn the sample it opens with. */
 const open = async (page: Page, path: string) => {
@@ -196,18 +193,49 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
     const { x, y, width, height } = await boxOf(parts.picture);
     const read = new Set<string>();
     for (const part of [0.01, 0.5, 0.97]) {
-      await page.mouse.move(x + width * part, y + height / 2);
+      await moveMouse(page, x + width * part, y + height / 2);
       await speaks(parts, 'day', `at ${part} of the chart`);
       read.add(await dayRead(parts));
     }
     expect(read.size).toBe(3);
     await page.keyboard.press('Escape');
     await speaks(parts, 'rest', 'after Escape, with the focus elsewhere');
-    await page.mouse.move(x + width * 0.3, y + height / 2);
+    await moveMouse(page, x + width * 0.3, y + height / 2);
     await speaks(parts, 'day', 'when the mouse moves again');
     await page.getByRole('heading', { level: 1 }).hover();
     await speaks(parts, 'rest', 'once the mouse has left');
     expect(await parts.rest.innerHTML()).toBe(was);
+  });
+
+  test(`${path}: a mouse that lies still while the page scrolls under it reads nothing`, async ({ page, isMobile }) => {
+    const parts = await open(page, path);
+    const { width = 0 } = page.viewportSize() ?? {};
+    /** Both pictures go past the mouse, by the wheel where the browser's page has one. */
+    const scrollPast = async () => {
+      for (const one of [parts.strip, parts.picture]) {
+        const under = () => one.evaluate((at) => at.contains(document.elementFromPoint(innerWidth * 0.4, 300)));
+        await expect(async () => {
+          const { top, height } = await one.evaluate((at) => at.getBoundingClientRect());
+          const by = top + height / 2 - 300;
+          if (isMobile) await page.evaluate((to) => scrollBy({ top: to, behavior: 'instant' }), by);
+          else await page.mouse.wheel(0, by);
+          await expect.poll(under, { timeout: 1000 }).toBe(true);
+        }).toPass();
+        // The browser's own move comes up to a tenth of a second after the page has come to rest.
+        await page.waitForTimeout(300);
+      }
+    };
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await moveMouse(page, width * 0.4, 300);
+    await scrollPast();
+    await speaks(parts, 'rest', 'scrolled past');
+    await parts.slider.evaluate((one: HTMLInputElement) => one.focus({ preventScroll: true }));
+    await page.keyboard.press('Home');
+    await scrollPast();
+    await speaks(parts, 'day', 'scrolled past with a day of the keys');
+    expect(await dayRead(parts)).toBe(days.first);
+    await moveMouse(page, width * 0.4, 301);
+    await expect.poll(() => dayRead(parts)).not.toBe(days.first);
   });
 
   test(`${path}: the keys walk the days, and the slider says each as the page does`, async ({ page }) => {
@@ -253,7 +281,7 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
       }).observe(rest, { attributeFilter: ['class'], attributeOldValue: true });
       return seen;
     });
-    const hover = ([x, y]: readonly [number, number]) => page.mouse.move(x, y);
+    const hover = ([x, y]: readonly [number, number]) => moveMouse(page, x, y);
     const press = ([x, y]: readonly [number, number]) => tap(page, hasTouch, x, y);
     const aside = [strip[0], Math.max(strip[1], chart[1]) + 2000] as const;
 

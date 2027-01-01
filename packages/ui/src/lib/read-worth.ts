@@ -1,6 +1,7 @@
 // How the chart answers to a finger, a mouse, the keys and a screen reader (docs/UX.md §10). No React and no package: a
 // page's own script reads a chart with it too, so it takes elements and functions and does not know how it was drawn.
 import { readFinger } from './read-finger';
+import { readMouse } from './read-mouse';
 import type { Shape } from './shape';
 import { pointAt, pointByKey, type WorthLayout } from './worth-layout';
 
@@ -105,27 +106,19 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     tell();
   }
 
-  const hover = ({ pointerType, clientX }: PointerEvent) => {
-    if (pointerType === 'mouse') read(under(clientX));
+  const mouseReading = {
+    read: (x: number) => read(under(x)),
+    // The input takes no presses, so only a key or a screen reader brings the focus there.
+    leave: () => (document.activeElement === input ? read(chosen) : rest()),
   };
-  picture?.addEventListener('pointerdown', hover, heard);
-  picture?.addEventListener('pointermove', hover, heard);
-  picture?.addEventListener(
-    'pointerleave',
-    ({ pointerType }) => {
-      if (pointerType !== 'mouse') return;
-      // The input takes no presses, so only a key or a screen reader brings the focus there.
-      if (document.activeElement === input) read(chosen);
-      else rest();
-    },
-    heard,
-  );
-  if (picture)
+  if (picture) {
+    readMouse(picture, mouseReading, end.signal);
     readFinger(
       picture,
       { read: (x, lifted) => (lifted ? choose : read)(under(x)), back: () => read(chosen) },
       end.signal,
     );
+  }
   document.addEventListener(
     'pointerdown',
     ({ target }) => {

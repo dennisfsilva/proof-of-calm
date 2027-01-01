@@ -429,7 +429,9 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   anywhere else.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
   past raises nothing; one that rests for a moment first (130 ms, `packages/ui/src/lib/read-finger.ts`) reads until the
-  page takes the touch to scroll. Under a mouse a stripe rises by itself and a click opens it.
+  page takes the touch to scroll. Under a mouse a stripe rises by itself and a click opens it. A mouse that lies still
+  while the page scrolls a strip or a chart under it reads nothing until it moves or is pressed: what stood there stays,
+  the words at rest or what the keys read.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
 - Whatever a finger can drag, a tap and the arrow keys can do.
 - At 320 px and with text at 200 % nothing scrolls sideways and nothing is cut.

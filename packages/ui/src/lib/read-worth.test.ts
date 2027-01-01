@@ -251,6 +251,25 @@ describe('a mouse', () => {
     expect(up()).toBe(last);
   });
 
+  it('that lies still while the page scrolls the chart under it reads nothing, until it moves or is pressed', () => {
+    for (const next of ['pointermove', 'pointerdown']) {
+      pointer('pointerenter', 5, 'mouse');
+      pointer('pointermove', 5, 'mouse');
+      expect(up()).toBeNull();
+      pointer(next, 5, 'mouse', { aside: next === 'pointermove' ? 1 : 0 });
+      expect(up(), next).toBe(5);
+      mouseLeaves();
+    }
+  });
+
+  it('that lies still leaves the point of the keys', () => {
+    mouse(5);
+    input().focus();
+    key('Home');
+    mouse(5);
+    expect(up()).toBe(0);
+  });
+
   it('gives back the point of the keys when it leaves, while they are there', () => {
     input().focus();
     key('PageDown');
@@ -379,6 +398,8 @@ it('answers to each way in after each other, on two neighbours', () => {
       expect(up(), first).toBe(5);
       readSecond(6);
       expect([up(), told()], `${first}, then ${second}`).toEqual([6, ['6', '29', 'Day 6 in euros']]);
+      // So that the next round's mouse comes from elsewhere.
+      mouseLeaves();
       pressElsewhere();
     }
 });
@@ -634,5 +655,5 @@ it('loads no package with it, and nothing of the strip', () => {
       if (!files.includes(path.slice(2))) files.push(path.slice(2));
     }
   }
-  expect(files.sort()).toEqual(['chart-geometry', 'read-finger', 'read-worth', 'worth-layout']);
+  expect(files.sort()).toEqual(['chart-geometry', 'read-finger', 'read-mouse', 'read-worth', 'worth-layout']);
 });
