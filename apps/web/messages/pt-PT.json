@@ -437,7 +437,8 @@
       },
       "purpose": "Foi de propósito que escolhemos um ano difícil para o exemplo.",
       "stripes": "As riscas não querem saber de preços. No pior dia estão como no melhor.",
-      "chart": "O valor das compras do exemplo ao longo do tempo"
+      "strip": "{sample}: as compras, da mais antiga à mais recente",
+      "chart": "{sample}: o valor das compras ao longo do tempo"
     },
     "date": {
       "title": "Experimenta com uma data",

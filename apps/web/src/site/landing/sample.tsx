@@ -89,7 +89,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           name: () => stripeText(worth, format, stripe, day).aloud,
           ...(faces[index] && { words: faces[index] }),
         }))}
-        label={t('first.purchases')}
+        label={t('hard.strip', { sample: t(`hard.names.${name}`) })}
         className="[--strip-height:96px] min-[56.25rem]:[--strip-height:104px] print:break-inside-avoid"
         line={
           <div className="wrap-break-word leading-5.5">
@@ -104,7 +104,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           </div>
         }
       />
-      <OverTime figures={figures} first={first} language={language} />
+      <OverTime name={name} figures={figures} first={first} language={language} />
       <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
         {creditText(worth, figures.credit)}
       </p>
@@ -112,9 +112,15 @@ export function Sample({ name, language, closes }: SampleProps) {
   );
 }
 
-type OverTimeProps = { figures: SampleFigures; first: SampleFigures['day']; language: PageLanguage };
+type OverTimeProps = {
+  name: SampleName;
+  figures: SampleFigures;
+  first: SampleFigures['day'];
+  language: PageLanguage;
+};
 
-function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: OverTimeProps) {
+function OverTime({ name, figures: { day, strip, weeks, ranges }, first, language }: OverTimeProps) {
+  const t = siteTranslator('landing', language);
   const worth = appTranslator('worth', language);
   const locales = localesFor(language, null);
   const format = createFormatters(locales.numbers, locales.ui);
@@ -135,7 +141,11 @@ function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: O
   const all = ranges.find(({ range }) => range === 'all');
   if (all === undefined) throw new Error(`no chart of the whole record on ${day}`);
   return (
-    <div role="img" aria-label={siteTranslator('landing', language)('hard.chart')} className="print:break-inside-avoid">
+    <div
+      role="img"
+      aria-label={t('hard.chart', { sample: t(`hard.names.${name}`) })}
+      className="print:break-inside-avoid"
+    >
       <WorthChart
         shape={all.drawing.shape}
         words={chartWords(worth, format, all.drawing, all.view.from)}
