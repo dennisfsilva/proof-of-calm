@@ -17,7 +17,7 @@ import { together, whole } from '../page';
 // The first screen of the landing page (docs/UX.md §3): what it is, one button, and eleven years of a sample's purchases
 // to the end of the window, one of them raised and spoken of. Every age is counted to the day of the build.
 
-/** The purchase that stands up, by its day: the list of six, further down, has the same one. */
+/** The purchase that stands up, by its day, as drawn. */
 const RAISED = '2020-03-13';
 
 /**
