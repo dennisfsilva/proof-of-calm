@@ -5,6 +5,7 @@ import { stripeText } from '@proofofcalm/app/lib/worth';
 import type { CalendarDate } from '@proofofcalm/core';
 import { actionClasses } from '@proofofcalm/ui/components/action-button';
 import { Strip } from '@proofofcalm/ui/components/strip';
+import { Children } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
 import { APP_OPENS } from '../../../lib/site/opening';
 import type { PageLanguage } from '../../../lib/site/pages';
@@ -47,20 +48,27 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
     if (coin === null || paid === null)
       throw new Error(`the sample's stripe of ${date} is not one purchase with a cost`);
     const { age, aloud } = stripeText(worth, format, stripe, today);
-    const bought = t('first.bought', {
-      coin: worth('coin', { coin, ticker: coin }),
-      day: day(date),
-      paid: format.money(paid, 'EUR'),
-    });
-    return { ...stripe, share: Number(stripe.share), name: () => aloud, age: t('first.age', { age }), bought };
+    // In Portuguese these words leave out that it is a purchase, since the two sentences before them say so. Anywhere else,
+    // as in a list, on a shared picture or in a spoken name, they are «compra de {day}».
+    const purchase = { coin: worth('coin', { coin, ticker: coin }), day: day(date), paid: format.money(paid, 'EUR') };
+    return {
+      ...stripe,
+      share: Number(stripe.share),
+      name: () => aloud,
+      age: t('first.age', { age }),
+      purchase,
+      bought: t.markup('first.bought', { ...purchase, piece: (words) => words }),
+    };
   });
   const raised = stripes.find(({ date }) => date === RAISED);
   if (raised === undefined) throw new Error(`the sample has no purchase of ${RAISED}`);
 
+  const longestBought = longest(stripes.map(({ bought }) => bought));
+  const room = stripes.find(({ bought }) => bought === longestBought) ?? raised;
   const lines = [
     { ...raised, hidden: false },
     // Out of sight, for its height alone: whichever stripe is spoken of, the strip stays where it is.
-    { age: longest(stripes.map(({ age }) => age)), bought: longest(stripes.map(({ bought }) => bought)), hidden: true },
+    { age: longest(stripes.map(({ age }) => age)), purchase: room.purchase, hidden: true },
   ];
   return (
     <div className="flex min-h-[min(100svh-3.75rem,58rem)] flex-col min-[56.25rem]:min-h-[min(100svh-5.25rem,56.25rem)] print:min-h-0">
@@ -89,14 +97,18 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
       </div>
       <div className="mt-2 flex grow flex-col">
         <div className="grid grid-cols-[100%] items-end px-pad pb-1.25 min-[56.25rem]:pb-2">
-          {lines.map(({ age, bought, hidden }) => (
+          {lines.map(({ age, purchase, hidden }) => (
             <p
               key={String(hidden)}
               aria-hidden={hidden || undefined}
               className={`${hidden ? 'invisible' : 'not-print:motion-safe:[&>.is-one]:animate-tell'} col-start-1 row-start-1 grid text-[length:1rem] leading-5.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:gap-x-2 min-[56.25rem]:text-[1.0625rem] min-[56.25rem]:leading-6.5`}
             >
               <span>{t.rich('first.each', { piece: whole })}</span> <b className="is-one font-strong">{age}</b>{' '}
-              <span className="is-one">{unbroken(bought)}</span>
+              <span className="is-one">
+                {Children.map(t.rich('first.bought', { ...purchase, piece: whole }), (part) =>
+                  typeof part === 'string' ? unbroken(part) : part,
+                )}
+              </span>
             </p>
           ))}
         </div>

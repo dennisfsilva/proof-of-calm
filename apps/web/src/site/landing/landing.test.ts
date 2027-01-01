@@ -71,9 +71,21 @@ describe('the landing page before the app opens', () => {
       says: [
         'Cada risca é uma compra e escurece um tom a cada ano que passa.',
         'Esta tem 6 anos e 7 meses.',
-        'Bitcoin, compra de 13 de março de 2020, por 1000,00 €.',
+        'Bitcoin, 13 de março de 2020, por 1000,00 €.',
       ],
     });
+  });
+
+  it('never leaves what was paid alone on a line, in either copy', () => {
+    for (const [language, paid] of [
+      ['en', ['for €1,000.00.', 'for €1,500.00.']],
+      ['pt-PT', ['por 1000,00 €.', 'por 100,00 €.']],
+    ] as const) {
+      const kept = [...page(language).matchAll(/<span class="inline-block">([^<]*)<\/span>/g)].map(([, inner = '']) =>
+        words(inner),
+      );
+      expect(kept).toEqual(expect.arrayContaining([...paid]));
+    }
   });
 
   it('counts the age to the day of the build', () => {
@@ -89,7 +101,7 @@ describe('the landing page before the app opens', () => {
   it('keeps the room of the longest sentences in a copy that is not read out', () => {
     for (const [language, held, bought] of [
       ['en', /held for (.*?)\. Bought/, 'Bitcoin, bought 8 December 2017 for €1,500.00.'],
-      ['pt-PT', /contigo há (.*?)\. Compra/, 'Bitcoin, compra de 15 de fevereiro de 2021, por 100,00 €.'],
+      ['pt-PT', /contigo há (.*?)\. Compra/, 'Bitcoin, 15 de fevereiro de 2021, por 100,00 €.'],
     ] as const) {
       const html = page(language);
       const [told, room, ...more] = copies(html);

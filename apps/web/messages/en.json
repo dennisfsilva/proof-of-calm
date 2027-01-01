@@ -423,7 +423,7 @@
       "joke": "No joke.",
       "each": "Each stripe is one purchase, <piece>a shade deeper for every year held.</piece>",
       "age": "This one is {age} old.",
-      "bought": "{coin}, bought {day} for {paid}.",
+      "bought": "{coin}, bought {day} <piece>for {paid}.</piece>",
       "foot": "A sample. Yours starts with one.",
       "purchases": "The sample’s purchases, oldest first"
     },

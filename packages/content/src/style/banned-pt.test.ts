@@ -1802,24 +1802,3 @@ describe('the Portuguese title of What to keep (style/banned.json)', () => {
     expect(findBanned(other).map(({ rule }) => rule)).toEqual(['imperative']);
   });
 });
-
-// The line under the landing page's strip (landing.first.bought) is a purchase by its day and its price: «compra» is the
-// noun there.
-describe("the landing page's bought line in Portuguese (style/banned.json)", () => {
-  it('passes with its coin', () => {
-    expect(findBanned('{coin}, compra de {day}, por {paid}.')).toEqual([]);
-  });
-
-  it.each([
-    'Bitcoin, compra já',
-    '{coin}, compra já',
-    '{coin}, compra de {day}',
-    '{coin}, compra de {day}, por {paid}: compra já',
-    '{coin}, compra de {day}, por {paid}, compra mais.',
-    'Compra já: {coin}, compra de {day}, por {paid}.',
-    'Compra {coin}, compra de {day}, por {paid}.',
-    'A tua cripto: compra agora',
-  ])('still refuses %j', (other) => {
-    expect(findBanned(other).map(({ rule }) => rule)).toEqual(['imperative']);
-  });
-});

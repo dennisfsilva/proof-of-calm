@@ -18,9 +18,14 @@ const LANGUAGES = [
     language: 'pt-PT',
     title: 'Proof of Calm: a tua cripto, compra a compra',
     list: 'As compras do exemplo, da mais antiga à mais recente',
-    ends: [872, 843, 855],
+    ends: [873, 820, 844],
   },
-] as const satisfies readonly { language: PageLanguage; title: string; list: string; ends: readonly number[] }[];
+] as const satisfies readonly {
+  language: PageLanguage;
+  title: string;
+  list: string;
+  ends: readonly number[];
+}[];
 const FRONTS = LANGUAGES.flatMap((words) => {
   const path = pageLink('landing', words.language);
   return path == null ? [] : [{ ...words, path }];
@@ -32,6 +37,20 @@ const textAt = (page: Page, size: string) =>
   }, size);
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const firstScreen = (page: Page) => page.locator('main > :has(h1)');
+/** How many lines each part that matches takes, told apart by their middles: a box inside is taller than its words. */
+const lines = (page: Page, parts: string) =>
+  firstScreen(page)
+    .locator(parts)
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const drawn = document.createRange();
+        drawn.selectNodeContents(element);
+        return new Set([...drawn.getClientRects()].map(({ top, bottom }) => Math.round((top + bottom) / 2))).size;
+      }),
+    );
+/** What is said of a purchase, its coin, its day and what was paid, and the last of these alone: in both copies. */
+const BOUGHT = 'p > b + span';
+const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => page.locator('[data-slot="strip-picture"]');
 
 for (const { path, language, title, list, ends } of FRONTS) {
@@ -71,6 +90,7 @@ for (const { path, language, title, list, ends } of FRONTS) {
       const drawn = (await picture(page).boundingBox())?.height ?? 0;
       expect(drawn, `the picture at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 128 : 204);
       expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
+      if (width > 320) expect(await lines(page, BOUGHT), `what was bought is one line at ${at}`).toEqual([1, 1]);
     }
   });
 
@@ -90,6 +110,7 @@ for (const { path, language, title, list, ends } of FRONTS) {
           await textAt(page, size);
           expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
           expect(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+          expect(await lines(page, PAID), `what was paid stays on one line at ${at}`).toEqual([1, 1]);
           // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
           await headings.evaluateAll((elements) => {
             for (const element of elements as HTMLElement[])
