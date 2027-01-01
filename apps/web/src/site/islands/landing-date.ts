@@ -39,12 +39,14 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
     told = value;
     const judged = judge(value, min, today);
     const right = judged.kind === 'answer';
+    // The first call holds the room as it is; what has not changed is measured again when the fonts come (room.ts).
     const hold = roomOf(room);
     // On the screen the answer gives way, and the rule is unseen and unread in its room; on paper both stand.
     room.toggleAttribute('data-unanswered', !right);
     // A browser sends several events for one date, and a screen reader may read what is put in again, again.
     const sentence = right ? '' : found(`[data-none="${judged.kind}"]`, sentences).textContent;
-    if (none.textContent !== sentence) none.textContent = sentence;
+    const changes = none.textContent !== sentence;
+    if (changes) none.textContent = sentence;
     if (right) input.removeAttribute('aria-invalid');
     else mark('aria-invalid', 'true');
     mark('aria-describedby', right ? described : `${described} ${none.id}`);
@@ -53,7 +55,7 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
     showRule(bought as CalendarDate, today);
     // On paper, whose date is answered there.
     box.toggleAttribute('data-own', bought !== example);
-    hold();
+    if (changes) hold();
   };
 
   let waiting: ReturnType<typeof setTimeout> | undefined;

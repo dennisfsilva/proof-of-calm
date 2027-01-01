@@ -93,7 +93,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('the field on the page', () => {
   it('appears with the example and its day in words, and up to the page’s today', () => {
@@ -290,6 +293,29 @@ describe('the field on the page', () => {
     expect(told()).toBe(SAID.en.empty);
     expect(at('[data-rule-line="past"]').hidden).toBe(false);
     expect(at('[data-rule-line="ahead"]').hidden).toBe(true);
+  });
+
+  it('measures the room of the answer and of the rule again when the fonts come, unless a text has changed', async () => {
+    let natural = 0;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { width: 300, height: Math.max(natural, Number(this.style.minHeight.replace('px', ''))) } as DOMRect;
+    });
+    const rooms = () => ['[data-room]', '[data-rule-day]'].map((place) => at(place).style.minHeight);
+    for (const changed of [false, true]) {
+      let resolve = () => {};
+      const promise = new Promise<void>((done) => {
+        resolve = done;
+      });
+      Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: promise } });
+      natural = 330;
+      open();
+      expect(rooms()).toEqual(['330px', '330px']);
+      if (changed) give('2026-06-01');
+      natural = 300;
+      resolve();
+      await promise;
+      expect(rooms(), changed ? 'after a change' : 'at a start').toEqual(Array(2).fill(changed ? '330px' : '300px'));
+    }
   });
 
   it('reads out the day of the rule and not its long sentence', () => {
