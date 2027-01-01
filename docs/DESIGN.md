@@ -554,9 +554,10 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   one is at least 5 px wide and takes its words along. From below it holds the stripes in their shades, the seams
   (solid, at 60 % and at 17 % of the ground's colour) and the stripe that stands up, out of sight until one does. The
   years stand in a row under it. A veil lies over the stripes not bought yet, in the page's ground at 76 %, from the
-  middle of the gap before the first of them to the strip's right edge, over their words and the years too. It is there
-  and gone at once, no stripe moves or changes its shade, and it is for the eye alone: every stripe keeps its name, and
-  the list over the veil answers as before. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
+  middle of the gap before the first of them to the strip's right edge, over their words too, and over the row of years
+  from the tick of the first year that has none yet, so that no year's name is cut. It is there and
+  gone at once, no stripe moves or changes its shade, and it is for the eye alone: every stripe keeps its name, and the
+  list over the veil answers as before. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
   three lines stays without, and when that is half of them or more, none speaks and the years are back. While amounts
   are hidden a bar stands for each, the day and the coin stay, and nothing moves. An empty strip is the first shade at
   26 %, and it grows when its words wrap. The server draws for 320 px and writes places and widths as parts of the
