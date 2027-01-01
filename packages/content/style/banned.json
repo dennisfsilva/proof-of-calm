@@ -415,6 +415,14 @@
       "reason": "the title of What to keep, in Portuguese: it names the papers and figures to keep for the tax return, not coins to hold (keep.title)"
     },
     {
+      "phrase": "Proof of Calm: a tua cripto, compra a compra",
+      "reason": "the landing page's title, in Portuguese: purchase by purchase, the noun twice, not a command (landing.title)"
+    },
+    {
+      "phrase": "compra de {day}, por {paid}",
+      "reason": "the landing page's line on one purchase, in Portuguese: the purchase of a day, a noun, not a command; the coin before it stays read, so an order beside it is still refused (landing.first.bought)"
+    },
+    {
       "phrase": "Keeping it safe",
       "reason": "Help's heading over backup and restore: the record's own safety, never an investment's (docs/BRAND.md §3)"
     },

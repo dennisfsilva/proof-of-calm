@@ -173,6 +173,8 @@ const NEEDED: string[] = [
   'O {product} é um software para manter o registo da cripto que se compra para guardar.',
   'Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.',
   'O que guardar da cripto para o IRS',
+  'Proof of Calm: a tua cripto, compra a compra',
+  '{coin}, compra de {day}, por {paid}.',
 ];
 
 // Each refused sentence, then its rewording, which must pass.
