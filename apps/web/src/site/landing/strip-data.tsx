@@ -9,6 +9,7 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import type { SaidKind } from '../islands/readout';
 import { longDate } from '../long-date';
 import { whole } from '../page';
+import { widthsOf } from './letter-widths';
 
 // What a strip's page holds for its script (islands/landing-strips.ts): its purchases, the app's sentences for one of
 // them, and the room those sentences take over the strip, so that nothing under them moves.
@@ -157,26 +158,54 @@ export function StripData({ stripes, today, language, raised, words }: StripData
   );
 }
 
-/** Letter widths in hundredths of the text's size, near enough to tell which of two words is wider. */
-const NARROW = { width: 29, letters: new Set(" \u00a0.,'’1ijlIftr") };
-const WIDE = { width: 84, letters: new Set('mwMW€') };
-const widthOf = (text: string): number =>
-  [...text].reduce((sum, letter) => sum + ([NARROW, WIDE].find(({ letters }) => letters.has(letter))?.width ?? 55), 0);
+/** `widthsOf` of every word of every place. */
+type Sizes = readonly (readonly (readonly number[])[])[];
+
+/** Whether `one` is as wide as `other` in every word of every place, whichever of our types each is set in. */
+const isAsWide = (one: Sizes, other: Sizes) =>
+  other.every((words, place) =>
+    words.every((widths, word) => widths.every((width, type) => (one[place]?.[word]?.[type] ?? 0) >= width)),
+  );
 
 /**
- * The words whose room holds every other's: each but those that another is as wide as in every place. A sentence of wider
- * words never breaks into fewer lines, so what is left out needs no more; the widest sentence alone does not hold them all.
+ * The words whose room holds every other's: each but those that another is as wide as in every place, word by word. Wider
+ * words in the same places never break into fewer lines, so what is left out needs no more. The widest sentence alone
+ * does not hold them all, and a sum over its places tells nothing.
  */
 export function widestFills<Of extends Fill>(fills: readonly Of[]): readonly Of[] {
-  const sizes = fills.map((fill) => Object.values(fill).map(widthOf));
-  return fills.filter((_, index) => {
-    const size = sizes[index] ?? [];
-    return !sizes.some((other, at) => {
-      const wider = size.map((width, place) => (other[place] ?? 0) - width);
-      // Of several that are as wide as each other the first stays.
-      return at !== index && wider.every((by) => by >= 0) && (at < index || wider.some((by) => by > 0));
-    });
-  });
+  const known = new Map<string, readonly number[]>();
+  const widths = (word: string) => known.get(word) ?? known.set(word, widthsOf(word)).get(word) ?? [];
+  let kept: readonly (readonly [Of, Sizes])[] = [];
+  for (const fill of fills) {
+    const sizes = Object.values(fill).map((text) => text.split(' ').map(widths));
+    // Of several that are as wide as each other the first stays.
+    if (!kept.some(([, other]) => isAsWide(other, sizes)))
+      kept = [...kept.filter(([, other]) => !isAsWide(sizes, other)), [fill, sizes]];
+  }
+  return kept.map(([fill]) => fill);
+}
+
+/** One line of a readout, as tall as the tallest of `texts`, which lie over each other. */
+export const stacked = (texts: readonly ReactNode[]): ReactNode =>
+  texts.length === 1 ? (
+    texts[0]
+  ) : (
+    <div className="grid grid-cols-[100%]">
+      {texts.map((text, index) => (
+        <div key={index} className="col-start-1 row-start-1">
+          {text}
+        </div>
+      ))}
+    </div>
+  );
+
+/**
+ * The same for a sample's stripes, where each line breaks by itself and the age never does: all of them get the widest
+ * coin, and any age.
+ */
+export function widestStripes(fills: readonly StripeFill[]): readonly StripeFill[] {
+  const [coin] = widestFills(fills.map(({ coin }) => ({ coin })));
+  return widestFills(fills.map((fill) => ({ ...fill, age: fills[0]?.age ?? '', ...coin })));
 }
 
 /**

@@ -27,7 +27,7 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { whole } from '../page';
 import { ChartData, chartDays, samplePurchasesOf, widestDays } from './chart-data';
-import { Readout, SaidLines, StripData, stripeFills, widestFills } from './strip-data';
+import { Readout, SaidLines, StripData, stripeFills, widestStripes } from './strip-data';
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
 // worth over time, or the calendar of a record in its first month. The strip and the chart answer a finger
@@ -92,7 +92,7 @@ export function Sample({ name, language, closes }: SampleProps) {
             </>
           }
           said={{
-            stripe: widestFills(stripes.map((stripe) => fillOf(stripe, day))).map((fill) => (
+            stripe: widestStripes(stripes.map((stripe) => fillOf(stripe, day))).map((fill) => (
               <SaidLines key={Object.values(fill).join()} language={language} fill={fill} />
             )),
             ...(weeks === null && { day: widestDays(days, language) }),
