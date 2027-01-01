@@ -2,11 +2,13 @@ import { scriptWorth } from '@proofofcalm/ui/lib/script-worth';
 import type { WorthShape } from '@proofofcalm/ui/lib/worth-layout';
 import type { WorthWords } from '@proofofcalm/ui/lib/worth-words';
 import { type ChartDay, chartDayWords } from './day-standing';
+import { startRanges } from './landing-ranges';
 import type { CountTo } from './landing-today';
 import { fillPlaces, type Said, startReadout } from './readout';
 
 // The charts of the landing page's samples (docs/UX.md §3 and §10): drawn again at their real width, and read by a
-// finger, a mouse or the keys. The days and the sentences are the page's own (landing/chart-data.tsx).
+// finger, a mouse or the keys, as far back as the row under each says (landing-ranges.ts). The days and the sentences are
+// the page's own (landing/chart-data.tsx).
 
 /** A range as the page sends it: its first day, its axis' upper end in cents, and its days by their places. */
 type Range = { from: number; top: number; days: number[]; words: WorthWords };
@@ -90,13 +92,23 @@ function startChart(data: HTMLTemplateElement): void {
   const box = data.previousElementSibling;
   const root = box?.querySelector<HTMLElement>('[data-slot="worth-chart"]');
   const place = data.parentElement?.querySelector<HTMLElement>('[data-readout]');
-  const [chart] = readChartData(data);
-  if (!root || !place || !chart) throw new Error('the page has no chart for its data');
-  const { said, ...given } = chart;
+  const row = data.nextElementSibling;
+  if (!root || !place || !(row instanceof HTMLElement)) throw new Error('the page has no chart for its data');
   const readout = startReadout(place, 'day', () => drawn.rest());
-  const drawn = scriptWorth(root, { ...given, show: (index) => readout(index === null ? null : said(index)) });
+  // Each range says its own days: its first one is another day than the whole record's.
+  const [all, ...shorter] = readChartData(data).map(({ said, ...given }) => ({
+    ...given,
+    show: (index: number | null) => readout(index === null ? null : said(index)),
+  }));
+  if (!all) throw new Error('the page has no range for its chart');
+  const drawn = scriptWorth(root, all);
   // No more a picture: inside is a slider of the same name, which a box with this role would hide.
   for (const name of ['role', 'aria-label']) box?.removeAttribute(name);
+  startRanges(row, (place) => {
+    // By itself the chart keeps its day where two ranges begin on the same one.
+    drawn.rest();
+    drawn.change(shorter[place - 1] ?? all);
+  });
 }
 
 /** Starts each chart in a task of its own. A sample stays on its one day, so no later day counts anything here. */
