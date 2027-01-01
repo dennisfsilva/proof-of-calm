@@ -118,11 +118,13 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
               </span>
             </p>
           }
-          said={widestFills(yearOfFills(stripes, today, language)).map((fill) => (
-            <div key={Object.values(fill).join()} className={SENTENCES}>
-              <SaidOfOne language={language} fill={fill} />
-            </div>
-          ))}
+          said={{
+            stripe: widestFills(yearOfFills(stripes, today, language)).map((fill) => (
+              <div key={Object.values(fill).join()} className={SENTENCES}>
+                <SaidOfOne language={language} fill={fill} />
+              </div>
+            )),
+          }}
         />
         <Strip
           stripes={stripes.map((stripe) => ({

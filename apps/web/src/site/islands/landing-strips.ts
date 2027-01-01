@@ -60,8 +60,8 @@ function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Ag
   const root = data.previousElementSibling as HTMLElement | null;
   const place = data.parentElement?.querySelector<HTMLElement>('[data-readout]');
   if (!root || !place) throw new Error('the page has no strip for its data');
-  const readout = startReadout(place);
   let drawn: ReturnType<typeof scriptStrip> | undefined;
+  const readout = startReadout(place, 'stripe', () => drawn?.rest());
   const count: CountTo = (today) => {
     const read = readStripData(data, today, say);
     // Puts a stripe that is being read to rest: what it says was true on the day before.

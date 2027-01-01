@@ -980,7 +980,7 @@ test.describe('the landing page’s plain parts and its end', () => {
           // The focus stays on the stripe, and a ring round it would be printed as a part of its own.
           await first.locator('li > button').last().focus();
           await page.keyboard.press('ArrowLeft');
-          await expect(first.locator('[data-said]')).toBeVisible();
+          await expect(first.locator('[data-said="stripe"]')).toBeVisible();
         }
         if (reader === 'a mouse') {
           const list = await first.locator('[data-slot="strip-list"]').boundingBox();
@@ -988,7 +988,7 @@ test.describe('the landing page’s plain parts and its end', () => {
           await expect(async () => {
             await page.mouse.move(x + wide * 0.6, y + 40);
             await page.mouse.move(x + wide * 0.5, y + 40);
-            await expect(first.locator('[data-said]')).toBeVisible({ timeout: 500 });
+            await expect(first.locator('[data-said="stripe"]')).toBeVisible({ timeout: 500 });
           }).toPass();
         }
         return printed(page, { format }, '0.4in');

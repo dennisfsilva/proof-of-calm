@@ -1,7 +1,9 @@
+import { scriptWorth } from '@proofofcalm/ui/lib/script-worth';
 import type { WorthShape } from '@proofofcalm/ui/lib/worth-layout';
 import type { WorthWords } from '@proofofcalm/ui/lib/worth-words';
 import { type ChartDay, chartDayWords } from './day-standing';
-import { fillPlaces, type Said } from './readout';
+import type { CountTo } from './landing-today';
+import { fillPlaces, type Said, startReadout } from './readout';
 
 // The charts of the landing page's samples (docs/UX.md §3 and §10): drawn again at their real width, and read by a
 // finger, a mouse or the keys. The days and the sentences are the page's own (landing/chart-data.tsx).
@@ -78,4 +80,24 @@ export function readChartData(data: HTMLTemplateElement) {
       },
     };
   });
+}
+
+function startChart(data: HTMLTemplateElement): void {
+  const box = data.previousElementSibling;
+  const root = box?.querySelector<HTMLElement>('[data-slot="worth-chart"]');
+  const place = data.parentElement?.querySelector<HTMLElement>('[data-readout]');
+  const [chart] = readChartData(data);
+  if (!root || !place || !chart) throw new Error('the page has no chart for its data');
+  const { said, ...given } = chart;
+  const readout = startReadout(place, 'day', () => drawn.rest());
+  const drawn = scriptWorth(root, { ...given, show: (index) => readout(index === null ? null : said(index)) });
+  // No more a picture: inside is a slider of the same name, which a box with this role would hide.
+  for (const name of ['role', 'aria-label']) box?.removeAttribute(name);
+}
+
+/** Starts each chart in a task of its own. A sample stays on its one day, so no later day counts anything here. */
+export function startCharts(): CountTo {
+  for (const data of document.querySelectorAll<HTMLTemplateElement>('template[data-chart]'))
+    setTimeout(() => startChart(data));
+  return () => {};
 }
