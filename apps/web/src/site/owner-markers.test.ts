@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import messages from '../../messages/en.json';
 import ptMessages from '../../messages/pt-PT.json';
 import { guideFiles } from '../../scripts/guide-files';
+import { sampleCloses } from '../../scripts/sample-closes';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // No page the build writes shows an `[Owner:` marker nobody left there on purpose (docs/LEGAL.md §5; docs/RELEASE.md,
@@ -33,7 +34,7 @@ const unescaped = (html: string) =>
     .replaceAll('&amp;', '&');
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles(), sampleCloses());
 const PAGES: readonly Page[] = sitePages(data).map((name) => [name, unescaped(renderSitePage(name, ASSETS, data))]);
 
 /** The markers a text holds, each from `[Owner:` to its closing bracket, or to the text's end when none closes it. */

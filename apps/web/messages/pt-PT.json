@@ -418,7 +418,25 @@
       "purchases": "As compras do exemplo, da mais antiga à mais recente"
     },
     "hard": {
-      "title": "Vê como fica num dia difícil"
+      "title": "Vê como fica num dia difícil",
+      "label": "Escolher um exemplo",
+      "names": {
+        "weeks": "Três semanas",
+        "threeYears": "Três anos",
+        "elevenYears": "Onze anos"
+      },
+      "say": {
+        "weeks": "{date}: três compras, e já valem menos um terço do que custaram.",
+        "threeYears": "{date}: quase três anos a comprar, e tudo vale menos 11% do que custou.",
+        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: quase onze anos a comprar."
+      },
+      "sayApproved": {
+        "threeYears": "{date}: três anos a comprar, e tudo vale menos um terço do que custou.",
+        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: onze anos a comprar."
+      },
+      "purpose": "Foi de propósito que escolhemos um ano difícil para o exemplo.",
+      "stripes": "As riscas não querem saber de preços. No pior dia estão como no melhor.",
+      "chart": "O valor das compras do exemplo ao longo do tempo"
     },
     "date": {
       "title": "Experimenta com uma data",

@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { PageLanguage } from '../../../lib/site/pages';
+import { sampleCloses } from '../../../scripts/sample-closes';
 import { languageAt } from '../render';
 import { loadSiteData } from '../site-data';
 import { LandingPage } from './landing';
@@ -16,7 +17,7 @@ const EARLY = '2026-10-20' as CalendarDate;
 const LATER = '2027-04-02' as CalendarDate;
 const LANGUAGES = ['en', 'pt-PT'] as const;
 
-const site = await loadSiteData(EARLY);
+const site = await loadSiteData(EARLY, undefined, undefined, {}, sampleCloses());
 const page = (language: PageLanguage, today = EARLY) =>
   renderToStaticMarkup(createElement(LandingPage, { language, data: { ...site, today } }));
 
@@ -29,9 +30,9 @@ const words = (html: string) =>
 /** What every element of a kind says, in the page's order. */
 const each = (html: string, tag: string) =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>(.*?)</${tag}>`, 'gs'))].map(([, inner = '']) => words(inner));
-/** The three sentences over the strip, of every paragraph that speaks of a stripe: there is one, of the raised stripe. */
+/** The three sentences over the strip, of every paragraph of the first screen that speaks of a stripe: there is one. */
 const told = (html: string) =>
-  [...html.matchAll(/<p\b[^>]*>((?:(?!<\/p>).)*<b\b.*?)<\/p>/gs)].map(([, inner = '']) => {
+  [...(html.split('<section')[0] ?? '').matchAll(/<p\b[^>]*>((?:(?!<\/p>).)*<b\b.*?)<\/p>/gs)].map(([, inner = '']) => {
     const [explained = '', rest = ''] = inner.split(/<b\b[^>]*>/);
     const [age = '', bought = ''] = rest.split('</b>');
     return [explained, age, bought].map(words);

@@ -1,0 +1,130 @@
+import { createFormatters } from '@proofofcalm/app/lib/format';
+import { localesFor } from '@proofofcalm/app/lib/i18n';
+import {
+  SAMPLE_DAY,
+  type SampleCloses,
+  type SampleFigures,
+  type SampleName,
+  sampleFigures,
+} from '@proofofcalm/app/lib/sample';
+import {
+  ageLineText,
+  chartWords,
+  creditText,
+  keyText,
+  standingText,
+  stripeText,
+  stripeWords,
+} from '@proofofcalm/app/lib/worth';
+import { Strip } from '@proofofcalm/ui/components/strip';
+import { WorthChart } from '@proofofcalm/ui/components/worth-chart';
+import { Fragment } from 'react';
+import { appTranslator } from '../../../lib/app-messages';
+import type { PageLanguage } from '../../../lib/site/pages';
+import { siteTranslator } from '../../../lib/site-messages';
+import { whole } from '../page';
+
+// One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
+// worth over time. Nothing here answers a finger.
+
+type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleCloses };
+
+/** The figure at its size, or smaller where nine characters, or the twelve of the longest, would not fit beside it. */
+const figureSize = (figure: string) =>
+  figure.length > 9 ? 'text-[length:min(var(--type-figure),15.3cqi)]' : 'text-[length:min(var(--type-figure),19.6cqi)]';
+
+/** A text whose month and year stay on one line, wherever a line holds the two. */
+const dated = (text: string) =>
+  text
+    .split(/(\p{L}+\s(?:de\s)?\d{4}(?![\d,])\.?)/u)
+    .map((words, index) =>
+      index % 2 === 0 ? words : <Fragment key={words}>{whole(words.split(/\s/).join(' '))}</Fragment>,
+    );
+
+export function Sample({ name, language, closes }: SampleProps) {
+  const t = siteTranslator('landing', language);
+  const worth = appTranslator('worth', language);
+  const locales = localesFor(language, null);
+  const format = createFormatters(locales.numbers, locales.ui);
+
+  const figures = sampleFigures(name, SAMPLE_DAY[name], closes);
+  const { day, strip, line, weeks, bought, invested } = figures;
+  const { stripes } = strip;
+  const first = stripes[0]?.date;
+  const { value, difference, percent } = figures.worth;
+  const standing =
+    first !== undefined && line.kind === 'aged' && value !== null && difference !== null
+      ? standingText(worth, format, {
+          ...{ value, difference, percent, invested, bought },
+          held: line.count,
+          since: weeks === null ? first : null,
+        })
+      : null;
+  if (first === undefined || standing === null) throw new Error(`nothing to say of the sample ${name} on ${day}`);
+  const faces = weeks === null ? [] : stripeWords(worth, format, stripes, day);
+  return (
+    <>
+      <h3 className="mt-8 px-pad font-strong supports-[selector(:has(*))]:hidden">{t(`hard.names.${name}`)}</h3>
+      <div className="@container px-pad print:[container-type:normal]">
+        <p className="text-lead leading-6.5">{standing.above}</p>
+        <p
+          className={`${figureSize(standing.worth)} -ml-[0.03em] whitespace-nowrap font-serif font-strong lining-nums leading-(--type-figure-leading) tracking-(--type-figure-tracking)`}
+        >
+          {standing.worth}
+        </p>
+        <p className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em] min-[56.25rem]:text-balance">
+          {standing.below.before}
+          <b className="font-strong">{standing.below.bold}</b>
+          {dated(standing.below.after)}
+        </p>
+      </div>
+      <Strip
+        bare={weeks !== null}
+        stripes={stripes.map((stripe, index) => ({
+          ...stripe,
+          share: Number(stripe.share),
+          name: () => stripeText(worth, format, stripe, day).aloud,
+          ...(faces[index] && { words: faces[index] }),
+        }))}
+        label={t('first.purchases')}
+        className="[--strip-height:96px] min-[56.25rem]:[--strip-height:104px]"
+        line={
+          <div className="wrap-break-word leading-5.5">
+            <p className="pb-0.75 font-semibold text-[length:1rem]">
+              {ageLineText(worth, format, line).map((sentence) => (
+                <Fragment key={sentence}>{whole(sentence)} </Fragment>
+              ))}
+            </p>
+            <p className="text-pretty text-[length:0.9375rem] text-ink-2 leading-5.25">
+              {keyText(worth, strip.monthly)}
+            </p>
+          </div>
+        }
+      />
+      <OverTime figures={figures} language={language} />
+      <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
+        {creditText(worth, figures.credit)}
+      </p>
+    </>
+  );
+}
+
+type OverTimeProps = { figures: SampleFigures; language: PageLanguage };
+
+function OverTime({ figures: { day, weeks, ranges }, language }: OverTimeProps) {
+  const worth = appTranslator('worth', language);
+  const locales = localesFor(language, null);
+  const format = createFormatters(locales.numbers, locales.ui);
+  if (weeks !== null) return null;
+  const all = ranges.find(({ range }) => range === 'all');
+  if (all === undefined) throw new Error(`no chart of the whole record on ${day}`);
+  return (
+    <div role="img" aria-label={siteTranslator('landing', language)('hard.chart')}>
+      <WorthChart
+        shape={all.drawing.shape}
+        words={chartWords(worth, format, all.drawing, all.view.from)}
+        className="h-[12.875rem] min-[56.25rem]:h-[15.75rem]"
+      />
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { type PageLanguage, pageLink } from '../lib/site/pages';
 import { brokenWords, cspViolations, recordCspViolations, test } from './support';
 
@@ -56,7 +56,7 @@ const lines = (page: Page, parts: string) =>
 /** What is said of the raised purchase, its coin, its day and what was paid, and the last of these alone. */
 const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
-const picture = (page: Page) => page.locator('[data-slot="strip-picture"]');
+const picture = (page: Page) => firstScreen(page).locator('[data-slot="strip-picture"]');
 
 for (const { path, language, title, description, list, ends } of FRONTS) {
   test(`${path} answers with the landing page, noindex, its strip named and no script`, async ({ page }) => {
@@ -68,7 +68,7 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
     await expect(page).toHaveTitle(title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
-    const purchases = page.getByRole('list', { name: list, exact: true });
+    const purchases = firstScreen(page).getByRole('list', { name: list, exact: true });
     await expect(purchases).toHaveCount(1);
     expect(await purchases.getByRole('button').count()).toBeGreaterThan(100);
     await expect(page.locator('script')).toHaveCount(0);
@@ -158,6 +158,152 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
       expect(Math.abs(heading - brand), 'on paper the text starts where the mark does').toBeLessThanOrEqual(1);
   });
 }
+
+test.describe('the samples on a hard day', () => {
+  const HARD = {
+    en: { label: 'Choose a sample', names: ['Three weeks', 'Three years', 'Eleven years'] },
+    'pt-PT': { label: 'Escolher um exemplo', names: ['Três semanas', 'Três anos', 'Onze anos'] },
+  } as const;
+  const part = (page: Page) => page.locator('section[aria-labelledby="h-hard"]');
+  const choose = (page: Page, name: string) => part(page).locator('label').filter({ hasText: name }).click();
+  const boxes = (page: Page) => part(page).locator('div[data-sample]');
+  /** Which samples show: of each the box with its figures and the sentence beside them. */
+  const shown = (page: Page) =>
+    part(page)
+      .locator('[data-sample]')
+      .evaluateAll((all) =>
+        all.filter((one) => one.getClientRects().length > 0).map((one) => one.getAttribute('data-sample')),
+      );
+  /** Sets the letters this much wider apart: Chromium on Linux sets each on a whole pixel. */
+  const letters = (parts: Locator, px: number) =>
+    parts.evaluateAll((all, more) => {
+      for (const one of all as HTMLElement[]) {
+        one.style.letterSpacing = '';
+        if (more > 0)
+          one.style.letterSpacing = `calc(${getComputedStyle(one).letterSpacing.replace('normal', '0px')} + ${more}px)`;
+      }
+    }, px);
+  /** The smallest distance from the words in the parts to the left and right sides of the box they must stay in. */
+  const room = (page: Page, parts: string, within: string) =>
+    part(page)
+      .locator(parts)
+      .evaluateAll((elements, box) => {
+        const rooms = elements
+          .filter((element) => element.getClientRects().length > 0)
+          .map((element) => {
+            const words = document.createRange();
+            words.selectNodeContents(element);
+            // A button's own box fills its label.
+            const button = element.querySelector('input');
+            if (button) words.setStartAfter(button);
+            const { left, right } = words.getBoundingClientRect();
+            const sides = element.closest(box)?.getBoundingClientRect() ?? new DOMRect(Number.NaN);
+            return Math.min(left - sides.left, sides.right - right);
+          });
+        return rooms.length > 0 ? Math.min(...rooms) : Number.NaN;
+      }, within);
+
+  for (const { path, language } of FRONTS) {
+    const { label, names } = HARD[language];
+
+    test(`${path}: a click and the arrow keys change the sample, one shown at a time`, async ({ page }) => {
+      await page.goto(path);
+      const group = page.getByRole('group', { name: label, exact: true });
+      const radio = (name: string) => group.getByRole('radio', { name, exact: true });
+      await expect(radio(names[1])).toBeChecked();
+      expect(await shown(page)).toEqual(['threeYears', 'threeYears']);
+
+      await choose(page, names[0]);
+      expect(await shown(page)).toEqual(['weeks', 'weeks']);
+      await choose(page, names[2]);
+      expect(await shown(page)).toEqual(['elevenYears', 'elevenYears']);
+
+      await page.goto(path);
+      await radio(names[1]).focus();
+      // Asked before the arrows: WebKit takes a radio button they lead to for one that was clicked, and draws no ring.
+      const ring = group.locator('label', { has: page.locator(':focus') });
+      await expect(ring).toHaveText(names[1]);
+      await expect(ring).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('ArrowRight');
+      await expect(radio(names[2])).toBeChecked();
+      expect(await shown(page)).toEqual(['elevenYears', 'elevenYears']);
+      await page.keyboard.press('ArrowLeft');
+      expect(await shown(page)).toEqual(['threeYears', 'threeYears']);
+      // The three are one stop of the Tab key.
+      await page.keyboard.press('Tab');
+      await expect(group.locator(':focus')).toHaveCount(0);
+    });
+
+    test(`${path}: every sample fits, and no word of it is cut`, async ({ page }) => {
+      // Three samples at seventeen sizes.
+      test.slow();
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      // With its hyphens the page parts a long word well. Without them every word still has to fit.
+      await part(page)
+        .locator('*')
+        .evaluateAll((all) => {
+          for (const one of all as HTMLElement[]) one.style.hyphens = 'manual';
+        });
+      for (const { widths, sizes } of [
+        { widths: [320, 360, 390, 430], sizes: ['100%', '200%'] },
+        { widths: [900, 1024, 1280], sizes: ['100%', '150%', '200%'] },
+      ])
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const size of sizes) {
+            await textAt(page, size);
+            for (const name of names) {
+              await part(page)
+                .getByRole('radio', { name, exact: true })
+                .evaluate((one: HTMLInputElement) => one.click());
+              const at = `${name}, ${width} px with the text at ${size}`;
+              expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
+              const standing = '[data-sample] > .\\@container > p';
+              expect(await room(page, standing, 'body'), `the figure at ${at}`).toBeGreaterThanOrEqual(6);
+              if (name !== names[0])
+                expect(
+                  await room(page, '[data-slot="worth-chart"] text', 'body'),
+                  `the chart at ${at}`,
+                ).toBeGreaterThanOrEqual(0);
+              const words = part(page).locator('label, div[data-sample] :is(p, h3)');
+              expect(await words.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+              const wider = part(page).locator('label, div[data-sample] h3');
+              await letters(wider, 0.5);
+              expect(await wider.evaluateAll(brokenWords), `nor with wider letters at ${at}`).toEqual([]);
+              await letters(wider, 0);
+            }
+            expect(await room(page, 'label', 'label'), `the buttons at ${width} px and ${size}`).toBeGreaterThanOrEqual(
+              3,
+            );
+          }
+        }
+    });
+
+    test(`${path}: paper holds the chosen sample alone, and no buttons`, async ({ page }) => {
+      await page.goto(path);
+      await choose(page, names[2]);
+      await page.emulateMedia({ media: 'print' });
+      expect(await shown(page)).toEqual(['elevenYears', 'elevenYears']);
+      await expect(part(page).locator('fieldset')).toBeHidden();
+    });
+
+    test(`${path}: a browser that lacks :has() shows all three, named, and no buttons`, async ({ page }) => {
+      await page.route('**/*.css', async (route) => {
+        const response = await route.fetch();
+        const sheet = await response.text();
+        expect(sheet).toContain('selector(:has(*))');
+        await route.fulfill({ response, body: sheet.replaceAll('selector(:has(*))', 'selector(:lacks(*))') });
+      });
+      await page.goto(path);
+      const all = ['weeks', 'threeYears', 'elevenYears'];
+      expect(await shown(page)).toEqual([...all, ...all]);
+      await expect(part(page).locator('fieldset')).toBeHidden();
+      for (const [index, name] of names.entries())
+        await expect(boxes(page).nth(index).getByRole('heading', { name, exact: true })).toBeVisible();
+    });
+  }
+});
 
 test.describe('with one date', () => {
   /** Ages of every length of the large line, each with its part of the field (src/site/landing/answer.tsx). */
