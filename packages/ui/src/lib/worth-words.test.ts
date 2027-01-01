@@ -48,11 +48,35 @@ const place = (shape: WorthShape, words: WorthWords, frame = frameOf(390)) =>
   placeWords(shape, layoutOf(shape, frame), words, frame);
 const texts = (euros: readonly { readonly text: string }[]) => euros.map(({ text }) => text);
 
+describe('the stem and the dot of the note', () => {
+  // The dot has 3.6 px around its middle and half of the 0.11rem of ground around that.
+  const reach = 3.6 + (0.11 * 16) / 2;
+
+  it.each([
+    ['a phone', frameOf(360)],
+    ['a phone with text at 200 %', frameOf(360, 412, 2)],
+    ['a computer', frameOf(1028)],
+    ['the server', frameOf(320, 206, 1, { measured: false })],
+  ])('are whole at the first and the last day on %s, and nowhere else beside their day', (_, frame) => {
+    const shape = shapeOf(evenly(0.5, 0.4), [[0, 0.5]]);
+    const layout = layoutOf(shape, frame);
+    const peakAt = (at: number) => placeWords(shape, layout, wordsOf(at), frame).note?.peak;
+    const inside = reach * frame.text;
+    const [first, last] = [peakAt(0), peakAt(4)];
+    expect(first?.x).toBeGreaterThanOrEqual(inside);
+    expect(first?.x).toBeLessThan(inside + frame.text);
+    expect(last?.x).toBeLessThanOrEqual(frame.width - inside);
+    expect(last?.x).toBeGreaterThan(frame.width - inside - frame.text);
+    expect([first?.y, last?.y]).toEqual([layout.at[0]?.y, layout.at[4]?.y]);
+    for (const at of [1, 2, 3]) expect(peakAt(at)).toEqual(layout.at[at]);
+  });
+});
+
 describe('a loss, worked by hand', () => {
   const { note, euros, name } = place(shapeOf(evenly(0.5, 0.4), [[0, 0.5]]), wordsOf(0));
 
   it('has the note 25 px over its point, and inside the page’s side', () => {
-    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 0, y: 109.5 }, hangs: 'start' });
+    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 4.5, y: 109.5 }, hangs: 'start' });
   });
   it('leaves out the euros that stand on the line of what was paid', () => {
     expect(euros).toEqual([{ text: '€1,000', x: 20, y: 34, line: 40, width: 39, years: null }]);
