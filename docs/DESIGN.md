@@ -570,7 +570,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   React carries the markup that this component renders when the page is built, and can call `scriptStrip` of
   `script-strip.ts` on it. The function draws the same picture in px, again whenever the width or the type changes, and
   answers a finger, a mouse and the keys; out of sight it waits for a width, and `destroy` ends it. The landing page
-  does not call it yet.
+  calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
@@ -685,16 +685,19 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
   opens, or beside them from 900 px while the page leaves room for both columns in the size of its text. Under them
   three lines say what a stripe is and speak of the one that stands up, and the strip takes the height that is left, 128 px at the least with
-  the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, and the
-  page's script counts its age to the reader's day; the strip is drawn on the day of the build.
+  the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, or
+  of the one that is read, and the page's script counts every age and draws the strip on the reader's day.
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
   the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion and no button.
 - **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
   buttons that look like `Choice` (`sample-choice.tsx`) and need no script: a rule in `apps/web/src/next.css` shows the
   sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
   its age line and the key, the chart of the whole record or, in its first weeks, the calendar, and whose closes these
-  are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. The chart and the
-  strip answer no finger, and their words are those the server draws. In a browser that lacks `:has()` the buttons are
+  are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
+  stripe is read, its coin, its age and its day stand in the place of the figure and the words around it. That place, as
+  the one on the first screen, holds the room of the strip's widest coin, age, day and sum from the start (`Readout` in
+  `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The chart answers no finger,
+  and its words are those the server draws. In a browser that lacks `:has()` the buttons are
   away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
   read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
 - **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 308

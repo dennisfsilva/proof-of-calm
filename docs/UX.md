@@ -91,8 +91,8 @@ It shows the thing before it asks for anything. In order:
 **Built since 1 January 2027**, at `/en` and `/pt`, in the words for the weeks before the app opens: every part above
 but the sign-up. No page leads there yet and search engines are kept from it. `/` is still the record page of M3, until the
 owner merges the change that puts the landing page in its place. The sentence over the first strip, the six purchases and the
-answer to one date count their ages to the reader's day, or to the day of the build where that is later. The first strip and
-the bands of the six purchases stay as drawn on the day of the build; the shade and the ruler of the answer go with its age.
+answer to one date count their ages to the reader's day, or to the day of the build where that is later. The bands
+of the six purchases stay as drawn on the day of the build; the shade and the ruler of the answer go with its age.
 
 "Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
 takes any day from 3 January 2009, Bitcoin's first, to today. The answer follows each whole date at once, and a purchase made today is "today". A date that is
@@ -102,8 +102,13 @@ typed leaves the page or is kept. Without scripts, and some seconds later where 
 says that the answer is an example and what the field needs. Paper has no field: the example is called one there, and a date
 of the reader's own is printed with its answer alone.
 
-**Not there yet**: the first strip names two of its years alone and has wide gaps on a computer, and the pictures answer no
-finger and offer no other range. The day a purchase turns 365 days old, and the
+A finger, a mouse or the keys read every strip (§10), and the purchase under them is named where the text over that strip
+stood: in the first strip by its last two sentences, in a sample by the coin, its age, the day it was bought and what was
+paid. That place has the height of the longest words from the start, so nothing under it moves; with the text at twice its
+size in a window under 360 px it may grow once by a line. Without the script the strips are drawn, with fewer years named
+and wider gaps on a computer, and name each purchase in a list.
+
+**Not there yet**: the charts answer no finger and offer no other range. The day a purchase turns 365 days old, and the
 rule, wait for the words of Portugal's profile (#874), which the owner merges, and the guide to tax joins What to keep
 near the foot on the day it is built.
 
