@@ -694,8 +694,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   right side, so at 1280 px the second runs from 510 px to 1224 px. The heading is 46 px from a page of about 1250 px on.
   On a narrower one its size is its column divided by 9.6, so the longest, "What it will do and what it won’t", keeps its
   two lines and ends at least 24 px before the second column. The first sentence of a part is in the serif, 21 px, then
-  27 px, and never larger than the part's heading. The page ends with a field in the first shade at 26 %, the strip with
-  no purchase in it, and the line in it is a paragraph of two lines. Under or beside the field stand the day the app
+  27 px, and never larger than the part's heading: beside it, it is at most the heading's column divided by 11. The page
+  ends with a field in the first shade at 26 %, the strip with no purchase in it, and the line in it is a paragraph of
+  two lines. Under or beside the field stand the day the app
   opens, its button and what already works, whose heading is small and in `ink-2`. On paper the field takes only the
   height of its words, no row is cut, and the two sentences a part opens with stay on one sheet
   (`apps/web/e2e/front.spec.ts`).
