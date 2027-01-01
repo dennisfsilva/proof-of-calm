@@ -11,9 +11,9 @@ import { siteTranslator } from '../../lib/site-messages';
 import german from '../../messages/de.json';
 import english from '../../messages/en.json';
 import portuguese from '../../messages/pt-PT.json';
-import { guideFiles } from '../../scripts/guide-files';
+import { wholeSiteData } from '../../scripts/whole-site-data';
 import { WORDED_OWNER_FIELDS } from './legal';
-import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
+import { renderSitePage, type SitePage, sitePages } from './render';
 import { RISK_LINKS } from './risk-links';
 
 /** The words as they are read: without the tags, and with plain spaces for those that keep a day on one line. */
@@ -91,7 +91,7 @@ const shape = (message: string) =>
   [...message.matchAll(/\{(\w+)[^}]*\}|<(\w+)>/g)].map(([, arg, tag]) => (arg ? `arg:${arg}` : `tag:${tag}`)).sort();
 
 const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
-const data = await loadSiteData('2026-11-15' as CalendarDate, undefined, undefined, guideFiles());
+const data = await wholeSiteData('2026-11-15' as CalendarDate);
 // The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
 // of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. A page in the public site's look
 // has none in German either: a page asks for the planner's look or is in the new one (head.test.ts).
@@ -352,7 +352,7 @@ describe('a site page in English', () => {
   // page's (record-pt.test.ts) and the UK page's (lib/geo/uk-block.test.ts), marked in
   // the language it names and taken out before the check.
   const TWIN = /<a [^>]*>Português<\/a>|<blockquote lang="pt-PT".*?<\/blockquote>/g;
-  it.each(sitePages(data).filter((name) => !name.startsWith('pt/')))(
+  it.each(sitePages(data).filter((name) => !/^pt(?:\/|$)/.test(name)))(
     '%s takes English by default and no pt-PT mark',
     (name: SitePage) => {
       const html = renderSitePage(name, ASSETS, data);

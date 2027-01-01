@@ -4,9 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { PageLanguage } from '../../../lib/site/pages';
-import { sampleCloses } from '../../../scripts/sample-closes';
+import { wholeSiteData } from '../../../scripts/whole-site-data';
 import { languageAt } from '../render';
-import { loadSiteData } from '../site-data';
 import { LandingPage } from './landing';
 
 // The landing page before the app opens (docs/UX.md §3): its first screen, whose strip and sentences are written on the
@@ -17,7 +16,7 @@ const EARLY = '2026-10-20' as CalendarDate;
 const LATER = '2027-04-02' as CalendarDate;
 const LANGUAGES = ['en', 'pt-PT'] as const;
 
-const site = await loadSiteData(EARLY, undefined, undefined, {}, sampleCloses());
+const site = await wholeSiteData(EARLY);
 const page = (language: PageLanguage, today = EARLY) =>
   renderToStaticMarkup(createElement(LandingPage, { language, data: { ...site, today } }));
 

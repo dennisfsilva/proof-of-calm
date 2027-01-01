@@ -232,6 +232,7 @@
         "title": "What is counted",
         "p1": "{product} counts how often these pages are opened:",
         "pages": {
+          "landing": "the new front page, /en and /pt, counted separately in each language",
           "pricing": "the page “Pricing”, /en/pricing and /pt/preco, counted separately in each language",
           "keep": "the page “What to keep”, /en/what-to-keep and /pt/o-que-guardar-para-o-irs, counted separately in each language",
           "guide": "the guide to tax in Portugal, /en/crypto-tax-portugal and /pt/irs-cripto, counted separately in each language"

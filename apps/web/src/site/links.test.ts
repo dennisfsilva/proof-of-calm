@@ -5,8 +5,8 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
 import { LEGAL_PATHS, pageLink, SECURITY_TXT_PATH } from '../../lib/site/pages';
-import { guideFiles } from '../../scripts/guide-files';
-import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render';
+import { wholeSiteData } from '../../scripts/whole-site-data';
+import { calendarFiles, renderSitePage, sitePages } from './render';
 
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
 // href on every page the build writes, query and fragment stripped, is one of those pages, a legal page, an app
@@ -14,7 +14,7 @@ import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render
 // assets come from the built planner.html, so the pages render here without them.
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
+const data = await wholeSiteData('2026-10-20' as CalendarDate);
 const PUBLIC_DIR = resolve(import.meta.dirname, '../../public');
 
 const written = new Set(sitePages(data).map((name) => (name === 'index' ? '/' : `/${name}`)));
@@ -32,17 +32,7 @@ const known = new Set<string>([
 ]);
 const appRoute = (path: string) => APP_ROUTES.some((route) => path === `/${route}` || path.startsWith(`/${route}/`));
 const staticFile = (path: string) => existsSync(resolve(PUBLIC_DIR, `.${path}`));
-/**
- * Paths a page links before their page is written, each with its reason; the last test below fails once the build
- * writes one, so the entry goes when its page lands.
- */
-const PLANNED = new Map<string, string>([
-  [
-    '/pt',
-    'the UK page leads to its Portuguese: vercel.json answers a visitor from there with it, and nobody else has a page',
-  ],
-]);
-const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path) || PLANNED.has(path);
+const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path);
 
 /** The root-relative hrefs of a document, without their query or fragment. */
 function rootRelativeHrefs(html: string): string[] {
@@ -93,13 +83,5 @@ describe('the site pages link only paths that exist', () => {
         ['sim', 'nao'].map((answer) => [page.slice(1), `/pt/acoes-e-etfs/${answer}`, 'nofollow']),
       ),
     );
-  });
-
-  it('lets a planned path pass only while no page is written for it and a page links it', () => {
-    const linked = new Set(sitePages(data).flatMap((name) => rootRelativeHrefs(renderSitePage(name, ASSETS, data))));
-    for (const path of PLANNED.keys()) {
-      expect(known.has(path) || appRoute(path) || staticFile(path), path).toBe(false);
-      expect(linked.has(path), path).toBe(true);
-    }
   });
 });

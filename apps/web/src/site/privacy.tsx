@@ -24,7 +24,7 @@ const ROWS = ['request', 'opening', 'prices', 'report', 'email'] as const;
  */
 const countedPages = () => [
   ...PAGES.filter((page) => page.counted && page.built.length > 0 && !isAnswer(page)).map(
-    ({ name }) => `pages.${name}` as 'pages.pricing' | 'pages.keep' | 'pages.guide',
+    ({ name }) => `pages.${name}` as 'pages.landing' | 'pages.pricing' | 'pages.keep' | 'pages.guide',
   ),
   ...(['door', 'price', 'keep'] as const),
 ];

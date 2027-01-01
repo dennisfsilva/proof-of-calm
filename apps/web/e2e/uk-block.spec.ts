@@ -27,6 +27,8 @@ const BLOCKED = [
   '/pt/record',
   '/pt/keep',
   '/pt/risk',
+  '/en',
+  '/pt',
   '/en/pricing',
   '/pt/preco',
   '/en/what-to-keep',

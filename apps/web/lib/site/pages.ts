@@ -42,7 +42,14 @@ const BOTH = ['en', 'pt-PT'] as const;
 const ANSWERS_BUILT = ['pt-PT'] as const;
 
 const ROWS = [
-  { name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: [], search: 'waits', legal: false, counted: true },
+  {
+    name: 'landing',
+    path: { en: '/en', 'pt-PT': '/pt' },
+    built: BOTH,
+    search: 'waits',
+    legal: false,
+    counted: true,
+  },
   {
     name: 'pricing',
     path: { en: '/en/pricing', 'pt-PT': '/pt/preco' },
@@ -160,12 +167,19 @@ export function builtPaths(language: PageLanguage): readonly string[] {
 }
 
 /**
- * The page a language's name and Home lead to: its landing page, and until that is built its record page, which in
- * English is `/` (ADR-0045, Deviations of 2026-12-09). German, set aside (ADR-0061), has the English one.
+ * Whether the landing page is the site's front page. It turns true in the pull request that puts that page at `/`, which
+ * the owner merges, and from then on every link to the front page leads to it.
  */
-export function frontPage(language: string): string {
+export const FRONT_IS_LANDING: boolean = false;
+
+/**
+ * The page a language's name and Home lead to: its record page, which in English is `/` (ADR-0045, Deviations of
+ * 2026-12-09), and its landing page once that is the front page. German, set aside (ADR-0061), has the English one.
+ */
+export function frontPage(language: string, isLanding = FRONT_IS_LANDING): string {
   const portuguese = language === 'pt-PT';
-  return pageLink('landing', portuguese ? 'pt-PT' : 'en') ?? (portuguese ? '/pt/record' : '/');
+  const landing = isLanding ? pageLink('landing', portuguese ? 'pt-PT' : 'en') : null;
+  return landing ?? (portuguese ? '/pt/record' : '/');
 }
 
 /** One of the two answers about shares and ETFs: an opening is counted as an answer, so search never leads there. */

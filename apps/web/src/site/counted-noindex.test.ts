@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { COUNTED, PRICE_PAGE, pageCounts } from '../../lib/counts/fields';
 import { indexFiles } from '../../lib/site/indexing';
 import { openPaths, PAGES, type PageRow } from '../../lib/site/pages';
-import { guideFiles } from '../../scripts/guide-files';
-import { loadSiteData, renderSitePage, sitePages } from './render';
+import { wholeSiteData } from '../../scripts/whole-site-data';
+import { renderSitePage, sitePages } from './render';
 
 // The counted pages from before the table stay out of search once pages open (#772's fix round; ADR-0063): a door, the
 // price page and its offers, and the keep pages keep the robots meta and stay out of the sitemaps, because no row names
@@ -17,7 +17,7 @@ vi.mock('../../lib/site/pages', async (original) => {
 });
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
+const data = await wholeSiteData('2026-10-20' as CalendarDate);
 const NOINDEX_META = '<meta name="robots" content="noindex, nofollow">';
 const rowFields = new Set<string>(pageCounts(PAGES).map(({ field }) => field));
 const EARLIER = COUNTED.filter(({ field }) => !rowFields.has(field));
@@ -26,7 +26,7 @@ const counted = (path: string) =>
   EARLIER.some(({ pattern }) => pattern.test(path)) ||
   PRICE_PAGE.test(path) ||
   PRICE_PAGE.test(path.slice(0, path.lastIndexOf('/')));
-const pages = sitePages(data).map((name) => ({ name, path: `/${name}` }));
+const pages = sitePages(data).map((name) => ({ name, path: name === 'index' ? '/' : `/${name}` }));
 const countedPages = pages.filter(({ path }) => counted(path));
 
 describe('the counted pages from before the table, with every row of the table open', () => {

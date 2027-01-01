@@ -121,8 +121,10 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
     }
   });
 
-  it('counts one opening of Pricing once, in its language, and none for a HEAD or a POST', async () => {
+  it('counts one opening of the landing page or of Pricing once, in its language, and none for a HEAD or a POST', async () => {
     for (const [path, field] of [
+      ['/en', 'page:landing:en'],
+      ['/pt', 'page:landing:pt'],
       ['/en/pricing', 'page:pricing:en'],
       ['/pt/preco', 'page:pricing:pt'],
     ] as const) {

@@ -4,9 +4,8 @@ import { basename, dirname, join, posix, relative } from 'node:path';
 import type { CalendarDate } from '@proofofcalm/core';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { guideFiles } from '../scripts/guide-files';
-import { sampleCloses } from '../scripts/sample-closes';
-import { loadSiteData, renderSitePage, sitePages } from './site/render';
+import { wholeSiteData } from '../scripts/whole-site-data';
+import { renderSitePage, sitePages } from './site/render';
 
 // The planner's stylesheet holds the classes of the files that app.css names, and a page of the approved look adds
 // nothing to it; next.css, the approved look's, leaves out what the planner alone draws with (docs/DESIGN.md §3). Tailwind reports neither a file that is missing from the list nor a path that
@@ -154,13 +153,7 @@ const files = reached();
 const index: unknown = JSON.parse(readFileSync(join(WEB, '../../packages/data/prices/index.json'), 'utf8'));
 // Each island by the name of its source, so that a page's boot script says which one it loads.
 const entries = { 'holding-date': 'holding-date', record: 'record', keep: 'keep', print: 'print' };
-const data = await loadSiteData(
-  '2026-10-20' as CalendarDate,
-  { boot: '', entries },
-  index,
-  guideFiles(),
-  sampleCloses(),
-);
+const data = await wholeSiteData('2026-10-20' as CalendarDate, index, { boot: '', entries });
 /** The pages as the build writes them, those in the planner's look apart from the others. */
 const rendered = sitePages(data).map((page) => renderSitePage(page, { planner: [], site: [] }, data));
 const inPlannerLook = (html: string) => html.includes('data-look="planner"');

@@ -10,6 +10,15 @@ import type { SitePage } from './render';
 // The guide's page and its text (docs/UX.md §12), on an invented one: a village that lends rowing boats. Its rules, its
 // addresses and its passages mean nothing. `~` stands for a no-break space.
 
+/** Whether the landing page is the front page of its language (lib/site/pages.ts): off today, and turned on by a case. */
+const front = vi.hoisted(() => ({ isLanding: false }));
+vi.mock('../../lib/site/pages', async (original) => ({
+  ...(await original<typeof import('../../lib/site/pages')>()),
+  get FRONT_IS_LANDING() {
+    return front.isLanding;
+  },
+}));
+
 const FILES = {
   en: 'packages/content/guides/portugal.en.md',
   'pt-PT': 'packages/content/guides/portugal.pt-PT.md',
@@ -153,6 +162,7 @@ const build = (name: PageName, built: readonly PageLanguage[]) => {
   (PAGES.find((page) => page.name === name) as { built: readonly PageLanguage[] }).built = built;
 };
 afterEach(() => {
+  front.isLanding = false;
   for (const [name, built] of WAS) build(name, built);
 });
 
@@ -260,7 +270,15 @@ describe('the page of the guide', () => {
     expect(text(render('en'))).not.toContain('shows a rope');
     expect(text(render('en'))).toContain('The rope stays on the boat.');
     build('landing', ['en']);
+    front.isLanding = true;
     expect(render('en')).toContain('<a href="/en#h-rope">front page</a>');
+  });
+
+  it('calls the landing page the front page only from the day it is', () => {
+    build('landing', ['en']);
+    expect(text(render('en'))).not.toContain('shows a rope');
+    front.isLanding = true;
+    expect(text(render('en'))).toContain('shows a rope');
   });
 
   it('stops at an address that is no page of the site, and at a table that leads to a page which is not built', () => {

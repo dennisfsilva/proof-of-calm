@@ -18,13 +18,16 @@ afterEach(() => {
   vi.resetModules();
 });
 
-/** A built dist/ with each app's document, an asset, a hidden language's chunk and the published reference closes. */
+/** A built dist/ with each app's document, the landing page, an asset, a hidden language's chunk and the published reference closes. */
 function dist(): string {
   const dir = mkdtempSync(join(tmpdir(), 'poc-precache-'));
   dirs.push(dir);
   for (const file of [
     ...documents.map((document) => document.file),
     '~offline.html',
+    'en.html',
+    'pt.html',
+    'en/pricing.html',
     'assets/planner-1.js',
     'assets/messages/de/today-1.js',
     'data/prices/index.json',
@@ -98,6 +101,13 @@ describe('the worker’s precache (ADR-0045 §5)', () => {
     expect(await urls(PRECACHE.globPatterns)).toEqual(
       [...documents.map((document) => document.path), '/~offline', 'assets/planner-1.js'].sort(),
     );
+  });
+
+  // It is counted by the middleware (lib/counts), which a kept copy would never reach.
+  it('holds no file that answers the landing page, nor any other page of the site', async () => {
+    const listed = await urls(PRECACHE.globPatterns);
+    for (const url of ['/en', '/pt', '/en/pricing', 'en.html', 'pt.html', '/en.html', '/pt.html'])
+      expect(listed, url).not.toContain(url);
   });
 
   // An address outside the precache throws while the worker starts, so it never installs and an installed app stays on

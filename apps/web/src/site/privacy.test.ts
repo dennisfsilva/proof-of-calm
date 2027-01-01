@@ -244,6 +244,7 @@ const WHOLE = {
 /** The list of counted pages, between the first and the second paragraph of its section. */
 const LIST = {
   en: [
+    'the new front page, /en and /pt, counted separately in each language',
     'the page “Pricing”, /en/pricing and /pt/preco, counted separately in each language',
     'the page “What to keep”, /en/what-to-keep and /pt/o-que-guardar-para-o-irs, counted separately in each language',
     'the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/',
@@ -251,6 +252,7 @@ const LIST = {
     'the page “Keep this record”, /en/keep and /pt/keep',
   ],
   'pt-PT': [
+    'a nova página inicial, /en e /pt, contada em separado em cada língua',
     'a página «Preço», /en/pricing e /pt/preco, contada em separado em cada língua',
     'a página «O que guardar», /en/what-to-keep e /pt/o-que-guardar-para-o-irs, contada em separado em cada língua',
     'as 6 páginas «Ainda por desenvolver», cada uma sobre algo que ainda não existe, em /en/door/ e /pt/door/',
@@ -259,14 +261,14 @@ const LIST = {
   ],
 } as const;
 
-/** The guide's own line, third in the list once it is built. */
+/** The guide's own line, fourth in the list once it is built. */
 const GUIDE_LINE = {
   en: 'the guide to tax in Portugal, /en/crypto-tax-portugal and /pt/irs-cripto, counted separately in each language',
   'pt-PT': 'o guia do IRS, /en/crypto-tax-portugal e /pt/irs-cripto, contado em separado em cada língua',
 } as const;
 const list = (language: Language) => {
-  const [pricing, keep, ...earlier] = LIST[language];
-  return hasGuide() ? [pricing, keep, GUIDE_LINE[language], ...earlier] : [pricing, keep, ...earlier];
+  const [landing, pricing, keep, ...earlier] = LIST[language];
+  return [landing, pricing, keep, ...(hasGuide() ? [GUIDE_LINE[language]] : []), ...earlier];
 };
 
 /** What the drawing says and is not true, or no longer is: the front page is the record page, in each language. */
@@ -389,7 +391,7 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
     ]);
     const counted = table.flatMap(examplePaths);
     const named = pathsIn(words);
-    expect(named).toHaveLength(hasGuide() ? 15 : 13);
+    expect(named).toHaveLength(hasGuide() ? 17 : 15);
     for (const name of named) {
       const covered = name.endsWith('/') ? counted.some((path) => path.startsWith(name)) : counted.includes(name);
       expect(covered, name).toBe(true);
@@ -409,9 +411,9 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
   });
 
   it('claims nothing untrue, and never that it collects nothing', () => {
-    // Pricing, What to keep and the guide are counted by language, and each line says so; every other count joins the two.
-    const [pricing, keep] = LIST[language];
-    const words = text(page).replace(pricing, '').replace(keep, '').replace(GUIDE_LINE[language], '');
+    // The landing page, Pricing, What to keep and the guide are counted by language, and each line says so; every other count joins the two.
+    const byLanguage = [...LIST[language].slice(0, 3), GUIDE_LINE[language]];
+    const words = byLanguage.reduce((rest, line) => rest.replace(line, ''), text(page));
     for (const claim of NOT_TRUE[language]) expect(words.toLowerCase()).not.toContain(claim.toLowerCase());
     expect(words).not.toMatch(
       /collects? (nothing|only)|no personal data about you is|keeps? nothing at all|não recolhe (nada|quaisquer|nenhuns)|server sees only/i,
@@ -494,8 +496,8 @@ describe('what Privacy says is counted follows the table of pages', () => {
   });
 
   it.each([
-    { state: 'without the guide', built: [], named: 13 },
-    { state: 'with the guide', built: ['en', 'pt-PT'], named: 15 },
+    { state: 'without the guide', built: [], named: 15 },
+    { state: 'with the guide', built: ['en', 'pt-PT'], named: 17 },
   ] as const)('$state, in both languages', ({ built, named }) => {
     guide.built = built;
     for (const language of LANGUAGES) {

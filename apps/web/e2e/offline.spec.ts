@@ -274,14 +274,16 @@ test('an update drops the kept site pages, the app still opens offline, and a pa
   await goOnline(page);
 });
 
-// The counted doors, the old price page, Pricing and the two answers about shares and ETFs are network-only, ahead of the documents
-// route: a visited door or answer is never kept in `pages`, so offline it is the offline page, never an uncounted copy
-// (shell-navigation.ts, COUNTED_PAGES).
-test('the worker keeps no door page, no Pricing and no answer, and shows the offline page for each when offline', async ({
+// The landing page, the counted doors, the old price page, Pricing and the two answers about shares and ETFs are
+// network-only, ahead of the documents route: a visited one is never kept in `pages`, so offline it is the offline page,
+// never an uncounted copy (shell-navigation.ts, COUNTED_PAGES).
+test('the worker keeps no landing page, no door page, no Pricing and no answer, and shows the offline page for each when offline', async ({
   page,
   context,
 }) => {
   await installed(page, context);
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Offline');
   await page.goto('/en/door/bitpanda');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Offline');
   await page.goto('/pt/preco');
@@ -292,10 +294,10 @@ test('the worker keeps no door page, no Pricing and no answer, and shows the off
   const pageKeys = () => page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => key.url));
   await expect.poll(async () => (await pageKeys()).some((url) => url.endsWith('/en/keep'))).toBe(true);
   expect(
-    (await pageKeys()).filter((url) => /\/(en|pt)\/(door|price|pricing|preco|acoes-e-etfs)(\/|$)/.test(url)),
+    (await pageKeys()).filter((url) => /\/(en|pt)(\/(door|price|pricing|preco|acoes-e-etfs)(\/|$)|\/?$)/.test(url)),
   ).toEqual([]);
   await goOffline(page);
-  for (const path of ['/en/door/bitpanda', '/pt/preco', '/pt/acoes-e-etfs/sim']) {
+  for (const path of ['/en', '/pt', '/en/door/bitpanda', '/pt/preco', '/pt/acoes-e-etfs/sim']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }), path).toHaveText('Offline');
   }

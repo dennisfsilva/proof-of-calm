@@ -237,7 +237,7 @@ describe('the UK route (ADR-0045 §4)', () => {
 describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-12-30)', () => {
   const caught = (path: string) => new RegExp(wrongPt.src).test(path);
   const WRONG = [
-    ...['/pt', '/pt/', '/pt/x', '/pt/a/b', '/pt/404', '/pt/terms', '/pt/learn', '/pt/countries', '/pt/pricing'],
+    ...['/pt/x', '/pt/a/b', '/pt/404', '/pt/terms', '/pt/learn', '/pt/countries', '/pt/pricing'],
     ...['/pt/Termos', '/pt/termos/x', '/pt/termos-x', '/pt/recordx', '/pt/door', '/pt/door/x', '/pt/price/x'],
   ];
 
@@ -252,11 +252,11 @@ describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-1
       expect(caught(path), path).toBe(false);
   });
 
-  it('leaves alone every page the build writes under /pt/ but the one it answers with', async () => {
+  it('leaves alone /pt and every page the build writes under it but the one it answers with', async () => {
     const written = sitePages(await loadSiteData('2026-12-30' as CalendarDate))
-      .filter((name) => name.startsWith('pt/') && name !== 'pt/404')
+      .filter((name) => /^pt(?:\/|$)/.test(name) && name !== 'pt/404')
       .map((name) => `/${name}`);
-    expect(written).toEqual(expect.arrayContaining(['/pt/termos', '/pt/record', '/pt/not-available']));
+    expect(written).toEqual(expect.arrayContaining(['/pt', '/pt/termos', '/pt/record', '/pt/not-available']));
     for (const path of written.flatMap((each) => [each, `${each}/`])) expect(caught(path), path).toBe(false);
     // And no address is on the list that nothing answers: each has its file, and the price page its middleware.
     expect([...inputs.pathsPt].sort()).toEqual([...written, '/pt/price'].sort());
@@ -265,9 +265,9 @@ describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-1
   // No document of Vercel's says whether the middleware or a route comes first, so the route holds none of its paths.
   it('leaves alone every Portuguese address the middleware counts', () => {
     const source = readFileSync(new URL('../middleware.ts', import.meta.url), 'utf8');
-    const counted = [...source.matchAll(/'(\/pt\/[^']*)'/g)].map(([, path]) => path ?? '');
-    expect(counted).toHaveLength(DOOR_SLUGS.length + 6);
-    expect(counted).toEqual(expect.arrayContaining(['/pt/price', '/pt/keep', '/pt/preco']));
+    const counted = [...source.matchAll(/'(\/pt(?:\/[^']*)?)'/g)].map(([, path]) => path ?? '');
+    expect(counted).toHaveLength(DOOR_SLUGS.length + 7);
+    expect(counted).toEqual(expect.arrayContaining(['/pt', '/pt/price', '/pt/keep', '/pt/preco']));
     expect(counted).toContain('/pt/o-que-guardar-para-o-irs');
     expect(counted).toEqual(expect.arrayContaining(['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']));
     for (const path of counted) expect(caught(path), path).toBe(false);
@@ -288,11 +288,11 @@ describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-1
     expect(wrongPt.headers['X-Robots-Tag']).toBe('noindex, nofollow');
   });
 
-  it('opens an address with its page: /pt once the landing page is built', () => {
-    const [, , route] = vercelConfig({ ...inputs, pathsPt: [...inputs.pathsPt, '/pt'] }).routes;
+  it('opens an address with its page alone: without the landing page /pt is a wrong address, and nothing else changes', () => {
+    const [, , route] = vercelConfig({ ...inputs, pathsPt: inputs.pathsPt.filter((path) => path !== '/pt') }).routes;
     const holds = (path: string) => new RegExp(route?.src ?? '').test(path);
-    for (const path of ['/pt', '/pt/', '/pt/termos']) expect(holds(path), path).toBe(false);
-    for (const path of ['/pt/x', '/pt/404']) expect(holds(path), path).toBe(true);
+    for (const path of ['/pt', '/pt/', '/pt/x', '/pt/404']) expect(holds(path), path).toBe(true);
+    expect(holds('/pt/termos')).toBe(false);
   });
 });
 
