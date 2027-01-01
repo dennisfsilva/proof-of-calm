@@ -718,7 +718,10 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   words (`letter-widths.ts`, which a browser test measures again). The age is smaller the longer it is, so that it stays on one line. The first
   screen's holds the ages of the twelve months after the build too (`yearOfFills`), since they are counted to the reader's
   day. A day's worth has the size of the figure it stands in for. The page's script draws the chart again at its real width with
-  `scriptWorth` (`apps/web/src/site/islands/landing-charts.ts`), once its sample is seen. In a browser that lacks `:has()` the
+  `scriptWorth` (`apps/web/src/site/islands/landing-charts.ts`), once its sample is seen. Under the chart stands the app's
+  `Choice` with `even`, as markup that the page's script works (`landing-ranges.ts` beside it): it has its room from the start
+  and is seen once the script is there, without a script it takes no room, and paper has none. A button's hidden words say
+  its range in full after the short ones. In a browser that lacks `:has()` the
   buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone, and no
   sheet parts the figure from the words around it. The closes are read when the page is built
   (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.

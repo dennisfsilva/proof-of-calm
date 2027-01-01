@@ -60,6 +60,7 @@ Rules and the tool that checks each:
 - **The strips and charts of the landing page get their data and sentences from a `<template>` after each**
   (`strip-data.tsx` and `chart-data.tsx` in `apps/web/src/site/landing/`, read by `landing-strips.ts` and `landing-charts.ts` in
   `apps/web/src/site/islands/`; the test beside each of the first two compares what the script says with the app's own functions).
+  A chart's holds every range that its row of buttons offers, and sends each day once (`landing-ranges.ts` works the row).
   The words of a read stripe or day stand in the same cell as the text at rest, one voice at a time
   (`apps/web/src/site/islands/readout.ts`), and nothing under them moves but for the one line `docs/UX.md` §3 allows
   (`landing-strips.spec.ts` and `landing-charts.spec.ts` in `apps/web/e2e/`).
