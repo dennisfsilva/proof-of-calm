@@ -4,10 +4,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, parse } from 'node:path';
+import { basename, dirname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { useGitDecoy } from '../git-decoy.ts';
+import { GIT_FREE_ENV } from '../git-env.ts';
 import { refuseInsideRepository } from './guard.ts';
+
+useGitDecoy();
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const INSIDE = '--store is inside this repository';
@@ -25,21 +29,34 @@ function withFolders(test: (outside: string, inside: string) => void): void {
   }
 }
 
-// A linked worktree of this repository with no files checked out, outside it, removed afterwards with
-// its record (git runs here, in the test; the guard itself reads the records as files).
-function withWorktree(test: (worktree: string) => void): void {
+// A linked worktree with no files checked out and the repository it belongs to, both in a temporary folder
+// removed afterwards (git runs here, in the test; the guard itself reads the records as files). Never a
+// worktree of this repository: the tests that run beside this one ask the guard about it, and the guard
+// refuses while git has made a worktree's record and not yet written its `gitdir`.
+function withWorktree(test: (worktree: string, repository: string) => void): void {
   const parent = mkdtempSync(join(tmpdir(), 'daily-guard-wt-'));
   const worktree = join(parent, 'wt');
-  const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' });
-  git('worktree', 'add', '--no-checkout', '--detach', worktree, 'HEAD');
+  const repository = join(parent, 'repository');
+  // No system or user configuration reaches this repository: a runner has none, and a signing key would ask.
+  const config = join(parent, 'gitconfig');
+  const env = { ...GIT_FREE_ENV, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: config };
+  const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync('git', [...identity, ...args], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
   try {
-    test(worktree);
+    writeFileSync(config, '');
+    git(parent, 'init', '--quiet', '--initial-branch=main', repository);
+    git(repository, 'commit', '--quiet', '--allow-empty', '--message', 'base');
+    git(repository, 'worktree', 'add', '--no-checkout', '--detach', worktree, 'HEAD');
+    test(worktree, repository);
   } finally {
-    if (existsSync(worktree)) git('worktree', 'remove', '--force', worktree);
-    git('worktree', 'prune');
     rmSync(parent, { recursive: true, force: true });
   }
 }
+
+/** The working trees git lists for the repository at `cwd`. */
+const worktrees = (cwd: string) =>
+  execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd, env: GIT_FREE_ENV, encoding: 'utf8' });
 
 describe('refuseInsideRepository', () => {
   it('refuses the repository itself and a folder inside it as written', () => {
@@ -82,24 +99,37 @@ describe('refuseInsideRepository', () => {
   });
 
   it('refuses a folder inside another working tree of the repository, from either side', () => {
-    withWorktree((worktree) => {
-      withFolders((outside, inside) => {
-        expect(() => refuseInsideRepository(worktree)).toThrow(INSIDE);
-        expect(() => refuseInsideRepository(join(worktree, 'closes-store'))).toThrow(INSIDE);
-        expect(() => refuseInsideRepository(inside, worktree)).toThrow(INSIDE);
-        expect(() => refuseInsideRepository(root, worktree)).toThrow(INSIDE);
-        expect(() => refuseInsideRepository(outside)).not.toThrow();
+    withWorktree((worktree, repository) => {
+      const folder = join(repository, 'folder');
+      mkdirSync(folder);
+      withFolders((outside) => {
+        expect(() => refuseInsideRepository(worktree, repository)).toThrow(INSIDE);
+        expect(() => refuseInsideRepository(join(worktree, 'closes-store'), repository)).toThrow(INSIDE);
+        expect(() => refuseInsideRepository(folder, worktree)).toThrow(INSIDE);
+        expect(() => refuseInsideRepository(repository, worktree)).toThrow(INSIDE);
+        expect(() => refuseInsideRepository(outside, repository)).not.toThrow();
         expect(() => refuseInsideRepository(outside, worktree)).not.toThrow();
       });
     });
   });
 
+  // Compared by the test's own folder name: other sessions add and remove worktrees of this repository meanwhile.
+  it('leaves the worktree list of this repository alone', () => {
+    withWorktree((worktree, repository) => {
+      const name = basename(dirname(worktree));
+      expect(worktrees(root)).not.toContain(name);
+      expect(worktrees(repository)).toContain(name);
+    });
+  });
+
   it('lets an outside folder pass while a listed worktree has lost its folder', () => {
-    withWorktree((worktree) => {
+    withWorktree((worktree, repository) => {
+      const folder = join(repository, 'folder');
+      mkdirSync(folder);
       rmSync(worktree, { recursive: true, force: true });
-      withFolders((outside, inside) => {
-        expect(() => refuseInsideRepository(outside)).not.toThrow();
-        expect(() => refuseInsideRepository(inside)).toThrow(INSIDE);
+      withFolders((outside) => {
+        expect(() => refuseInsideRepository(outside, repository)).not.toThrow();
+        expect(() => refuseInsideRepository(folder, repository)).toThrow(INSIDE);
       });
     });
   });
