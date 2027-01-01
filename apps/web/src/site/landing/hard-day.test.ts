@@ -157,7 +157,7 @@ describe('the samples on a hard day', () => {
       ] as const) {
         const panel = panelOf(html, name);
         expect(panel).toContain(`<ol role="list" data-slot="strip-list" aria-label="${sample}: ${list}"`);
-        expect(each(/<ol\b.*?<\/ol>/s.exec(panel)?.[0] ?? '', 'button')).toHaveLength(held);
+        expect(each(/<ol\b.*?<\/ol>/s.exec(panel)?.[0] ?? '', 'li')).toHaveLength(held);
         const weeks = name === 'weeks';
         expect(named(panel, 'img')).toBe(weeks ? undefined : `${sample}: ${chart}`);
         expect(named(panel, 'group')).toBe(weeks ? calendar : undefined);

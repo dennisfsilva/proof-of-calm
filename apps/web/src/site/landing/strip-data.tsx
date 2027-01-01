@@ -1,0 +1,200 @@
+import { createFormatters } from '@proofofcalm/app/lib/format';
+import { localesFor } from '@proofofcalm/app/lib/i18n';
+import { type StripeText, stripeText } from '@proofofcalm/app/lib/worth';
+import { type CalendarDate, daysBetween, type Money, round, type Stripe } from '@proofofcalm/core';
+import type { StripeWords } from '@proofofcalm/ui/lib/strip-words';
+import type { ReactNode } from 'react';
+import { appTranslator } from '../../../lib/app-messages';
+import type { PageLanguage } from '../../../lib/site/pages';
+import { longDate } from '../long-date';
+import { whole } from '../page';
+
+// What a strip's page holds for its script (islands/landing-strips.ts): its purchases, the app's sentences for one of
+// them, and the room those sentences take over the strip, so that nothing under them moves.
+
+/** Each coin's place here is its number in the data. */
+const COINS = ['BTC', 'ETH'];
+/** The first purchase's days are counted from it. */
+const START = '1970-01-01' as CalendarDate;
+
+/** What a sentence has places for. The day breaks between its words, since its box keeps it on a line that holds it. */
+export type StripeFill = Readonly<Record<'coin' | 'age' | 'day' | 'paid', string>>;
+
+const cents = (amount: Money): number => {
+  const [euros = '', rest = ''] = round(amount, 2, 'half-even').split('.');
+  return Number(euros + rest.padEnd(2, '0'));
+};
+
+function wordsFor(language: PageLanguage) {
+  const locales = localesFor(language, null);
+  return { t: appTranslator('worth', language), format: createFormatters(locales.numbers, locales.ui), locales };
+}
+
+/** The same four words that the script puts into a sentence. */
+export function stripeFill(stripe: Stripe, today: CalendarDate, language: PageLanguage): StripeFill {
+  const { t, format } = wordsFor(language);
+  const { coin, date, paid, purchases } = stripe;
+  if (coin === null || paid === null || purchases.length > 1)
+    throw new Error(`the sample's stripe of ${date} is not one purchase with a cost`);
+  return {
+    coin: t('coin', { coin, ticker: coin }),
+    age: stripeText(t, format, stripe, today).age,
+    day: longDate(language)(date).replaceAll('\u00a0', ' '),
+    paid: format.money(paid, 'EUR'),
+  };
+}
+
+/** A text with `{coin}`, `{age}`, `{day}` or `{paid}` in it, each a place for the script, with its words if given. */
+export const places = (text: string, fill?: StripeFill): ReactNode =>
+  text.split(/\{(coin|age|day|paid)\}/).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      <span key={part} data-fill={part}>
+        {fill?.[part as keyof StripeFill]}
+      </span>
+    ),
+  );
+
+/** The same, where the day, and what was paid with the word before it, stay on one line while a line holds them. */
+export const sentence = (text: string, fill?: StripeFill): ReactNode =>
+  text
+    .split(/(\S*\{day\}\S*|\S+ \{paid\}\S*)/)
+    .map((part, index) => (index % 2 === 0 ? places(part, fill) : <span key={part}>{whole(places(part, fill))}</span>));
+
+/** The three lines over a sample's strip while somebody reads a stripe of it. */
+function lines(language: PageLanguage, when: 'purchase' | 'today', fill?: StripeFill) {
+  const { t } = wordsFor(language);
+  return {
+    name: places(t(`${when}.name`, { coin: '{coin}' }), fill),
+    age: places('{age}', fill),
+    bought: sentence(t(`${when}.bought`, { day: '{day}', paid: '{paid}' }), fill),
+  };
+}
+
+export const SaidLines = ({ language, fill }: { language: PageLanguage; fill: StripeFill }) => {
+  const { name, age, bought } = lines(language, 'purchase', fill);
+  return (
+    <>
+      <div data-line="name" className="text-lead leading-6.5">
+        {name}
+      </div>
+      {/* As high as the figure it stands in for, and as large as leaves "10 years, 11 months" on its line. */}
+      <div
+        data-line="age"
+        className="-ml-[0.03em] whitespace-nowrap font-serif font-strong text-[length:min(2.625rem,9.6cqi)] lining-nums leading-[calc(min(var(--type-figure),19.6cqi)*var(--type-figure-leading))] tracking-[-0.024em] min-[56.25rem]:text-[length:min(3.75rem,9.6cqi)]"
+      >
+        {age}
+      </div>
+      <div
+        data-line="bought"
+        className="wrap-break-word font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em]"
+      >
+        {bought}
+      </div>
+    </>
+  );
+};
+
+type StripDataProps = {
+  /** Each is one purchase with a cost. */
+  stripes: readonly Stripe[];
+  /** The one day of a sample; null for the page's own, which the script knows. */
+  today: CalendarDate | null;
+  language: PageLanguage;
+  /** The id of the stripe that always stands taller. */
+  raised?: string | undefined;
+  /** What the stripes say in the picture itself, while they are few. */
+  words?: readonly (StripeWords | undefined)[];
+};
+
+/** Stands right after its strip and shows nothing. An attribute and no script block, so the page keeps its one script. */
+export function StripData({ stripes, today, language, raised, words }: StripDataProps) {
+  const { t, locales } = wordsFor(language);
+  const rows = stripes.map(({ coin, date, paid, cost }, index) => {
+    const at = COINS.indexOf(coin ?? '');
+    if (at === -1 || paid === null) throw new Error(`the script has no words for the stripe of ${date}`);
+    return [daysBetween(stripes[index - 1]?.date ?? START, date), at, cents(paid), cents(cost)];
+  });
+  const resting = stripes.findIndex(({ id }) => id === raised);
+  return (
+    <template
+      data-strip={JSON.stringify(rows)}
+      data-locale={locales.ui}
+      data-today={today ?? undefined}
+      data-raised={resting === -1 ? undefined : resting}
+      data-words={words && JSON.stringify(words)}
+    >
+      {COINS.map((coin) => (
+        <span key={coin} data-coin="">
+          {t('coin', { coin, ticker: coin })}
+        </span>
+      ))}
+      {(['purchase', 'today'] as const).map((when) => {
+        const each: Record<string, ReactNode> = lines(language, when);
+        return (
+          <div key={when} data-say={when}>
+            {t('aloud', { name: '{name}', age: '{age}', bought: '{bought}' })
+              .split(/\{(\w+)\}/)
+              .map((part, index) =>
+                index % 2 === 0 ? (
+                  part
+                ) : (
+                  <span key={part} data-line={part}>
+                    {each[part]}
+                  </span>
+                ),
+              )}
+          </div>
+        );
+      })}
+    </template>
+  );
+}
+
+/** Letter widths in hundredths of the text's size, near enough to tell which of two sentences is wider. */
+const NARROW = { width: 29, letters: new Set(" \u00a0.,'’ijlIftr") };
+const WIDE = { width: 84, letters: new Set('mwMW€') };
+const widthOf = ({ aloud }: StripeText): number =>
+  [...aloud].reduce((sum, letter) => sum + ([NARROW, WIDE].find(({ letters }) => letters.has(letter))?.width ?? 55), 0);
+
+/** The texts whose room is enough for all: the three widest, and the longest, each once. */
+export function widestTexts(texts: readonly StripeText[]): readonly StripeText[] {
+  const different = [...new Map(texts.map((text) => [text.aloud, text])).values()];
+  const by = (size: (text: StripeText) => number) => different.toSorted((a, b) => size(b) - size(a));
+  return [...new Set([...by(widthOf).slice(0, 3), ...by(({ aloud }) => aloud.length).slice(0, 1)])];
+}
+
+/** The stripes that say the widest texts. */
+export function widestStripes(stripes: readonly Stripe[], today: CalendarDate, language: PageLanguage) {
+  const { t, format } = wordsFor(language);
+  const texts = stripes.map((stripe) => stripeText(t, format, stripe, today));
+  return widestTexts(texts).flatMap((text) => stripes[texts.indexOf(text)] ?? []);
+}
+
+type ReadoutProps = {
+  /** The text while nobody reads a stripe. */
+  rest: ReactNode;
+  /** What stands in its place meanwhile. The first is the one the script fills; all of them keep the room. */
+  said: readonly ReactNode[];
+};
+
+/** All in one cell, so a readout is as tall as its tallest text from the start. */
+export function Readout({ rest, said: [first, ...more] }: ReadoutProps) {
+  const unseen = 'invisible col-start-1 row-start-1 noscript:hidden print:hidden';
+  return (
+    <div data-readout="" className="grid grid-cols-[100%] print:min-h-0!">
+      <div data-rest="" className="col-start-1 row-start-1 print:visible">
+        {rest}
+      </div>
+      <div data-said="" className={unseen}>
+        {first}
+      </div>
+      {[first, ...more].map((text, index) => (
+        <div key={index} aria-hidden="true" className={unseen}>
+          {text}
+        </div>
+      ))}
+    </div>
+  );
+}

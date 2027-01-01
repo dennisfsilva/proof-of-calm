@@ -26,9 +26,10 @@ import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { whole } from '../page';
+import { Readout, SaidLines, StripData, stripeFill, widestStripes } from './strip-data';
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
-// worth over time, or the calendar of a record in its first month. Nothing here answers a finger.
+// worth over time, or the calendar of a record in its first month. The strip answers a finger (islands/landing-strips.ts).
 
 type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleCloses };
 
@@ -69,19 +70,29 @@ export function Sample({ name, language, closes }: SampleProps) {
     <>
       <h3 className="mt-8 px-pad font-strong supports-[selector(:has(*))]:hidden">{t(`hard.names.${name}`)}</h3>
       <div className="@container px-pad print:[container-type:normal]">
-        <p className="text-lead leading-6.5">{standing.above}</p>
-        <p
-          className={`${figureSize(standing.worth)} -ml-[0.03em] whitespace-nowrap font-serif font-strong lining-nums leading-(--type-figure-leading) tracking-(--type-figure-tracking)`}
-        >
-          {standing.worth}
-        </p>
-        <p className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em] min-[56.25rem]:text-balance">
-          {standing.below.before}
-          <b className="font-strong">{standing.below.bold}</b>
-          {joined(standing.below.after)}
-        </p>
+        <Readout
+          rest={
+            <>
+              <p className="text-lead leading-6.5">{standing.above}</p>
+              <p
+                className={`${figureSize(standing.worth)} -ml-[0.03em] whitespace-nowrap font-serif font-strong lining-nums leading-(--type-figure-leading) tracking-(--type-figure-tracking)`}
+              >
+                {standing.worth}
+              </p>
+              <p className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em] min-[56.25rem]:text-balance">
+                {standing.below.before}
+                <b className="font-strong">{standing.below.bold}</b>
+                {joined(standing.below.after)}
+              </p>
+            </>
+          }
+          said={widestStripes(stripes, day, language).map((stripe) => (
+            <SaidLines key={stripe.id} language={language} fill={stripeFill(stripe, day, language)} />
+          ))}
+        />
       </div>
       <Strip
+        plain
         bare={weeks !== null}
         stripes={stripes.map((stripe, index) => ({
           ...stripe,
@@ -90,7 +101,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           ...(faces[index] && { words: faces[index] }),
         }))}
         label={t('hard.strip', { sample: t(`hard.names.${name}`) })}
-        className="[--strip-height:96px] min-[56.25rem]:[--strip-height:104px] print:break-inside-avoid"
+        className="[--strip-height:6rem] min-[56.25rem]:[--strip-height:6.5rem] print:break-inside-avoid"
         line={
           <div className="wrap-break-word leading-5.5">
             <p className="pb-0.75 font-semibold text-[length:1rem]">
@@ -104,6 +115,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           </div>
         }
       />
+      <StripData stripes={stripes} today={day} language={language} {...(weeks && { words: faces })} />
       <OverTime name={name} figures={figures} first={first} language={language} />
       <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
         {creditText(worth, figures.credit)}
