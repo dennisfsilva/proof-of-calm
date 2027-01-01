@@ -53,7 +53,7 @@ const lines = (page: Page, parts: string) =>
         return new Set([...drawn.getClientRects()].map(({ top, bottom }) => Math.round((top + bottom) / 2))).size;
       }),
     );
-/** What is said of a purchase, its coin, its day and what was paid, and the last of these alone: in both copies. */
+/** What is said of the raised purchase, its coin, its day and what was paid, and the last of these alone. */
 const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => page.locator('[data-slot="strip-picture"]');
@@ -96,7 +96,7 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
       const drawn = (await picture(page).boundingBox())?.height ?? 0;
       expect(drawn, `the picture at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 128 : 204);
       expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
-      if (width > 320) expect(await lines(page, BOUGHT), `what was bought is one line at ${at}`).toEqual([1, 1]);
+      if (width > 320) expect(await lines(page, BOUGHT), `what was bought is one line at ${at}`).toEqual([1]);
     }
   });
 
@@ -116,7 +116,7 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
           await textAt(page, size);
           expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
           expect(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
-          expect(await lines(page, PAID), `what was paid stays on one line at ${at}`).toEqual([1, 1]);
+          expect(await lines(page, PAID), `what was paid stays on one line at ${at}`).toEqual([1]);
           // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
           await headings.evaluateAll((elements) => {
             for (const element of elements as HTMLElement[])

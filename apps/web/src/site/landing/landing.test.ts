@@ -29,16 +29,15 @@ const words = (html: string) =>
 /** What every element of a kind says, in the page's order. */
 const each = (html: string, tag: string) =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>(.*?)</${tag}>`, 'gs'))].map(([, inner = '']) => words(inner));
-/** The two copies of the sentences over the strip: the one that is read, and the one that keeps the room. */
-const copies = (html: string) =>
-  [...html.matchAll(/<p\b([^>]*)>((?:(?!<\/p>).)*<b\b.*?)<\/p>/gs)].map(([, attributes = '', inner = '']) => {
+/** The three sentences over the strip, of every paragraph that speaks of a stripe: there is one, of the raised stripe. */
+const told = (html: string) =>
+  [...html.matchAll(/<p\b[^>]*>((?:(?!<\/p>).)*<b\b.*?)<\/p>/gs)].map(([, inner = '']) => {
     const [explained = '', rest = ''] = inner.split(/<b\b[^>]*>/);
     const [age = '', bought = ''] = rest.split('</b>');
-    return { hidden: attributes.includes('aria-hidden="true"'), says: [explained, age, bought].map(words) };
+    return [explained, age, bought].map(words);
   });
 /** What each stripe says to a screen reader, oldest first. */
 const aloud = (html: string) => each(/<ol\b.*?<\/ol>/s.exec(html)?.[0] ?? '', 'button');
-const longest = (texts: readonly string[]) => Math.max(...texts.map(({ length }) => length));
 
 describe('the landing page before the app opens', () => {
   it('opens with its title, one sentence, the way to a sample and the day the app opens', () => {
@@ -57,63 +56,43 @@ describe('the landing page before the app opens', () => {
     ]);
   });
 
-  it('says what a stripe is, and of one of them its age, its day and what was paid', () => {
-    expect(copies(page('en'))[0]).toEqual({
-      hidden: false,
-      says: [
+  it('says once what a stripe is, and of one of them its age, its day and what was paid', () => {
+    expect(told(page('en'))).toEqual([
+      [
         'Each stripe is one purchase, a shade deeper for every year held.',
         'This one is 6 years, 7 months old.',
         'Bitcoin, bought 13 March 2020 for €1,000.00.',
       ],
-    });
-    expect(copies(page('pt-PT'))[0]).toEqual({
-      hidden: false,
-      says: [
+    ]);
+    expect(told(page('pt-PT'))).toEqual([
+      [
         'Cada risca é uma compra e escurece um tom a cada ano que passa.',
         'Esta tem 6 anos e 7 meses.',
         'Bitcoin, 13 de março de 2020, por 1000,00 €.',
       ],
-    });
+    ]);
   });
 
-  it('never leaves what was paid alone on a line, in either copy', () => {
+  it('never leaves what was paid alone on a line', () => {
     for (const [language, paid] of [
-      ['en', ['for €1,000.00.', 'for €1,500.00.']],
-      ['pt-PT', ['por 1000,00 €.', 'por 100,00 €.']],
+      ['en', 'for €1,000.00.'],
+      ['pt-PT', 'por 1000,00 €.'],
     ] as const) {
       const kept = [...page(language).matchAll(/<span class="inline-block">([^<]*)<\/span>/g)].map(([, inner = '']) =>
         words(inner),
       );
-      expect(kept).toEqual(expect.arrayContaining([...paid]));
+      expect(kept).toContain(paid);
     }
   });
 
   it('counts the age to the day of the build', () => {
-    expect(copies(page('en', LATER))[0]?.says[1]).toBe('This one is 7 years old.');
-    expect(copies(page('pt-PT', LATER))[0]?.says[1]).toBe('Esta tem 7 anos.');
+    expect(told(page('en', LATER))[0]?.[1]).toBe('This one is 7 years old.');
+    expect(told(page('pt-PT', LATER))[0]?.[1]).toBe('Esta tem 7 anos.');
   });
 
   it('raises that stripe', () => {
     for (const language of LANGUAGES)
       expect(page(language)).toMatch(/<g data-slot="strip-raised" data-up=""[^>]*><rect [^>]*width="[\d.]+%?"/);
-  });
-
-  it('keeps the room of the longest sentences in a copy that is not read out', () => {
-    for (const [language, held, bought] of [
-      ['en', /held for (.*?)\. Bought/, 'Bitcoin, bought 8 December 2017 for €1,500.00.'],
-      ['pt-PT', /contigo há (.*?)\. Compra/, 'Bitcoin, 15 de fevereiro de 2021, por 100,00 €.'],
-    ] as const) {
-      const html = page(language);
-      const [told, room, ...more] = copies(html);
-      expect(more).toEqual([]);
-      expect(room?.hidden).toBe(true);
-      expect(room?.says[0]).toBe(told?.says[0]);
-      expect(room?.says[2]).toBe(bought);
-      const ages = aloud(html).map((text) => held.exec(text)?.[1] ?? '');
-      expect(ages).not.toContain('');
-      const age = ages.find((text) => room?.says[1]?.includes(` ${text}`) && text.length === longest(ages));
-      expect(age, `${language}: the copy has one of the longest ages`).toBeDefined();
-    }
   });
 
   it('names the strip and every stripe in it, the newest too once its day has come', () => {
