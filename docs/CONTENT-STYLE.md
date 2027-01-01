@@ -203,7 +203,8 @@ The Portuguese rows (decided 2026-11-15; since 2026-12-27 they hold the forms of
      `jamais`, `nem` or `que` (`não vendas`, `que compres`), and `faça`, `efetue`, `realize`,
      `concretize`, `execute`, `antecipe`, `adie`, `proceda` or `dê` up to three words before
      `compra`, `venda`, `investimento`, `reforço` or `aquisição` (`Faça já a sua compra de BTC`).
-     The landing page's headline, `A tua cripto, compra a compra.`, passes when it is the whole sentence:
+     The landing page's headline, `A tua cripto, compra a compra.`, passes when it is the whole sentence, and so
+     does the page's title, `Proof of Calm: a tua cripto, compra a compra`:
      there `compra a compra` is the noun twice, "purchase by purchase". With one word more, before it or
      after it, the check reads `compra` as the order again.
   4. Write instead `se as mantiver` or `se as detiver`; a participle (`compradas`, `detidas`,
@@ -468,7 +469,7 @@ The German rows (decided 2026-11-23; the voice is §10):
   an order to buy beside its words is still refused. So are two sentences of Terms in Portuguese, on what the product is
   and on what it never does (`legal.terms.what.p1` and `p2`), each as a whole clause.
   The Portuguese title of What to keep is there too (`keep.title`), as a whole clause: it names papers and figures, not coins to hold.
-  So are the landing page's Portuguese title (`landing.title`) and the clause on a purchase's day and price under its strip (`landing.first.bought`, without its coin, so an order to buy beside it is still refused): `compra` is the noun in both.
+  So is the clause on a purchase's day and price under the landing page's strip (`landing.first.bought`), without its coin, so that an order to buy beside it is still refused: `compra` is the noun there.
 
 A negation does not lift a ban; say what the app does instead. `Sem alertas` is refused as `alertas de preço` is. There
 is one exception, the landing page's list of what the product leaves out, which names the things themselves (`Price

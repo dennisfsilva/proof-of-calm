@@ -79,7 +79,9 @@ const ROW_TITLE = /^\s*(?:Compra|Venda)\s+de\s+(?:\{\p{L}+\}|\p{Lu}[\p{L}\p{N}]*
 
 // The landing page's headline, whole (docs/BRAND.md §1): there "compra a compra" is the noun twice, "purchase by purchase",
 // as "passo a passo" is "step by step". One more word and the rule reads on ("Guarda a tua cripto, compra a compra").
-const HEADLINE = /^\s*[«“"]?A tua cripto, compra a compra[»”"]?\s*$/u;
+// The page's <title> is the same words after the product's name, which stands here by hand: packages/content imports no
+// product code (packages/config/dependency-cruiser.cjs).
+const HEADLINE = /^\s*[«“"]?(?:A|Proof of Calm: a) tua cripto, compra a compra[»”"]?\s*$/u;
 
 export function hasPortugueseDirective(sentence: string): boolean {
   if (ROW_TITLE.test(sentence) || HEADLINE.test(sentence)) return false;
