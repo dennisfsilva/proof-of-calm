@@ -684,8 +684,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   which the document has no word. From 900 px it stands beside its text, five parts to seven with 56 px between, and
   under it before. Its table always takes focus and has the sheet's title for a name: where the text is large it
   scrolls in a box of its own, while the rest of the sheet stays. In a box narrower than 17 rem the gaps between its columns
-  close up, so a 320 px phone shows it whole. On paper the sheet keeps its lines, has no shadow, and is not cut while
-  one page holds it (`apps/web/e2e/site-frame.spec.ts`).
+  close up and its text goes to 13 px, so a 320 px phone shows it whole with room to spare. On paper the sheet keeps its
+  lines, has no shadow, and is not cut while one page holds it (`apps/web/e2e/site-frame.spec.ts`).
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
