@@ -1,12 +1,11 @@
 import { TextLink } from '@proofofcalm/ui/components/text-link';
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { APP_OPENS } from '../../../lib/site/opening';
 import { type PageLanguage, pageLink } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { WhatLeaves } from '../leaves';
 import { longDate } from '../long-date';
 import { OpeningDay } from '../opening-day';
-import { together } from '../page';
 import type { PartProps } from './hard-day';
 import { Part } from './part';
 
@@ -114,6 +113,21 @@ function Works({ language }: { language: PageLanguage }) {
   );
 }
 
+/**
+ * The sentence with the day. Its date stays on one line, but for a page under 13.5em wide: there the sentence is as large as
+ * the text, no line holds the whole date, and the year goes to the next one. A word of one letter, as «a», stays with the
+ * date at any width, so that it never has a line of its own: together they take 10.1 times the size of the sentence, which
+ * is at most its column divided by 10.6.
+ */
+function Opens({ language }: { language: PageLanguage }) {
+  const date = longDate(language)(APP_OPENS).replace(/\u00a0(?=(?:de\u00a0)?\d{4}$)/, ' ');
+  const words = siteTranslator('landing', language).rich('first.opens', {
+    date,
+    nw: (day) => <span className="@max-[13.5em]/page:whitespace-normal whitespace-nowrap">{day}</span>,
+  });
+  return Children.map(words, (part) => (typeof part === 'string' ? part.replace(/ (\p{L}) $/u, ' $1\u00a0') : part));
+}
+
 export function Ending({ language }: PartProps) {
   const t = siteTranslator('landing', language);
   return (
@@ -123,13 +137,13 @@ export function Ending({ language }: PartProps) {
       <div className="wrap-break-word mt-18 min-[56.25rem]:mt-28 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] print:mt-10 print:break-inside-avoid">
         {/* The field of a strip with no purchase in it: the first shade, as pale. */}
         <div className="flex min-h-44 items-end bg-age-0/26 px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0">
-          <p className="text-balance font-serif font-strong text-[length:min(2.125rem,(100cqi-2.5rem)/9.4)] leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/9.4)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/9.4)] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]">
+          <p className="text-balance font-serif font-strong text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/9.4))] leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/9.4)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/9.4)] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]">
             {t.rich('end.say', { br: () => <br /> })}
           </p>
         </div>
         <div className="px-pad min-[56.25rem]:@min-[49rem]/page:self-end min-[56.25rem]:@min-[49rem]/page:pb-6.5 min-[56.25rem]:@min-[49rem]/page:pl-12">
-          <p className="text-balance pt-5 pb-3.5 font-serif font-strong text-[length:min(1.375rem,(100cqi-2.5rem)/10)] leading-tight tracking-[-0.014em]">
-            {t.rich('first.opens', { date: longDate(language)(APP_OPENS), nw: together })}
+          <p className="text-balance pt-5 pb-3.5 font-serif font-strong text-[length:max(var(--type-body),min(1.375rem,(100cqi-2.5rem)/10.6))] leading-tight tracking-[-0.014em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(1.375rem,(100cqi/2.4-6.5rem)/10.6)]">
+            <Opens language={language} />
           </p>
           {/* A sheet of paper opens no calendar; the day itself is in the sentence above. */}
           <div className="print:hidden">
