@@ -695,13 +695,14 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   strip answer no finger, and their words are those the server draws. In a browser that lacks `:has()` the buttons are
   away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
   read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
-- **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 300 px
-  high at the least and 330 px from 900 px, with the age on it in words and the ruler of its years at the foot. The
+- **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 300
+  px high at the least and 330 px from 900 px, with the age on it in words and the ruler of its years at the foot. The
   years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line
   follows the width by its number of letters, so "11 months" has room too. On paper the field keeps its shade, since its
-  words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). Under it stands what the country's rule says of
-  the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a small
-  `Fold`. A country whose profile has no words for its rule has the age alone.
+  words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). The page's script counts the words to the
+  reader's day, and the shade and the ruler are of the day of the build. Under it stands what the country's rule says of
+  the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a
+  small `Fold`. A country whose profile has no words for its rule has the age alone.
 - **The plain parts and the end of the landing page** (`plain.tsx` and `end.tsx` beside it). Under "What it will do"
   stand six purchases of the eleven-year sample as rows of the record, each with its band, its age, its short day and
   what was paid. The sum stands beside the age, and under it only where a row cannot hold both. From 900 px, while the
