@@ -36,11 +36,13 @@ export function headAssets(html: string, file: string): string[] {
 }
 
 /**
- * The page title: `<title> · <product>`, or the product's name alone for a page without a title of its own;
+ * The page title: `<title> · <product>`, the title alone when the product's name begins it, as the landing page's, or
+ * the name alone for a page without a title of its own;
  * `/`, the English record page in place, carries the record page's title.
  */
 export function pageTitle(title: string | null): string {
-  return title === null ? BRAND.name : `${title} · ${BRAND.name}`;
+  if (title === null) return BRAND.name;
+  return title.startsWith(BRAND.name) ? title : `${title} · ${BRAND.name}`;
 }
 
 type PageHead = {
