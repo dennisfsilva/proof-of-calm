@@ -290,7 +290,7 @@ describe('bundleIslands', () => {
     expect(inputs.filter((each) => /\/(react|react-dom|use-intl)\/|\/messages\/|\/features\//.test(each))).toEqual([]);
   });
 
-  it('reads the clock once, asks the network for nothing, stores nothing and writes no markup in the landing island', () => {
+  it('reads the clock in one place, asks the network for nothing, stores nothing and writes no markup in the landing island', () => {
     const { code } = outputOf('landing');
     expect(occurrences(code, 'Date.now'), 'Date.now').toBe(1);
     expect(code).not.toMatch(/new Date\b(?!\()|new Date\(\)/);

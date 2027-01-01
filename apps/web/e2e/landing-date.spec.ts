@@ -139,6 +139,19 @@ for (const { path, label, example, answers, none } of PAGES) {
     expect(await said(page)).toEqual(opening);
   });
 
+  test(`${path}: a day to come has its answer once the reader comes back on it`, async ({ page }) => {
+    await open(page, path);
+    const { field, answer, none: sentence } = parts(page);
+    await field.fill('2035-06-02');
+    await expect(sentence).toHaveText(none['2035-06-02']);
+    await page.clock.setFixedTime(new Date('2035-06-02T12:00:00Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(sentence).toBeHidden();
+    await expect(answer).toBeVisible();
+    await expect(answer.locator('[data-answer="first"]')).toHaveText(/^(today|hoje)$/);
+    await expect(field).toHaveValue('2035-06-02');
+  });
+
   test(`${path}: a date typed digit by digit is answered when it is whole, and no sentence comes before`, async ({
     page,
     browserName,
