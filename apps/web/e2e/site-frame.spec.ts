@@ -306,6 +306,19 @@ for (const { path, title } of [
       } else expect(paper.y - words.y - words.height, `at ${width} px`).toBeCloseTo(16, 0);
       expect(await wider(), `the whole table is seen at ${width} px`).toBe(0);
     }
+    // Letters are some pixels wider on one machine than on another, so the narrowest phone has room to spare.
+    await page.setViewportSize({ width: 320, height: 800 });
+    const spare = await box.evaluate((element) => {
+      const table = element.querySelector('table');
+      if (!table) throw new Error('the table is missing');
+      // It fills its box, and a table too wide for it has no room at all.
+      const filled = table.getBoundingClientRect().width;
+      table.style.width = 'max-content';
+      const needs = table.getBoundingClientRect().width;
+      table.style.width = '';
+      return filled - needs;
+    });
+    expect(spare, 'the room beside the table at 320 px').toBeGreaterThanOrEqual(6);
     await page.setViewportSize({ width: 320, height: 640 });
     await textAt(page, '200%');
     expect(await wider(), 'the table is wider than its box').toBeGreaterThan(0);

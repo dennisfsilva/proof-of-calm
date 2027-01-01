@@ -15,7 +15,7 @@ import { unbroken } from './long-text';
 const YEAR = '2025';
 const ENTRIES_A_PAGE = 7;
 
-/** The last two of a row, the units and the euros, stand at the right under their names. In a narrow box, by the size of its own text, the gaps close up. */
+/** The last two of a row, the units and the euros, stand at the right under their names. In a narrow box, by the size of the page's text, the gaps close up and the table's text goes to the smallest size. */
 const CELL =
   'whitespace-nowrap border-line pt-1.5 pr-3 pb-1.75 text-left last:pr-0 @max-[17rem]:pr-1.5 nth-last-[-n+2]:text-right [tbody_&]:border-t';
 
@@ -51,7 +51,10 @@ export function YearDocument({ language }: { language: PageLanguage }): ReactNod
         {...region}
         className="@container -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
       >
-        <table aria-labelledby={title} className="nums mt-3.5 w-full border-collapse text-[0.84375rem]">
+        <table
+          aria-labelledby={title}
+          className="nums mt-3.5 w-full border-collapse text-[0.84375rem] @max-[17rem]:text-[0.8125rem]"
+        >
           <thead>
             <tr>
               {[t('sheet.date'), t('sheet.entry'), t('sheet.units'), 'EUR'].map((name) => (
