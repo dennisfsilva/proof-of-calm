@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, join, posix, relative } from 'node:path';
 import type { CalendarDate } from '@proofofcalm/core';
 import ts from 'typescript';
@@ -168,19 +169,48 @@ const values = (attribute: string, of: readonly string[]) => [
   ),
 ];
 
-/** The planner's entry and the islands those pages load, with every file of this package they import. */
-function scripts(): string[] {
-  const queue = [
-    join(SRC, 'main.tsx'),
-    ...values('data-entry', pages).map((one) => join(SRC, 'site/islands', `${one}.ts`)),
-  ];
-  for (const file of queue)
-    for (const [, specifier = ''] of readFileSync(file, 'utf8').matchAll(/(?:from |import |import\()'([^']+)'/g)) {
-      const next = resolved(file, specifier);
-      if (next && !queue.includes(next)) queue.push(next);
-    }
-  return queue;
+/** What a file imports, a lazy `import()` too; an import of types alone loads nothing. */
+function imports(file: string): string[] {
+  const found: string[] = [];
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  ts.forEachChild(source, function look(node) {
+    let from: ts.Expression | undefined;
+    if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) from = node.moduleSpecifier;
+    else if (ts.isExportDeclaration(node) && !node.isTypeOnly) from = node.moduleSpecifier;
+    else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
+      from = node.arguments[0];
+    if (from && !ts.isStringLiteralLike(from))
+      throw new Error(`${name(file)}: this test cannot follow import(${from.getText()})`);
+    if (from) found.push(from.text);
+    ts.forEachChild(node, look);
+  });
+  return found;
 }
+
+/** These files and every file they load, as far as `next` names the file of an import. */
+function loaded(entries: readonly string[], next: (from: string, specifier: string) => string | undefined): string[] {
+  const queue = new Set(entries);
+  // A Set yields what is added while it is walked, so this reaches every file once.
+  for (const file of queue)
+    for (const specifier of imports(file)) {
+      const found = next(file, specifier);
+      if (found) queue.add(found);
+    }
+  return [...queue];
+}
+
+/** The planner's entry and the islands those pages load, with every file of this package they import. */
+const scripts = () =>
+  loaded(
+    [join(SRC, 'main.tsx'), ...values('data-entry', pages).map((one) => join(SRC, 'site/islands', `${one}.ts`))],
+    resolved,
+  );
+
+/** The file an import names, in packages/app and packages/ui too: no other package has a class. */
+const resolvedInApp = (from: string, specifier: string) =>
+  /^(?:#|@proofofcalm\/(?:app|ui)\/)/.test(specifier) && !/\.(?:json|css)$/.test(specifier)
+    ? createRequire(from).resolve(specifier)
+    : resolved(from, specifier);
 
 describe('the files of this package that the planner’s stylesheet reads', () => {
   it('are the planner’s document and entry, and the files its pages are made of', () => {
@@ -218,15 +248,21 @@ describe('the files of this package that the planner’s stylesheet reads', () =
 });
 
 describe('what the approved look’s stylesheet leaves out', () => {
-  const left = [join(SRC, 'next.css'), join(STYLES, 'approved-sources.css')]
-    .flatMap((sheet) =>
-      sources(sheet)
-        .filter(({ not }) => not)
-        .map(({ path }) => join(dirname(sheet), path)),
-    )
-    .map((path) => path.replaceAll('\\', '/'));
-  const isRead = (file: string) =>
-    !left.some((path) => [path, `${path}/**`].some((one) => posix.matchesGlob(file.replaceAll('\\', '/'), one)));
+  // The sheets in the order next.css imports them, its own rules last. Tailwind reads Vite's root by itself, and of two
+  // rules that name a file the later one holds.
+  const named = [join(STYLES, 'globals.css'), join(STYLES, 'approved-sources.css'), join(SRC, 'next.css')]
+    .flatMap((sheet) => sources(sheet).map(({ not, path }) => ({ not, path: join(dirname(sheet), path) })))
+    .map(({ not, path }) => ({ not, path: path.replaceAll('\\', '/').replace(/\/$/, '') }));
+  const isRead = (file: string) => {
+    const path = file.replaceAll('\\', '/');
+    const last = named.findLast((rule) => [rule.path, `${rule.path}/**`].some((one) => posix.matchesGlob(path, one)));
+    return last ? !last.not : !name(file).startsWith('..');
+  };
+  /** The files with classes that an entry of this package loads: in markup, or as the start of a string for it. */
+  const drawn = (entry: string) =>
+    loaded([join(SRC, entry)], resolvedInApp).filter((file) =>
+      /className|classList|class=|['"`](?:bg|fill|stroke|text|border)-[a-z]/.test(readFileSync(file, 'utf8')),
+    );
 
   it('is written by no page of the site in that look', () => {
     const read = [...code(SRC), ...code(join(STYLES, '..'))].filter(isRead);
@@ -235,6 +271,23 @@ describe('what the approved look’s stylesheet leaves out', () => {
     expect(others.length).toBeGreaterThan(10);
     // The icon library's own names, which no rule is written for.
     expect(missing(others, read).filter((one) => !one.startsWith('lucide'))).toEqual([]);
+  });
+
+  it('is loaded by no screen of the new app, a lazy one included', () => {
+    // The planner's entry shows that the walk finds them: a screen behind import(), a part of packages/ui that it draws
+    // with, and a file with its classes in strings. next.css names none of the planner's folders.
+    const planner = drawn('main.tsx');
+    const screen = '../../packages/app/src/features/log/components/log-screen.tsx';
+    const parts = ['../../packages/ui/src/components/dialog.tsx', '../../packages/ui/src/lib/series.ts'];
+    expect(planner.map(name)).toEqual(expect.arrayContaining([screen, ...parts]));
+    expect(planner.filter((file) => !isRead(file)).map(name)).toContain(screen);
+    const unread = drawn('next.ts').filter((file) => !isRead(file));
+    expect(
+      unread.map(name),
+      'The new app loads these files and next.css does not read them, so their classes are missing from its stylesheet. ' +
+        'A file of packages/ui: take it off the list in packages/ui/src/styles/approved-sources.css and draw it in a story ' +
+        'of the approved look. A file of packages/app: name its folder in an @source of apps/web/src/next.css.',
+    ).toEqual([]);
   });
 
   it('holds every story and test, the end-to-end ones too', () => {
