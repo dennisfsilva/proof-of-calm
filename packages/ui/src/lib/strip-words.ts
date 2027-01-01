@@ -73,7 +73,7 @@ export function stripeWords(
         measure.under(words.day, small),
         measure.under(words.coin, small),
       );
-      const free = FREE.map(([left, right], at) => [at === 0 && x < 1 ? side : left, right] as const);
+      const free = FREE.map(([left, right], at) => [at === 0 && x < 1 ? Math.max(side, left) : left, right] as const);
       const left = free.find(([before, after]) => before + need + after <= width)?.[0];
       return left === undefined ? [] : [{ index, words, x: x + left, from: x, big, small }];
     });

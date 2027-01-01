@@ -95,10 +95,10 @@ function wordBox(word: SVGTextElement): Box {
   return { left: from.x, right: to.x, top: from.y - 0.72 * size, bottom: from.y + 0.2 * size };
 }
 const wordsIn = (chart: Element, part = '') =>
-  [...chart.querySelectorAll<SVGTextElement>(`${part} text`)].map((word) => ({
-    text: word.textContent ?? '',
-    ...wordBox(word),
-  }));
+  // A word that is away on a narrow chart has no place, and the browser asks for none.
+  [...chart.querySelectorAll<SVGTextElement>(`${part} text`)]
+    .filter((word) => word.getClientRects().length > 0)
+    .map((word) => ({ text: word.textContent ?? '', ...wordBox(word) }));
 const meet = (one: Box, other: Box) =>
   one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
 
@@ -113,14 +113,15 @@ function stepsOf(chart: Element): Box[] {
   });
 }
 
-/** No word meets another, the line of what was paid or the chart's edge; only the name's own ground covers the line. */
-async function standClear(chart: Element) {
+/**
+ * No word meets another, the line of what was paid or the chart's edge. Only the name may stand on the line, and only
+ * before the script: a server's picture is stretched, and the line leaves the place it was written for.
+ */
+async function standClear(chart: Element, isServed = false) {
   const words = wordsIn(chart);
   const { left, right, top, bottom } = box(chart);
   const steps = stepsOf(chart);
-  const onGround = chart.querySelector('[data-slot="worth-name"] rect')
-    ? wordsIn(chart, '[data-slot="worth-name"]')
-    : [];
+  const onLine = isServed ? wordsIn(chart, '[data-slot="worth-name"]') : [];
   const faults = words.flatMap((word, at) => [
     ...words
       .slice(at + 1)
@@ -129,7 +130,7 @@ async function standClear(chart: Element) {
     ...(word.left < left + 4 || word.right > right - 4 || word.top < top || word.bottom > bottom
       ? [`${word.text} is cut`]
       : []),
-    ...(!onGround.some(({ text }) => text === word.text) && steps.some((step) => meet(word, step))
+    ...(!onLine.some(({ text }) => text === word.text) && steps.some((step) => meet(word, step))
       ? [`${word.text} is on the line`]
       : []),
   ]);
@@ -405,25 +406,36 @@ export const BeforeTheScript: Story = {
     for (const chart of served) {
       await expect(views(chart)).toEqual(['0 0 320 206', '0 0 320 206']);
       await reachesBothEdges(chart);
-      await standClear(chart);
+      await standClear(chart, true);
     }
   },
 };
 
-/** Served charts one under the other, whose highest day stands in each third of the picture. */
-const Served = ({ width }: { readonly width: string }) => (
+const THIRDS = ['aYearAgo', 'overAStep', 'monthly'] as const;
+
+/** Served charts one under the other: by themselves, those whose highest day stands in each third of the picture. */
+const Served = ({
+  width,
+  records = THIRDS,
+  lang = 'en',
+}: {
+  readonly width: string;
+  readonly records?: readonly RecordName[];
+  readonly lang?: 'en' | 'pt';
+}) => (
   <section
-    aria-label="Three records"
+    aria-label={`Served records, ${lang}`}
+    lang={lang}
     // biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls sideways, and the keys must reach it
     tabIndex={0}
     className="flex flex-col gap-8 overflow-x-auto"
   >
-    {(['aYearAgo', 'overAStep', 'monthly'] as const).map((record) => (
+    {records.map((record) => (
       <div
         key={record}
         className={`flex-none ${width}`}
         ref={(host) => {
-          if (host) host.innerHTML = renderToString(<WorthChart {...worthOf(record)} />);
+          if (host) host.innerHTML = renderToString(<WorthChart {...worthOf(record, { lang })} />);
         }}
       />
     ))}
@@ -449,13 +461,36 @@ async function notesHoldTheirPoints(canvas: Element, width: number) {
   await expect(thirds).toEqual([0, 1, 2]);
 }
 
-/** The narrowest phone with the largest text, still without a script: no word leaves the page. */
+/** The narrowest phone with the largest text, still without a script: no word meets another or leaves the page. */
 export const BeforeTheScriptWithLargeText: Story = {
-  render: () => <Served width="w-[320px]" />,
+  render: () => (
+    <>
+      <Served
+        width="w-[320px] [--pad:1.25rem]"
+        records={['aYearAgo', 'overAStep', 'elevenYears', ...TIGHT.map(({ record }) => record)]}
+      />
+      <Served
+        width="w-[320px] [--pad:1.25rem]"
+        records={['elevenYears', ...TIGHT.map(({ record }) => record)]}
+        lang="pt"
+      />
+    </>
+  ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
+    const served = charts(canvasElement);
+    const said = (chart: Element, part = '') => wordsIn(chart, part).map(({ text }) => text);
+    const whole = served.map((chart) => said(chart));
+    await expect(whole).toEqual(
+      served.map((chart) => [...chart.querySelectorAll('text')].map((word) => word.textContent)),
+    );
     setText('200%');
-    await notesHoldTheirPoints(canvasElement, 320);
+    await twoFrames();
+    for (const chart of served) {
+      await standClear(chart, true);
+      await expect(said(chart, '[data-slot="worth-name"]')).toHaveLength(1);
+      await expect(said(chart, '[data-slot="worth-days"]')).not.toEqual([]);
+    }
   },
 };
 
@@ -464,7 +499,7 @@ export const BeforeTheScriptOnAWidePage: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     await notesHoldTheirPoints(canvasElement, 1280);
-    for (const chart of charts(canvasElement)) await standClear(chart);
+    for (const chart of charts(canvasElement)) await standClear(chart, true);
   },
 };
 

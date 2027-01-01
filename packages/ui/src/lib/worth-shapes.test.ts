@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Shape } from './shape';
+import { type Shape, TIGHT } from './shape';
 import { randomWorths } from './worth.testing';
 import type { WorthShape } from './worth-layout';
 import { HAND_AT_REST, handShapes, WORTH_SERVER_FRAME, worthBox, worthPicture } from './worth-shapes';
@@ -231,8 +231,7 @@ describe('handShapes', () => {
     }
   });
 
-  it('knows where each word stands by the name it has in the page, the name’s ground with it', () => {
-    let grounds = 0;
+  it('knows where each word stands by the name it has in the page', () => {
     for (const { shape, box } of randomWorths(120)) {
       const lines = [0.5, 1].map((part) => ({ at: shape.top * part, text: '€1,000' }));
       const at = frame(box.end, 206);
@@ -244,22 +243,12 @@ describe('handShapes', () => {
         const own = word === 'name' ? name : amounts.filter(({ attrs }) => attrs['data-word'] === word);
         const [said] = texts(own);
         const from = Number(said?.attrs.x);
-        const ground = word === 'name' ? own.find(({ tag }) => tag === 'rect')?.attrs : undefined;
-        if (ground) {
-          grounds += 1;
-          const start = from + Number(/translate\((.*)\)/.exec(String(ground.transform))?.[1]);
-          expect(left).toBeCloseTo(start);
-          const drawn = Number(String(ground.width).replace('em', '')) * at.size.name;
-          expect(Math.abs(right - start - drawn)).toBeLessThan(1);
-        } else {
-          const { measure, size } = at;
-          const part = word === 'name' ? 'name' : 'small';
-          expect(left).toBe(from);
-          expect(right).toBeCloseTo(from + measure[part](String(said?.inside), size[part]));
-        }
+        const { measure, size } = at;
+        const part = word === 'name' ? 'name' : 'small';
+        expect(left).toBe(from);
+        expect(right).toBeCloseTo(from + measure[part](String(said?.inside), size[part]));
       }
     }
-    expect(grounds).toBeGreaterThan(0);
   });
 });
 
@@ -340,9 +329,9 @@ describe('the words of worthPicture', () => {
         { x: '100%', class: '-translate-x-pad [text-anchor:end]', y: '16.5%' },
       ]);
       expect(attrsOf(days)).toEqual([
-        { x: 0, class: 'translate-x-pad', y: '96.6%' },
+        { x: 0, class: `translate-x-pad ${TIGHT}`, y: '96.6%' },
         { x: '50%', class: '[text-anchor:middle]', y: '96.6%' },
-        { x: '100%', class: '-translate-x-pad [text-anchor:end]', y: '96.6%' },
+        { x: '100%', class: `-translate-x-pad [text-anchor:end] ${TIGHT}`, y: '96.6%' },
       ]);
       expect(attrsOf(note)).toMatchObject([{ x: '50%', class: expect.stringMatching(/^\[text-anchor:middle\] /) }]);
     });
@@ -404,11 +393,85 @@ describe('the words of worthPicture', () => {
       expect(count).toBeGreaterThan(1000);
     });
 
-    it('have a tab behind the name as wide as the name’s own letters make it', () => {
-      const [tab, text] = served(TWO).name;
-      expect(tab?.attrs.width).toMatch(/^[\d.]+em$/);
-      expect(tab?.attrs.x).toBe(text?.attrs.x);
-      expect(tab?.attrs.transform).toMatch(/^translate\(5\)/);
+    it('have the name in a halo of its own letters, before the script and after it, and no plate behind it', () => {
+      for (const at of [WORTH_SERVER_FRAME, frame(390, 206)])
+        for (const shape of [TWO, { ...TWO, steps: [{ day: 0, against: 5 }] }]) {
+          const { name } = worthPicture(shape, at, SAID, false);
+          expect(name.map(({ tag, inside }) => [tag, inside])).toEqual([['text', 'Invested']]);
+          expect(name[0]?.attrs.class).toMatch(/stroke-background .*\[paint-order:stroke\]/);
+        }
+    });
+
+    it('have the last year’s name at its tick, and today’s at the page’s side', () => {
+      const end = (day: number) =>
+        served(TWO, { ...SAID, dates: { all: [{ day, place: 0, text: '2026' }], steps: [1] } }).days.at(-1)?.attrs;
+      // A year that began a little before today: at 320 px the name keeps 20 px of the edge, and on any page so many px.
+      expect(end(9.7)).toMatchObject({ x: '97%', dx: '-10.4', class: '[text-anchor:end]' });
+      expect(end(9.2)).toMatchObject({ x: '92%', dx: '5.6', class: '[text-anchor:end]' });
+      expect(end(10)).toMatchObject({ x: '100%', class: '-translate-x-pad [text-anchor:end]' });
+    });
+
+    it('touch no other in letters twice as large, but those that are away on a narrow picture', () => {
+      const seen = { small: 0, name: 0, note: 0, clear: 0 };
+      for (const [index, { shape }] of randomWorths(400, 5).entries()) {
+        const highest = index % shape.points.length;
+        const span = shape.to - shape.from;
+        const some = [0.02 + (index % 7) / 50, 0.35, 0.68, 0.99 - (index % 9) / 70];
+        const { amounts, days, name, note } = served(shape, {
+          name: index % 2 === 0 ? 'Invested' : 'Investido',
+          highest: { at: highest, text: index % 2 === 0 ? 'Highest, 6 Oct 2025' : 'Máximo, 6 out. 2025' },
+          lines: [0.5, 1].map((at) => ({ at: at * shape.top, text: '400\u00a0000\u00a0€' })),
+          dates: {
+            all: some.map((at, place) => ({
+              day: shape.from + at * span,
+              place,
+              text: index % 3 ? '2026' : 'Jan 2026',
+            })),
+            steps: [1, 3],
+            ...(index % 4 > 0 && { start: 'Dec 2022' }),
+          },
+        });
+        const parts = [
+          [amounts, 'small'],
+          [days, 'small'],
+          [name, 'name'],
+          [note, 'note'],
+        ] as const;
+        const all = parts.flatMap(([shapes, part]) =>
+          flat(shapes)
+            .filter(({ tag }) => tag === 'text')
+            .map((text) => {
+              const look = String(text.attrs.class);
+              const wide = 2 * WORTH_SERVER_FRAME.measure[part](String(text.inside), WORTH_SERVER_FRAME.size[part]);
+              const pad = /(-?)translate-x-pad/.exec(look);
+              const at = (Number(String(text.attrs.x).replace('%', '')) / 100) * 320;
+              const from = at + (pad ? (pad[1] ? -40 : 40) : Number(text.attrs.dx ?? 0));
+              const left = from - (look.includes('anchor:end') ? wide : look.includes('anchor:middle') ? wide / 2 : 0);
+              const owner = shapes.find(({ inside }) => typeof inside === 'object' && inside.includes(text)) ?? text;
+              const isTight = String(owner.attrs.class).endsWith(TIGHT);
+              const y = (Number(String(text.attrs.y).replace('%', '')) / 100) * 412;
+              return { said: String(text.inside), part, isTight, left, right: left + wide, top: y - 20, bottom: y + 6 };
+            }),
+        );
+        for (const { part, isTight } of all) if (isTight) seen[part] += 1;
+        const shown = all.filter(({ isTight }) => !isTight);
+        for (const [at, one] of shown.entries())
+          for (const other of shown.slice(at + 1)) {
+            seen.clear += 1;
+            const isOver = one.left < other.right && other.left < one.right;
+            expect(
+              isOver && one.top < other.bottom && other.top < one.bottom,
+              `${one.said}, ${other.said}, ${index}`,
+            ).toBe(false);
+          }
+        // Of the days that are named, one at least is on every page.
+        const named = texts(days).map(({ attrs }) => String(attrs.class).endsWith(TIGHT));
+        expect(named.length === 0 || named.includes(false)).toBe(true);
+      }
+      // The line's own name never gives way.
+      expect(seen.name).toBe(0);
+      expect(Math.min(seen.small, seen.note)).toBeGreaterThan(20);
+      expect(seen.clear).toBeGreaterThan(2000);
     });
   });
 });

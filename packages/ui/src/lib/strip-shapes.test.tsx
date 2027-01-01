@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Shape } from './shape';
+import { type Shape, TIGHT } from './shape';
 import { randomStrips } from './strip.testing';
 import {
   stripPicture as pictureOf,
@@ -40,8 +40,10 @@ const px = (place: string | number | undefined, width: number) =>
   typeof place === 'string' ? (Number(place.replace('%', '')) / 100) * width : Number(place);
 
 /** Where a name starts on a page this wide, whose side is `--pad`. */
-const start = ({ attrs }: Shape, width: number) =>
-  px(attrs.x, width) + Number(attrs.dx ?? 0) + (attrs.class === 'translate-x-pad' ? (width < 900 ? 20 : 36) : 0);
+const start = ({ attrs }: Shape, width: number, text = 1) =>
+  px(attrs.x, width) +
+  Number(attrs.dx ?? 0) +
+  (String(attrs.class).startsWith('translate-x-pad') ? (width < 900 ? 20 : 36) * text : 0);
 
 const em = (name: Shape | undefined) => Number(String(name?.attrs['font-size']).replace('em', ''));
 
@@ -148,11 +150,21 @@ describe('the words', () => {
     expect(texts(large.years)).toEqual(['2026']);
   });
 
+  it('start 11 px from the edge where the strip has no side of its own', () => {
+    const first = (side: number, width = 390) => places(stripPicture(THREE, frame(width, { side })).words[0])[2]?.x;
+    expect([0, 10, 20].map((side) => first(side))).toEqual([11, 11, 20]);
+  });
+
   it('start on the server at the page’s side, and else at a part of the width with their px beside it', () => {
     const { words } = stripPicture(THREE.slice(1), SERVER_FRAME);
     const [, sum, day] = places(words[0]);
-    expect(sum).toMatchObject({ x: 0, dx: -0.5, class: expect.stringMatching(/translate-x-pad$/) });
-    expect(day).toMatchObject({ x: 0, class: 'translate-x-pad' });
+    // Where `--pad` is nothing, as in a card, they keep the 11 px that every other stripe's have.
+    expect(sum).toMatchObject({
+      x: 0,
+      dx: -0.5,
+      class: expect.stringMatching(/ translate-x-\[max\(var\(--pad\),11px\)\]$/),
+    });
+    expect(day).toMatchObject({ x: 0, class: 'translate-x-[max(var(--pad),11px)]' });
     const [, next, under] = places(words[1]);
     expect(next).toMatchObject({ x: '50%', dx: 10.5, class: expect.not.stringContaining('translate-x') });
     expect(under).toMatchObject({ x: '50%', dx: 11 });
@@ -175,7 +187,7 @@ describe('the words while amounts are hidden', () => {
   it('start on the server where the words do', () => {
     const { words } = stripPicture(THREE.slice(1), SERVER_FRAME, true);
     const [, bar] = places(words[0]);
-    expect(bar).toMatchObject({ x: 0, class: 'translate-x-pad', transform: 'translate(0)' });
+    expect(bar).toMatchObject({ x: 0, class: 'translate-x-[max(var(--pad),11px)]', transform: 'translate(0)' });
     const [, next] = places(words[1]);
     expect(next).toMatchObject({ x: '50%', transform: 'translate(11)' });
     expect(next).not.toHaveProperty('dx');
@@ -270,6 +282,53 @@ describe('the server’s picture', () => {
         expect(end).toBeLessThanOrEqual(width);
       }
     }
+  });
+
+  /** Two years that touch in letters twice as large, then three, and eleven as somebody has who bought every month. */
+  const YEARS = [[3, 2, 4], [1, 1], [1, 2, 3, 4], Array.from({ length: 11 }, (_, at) => 1 + (at % 3))].map((shares) =>
+    stripes(shares.map((share, index) => ({ year: 2027 - shares.length + index, share }))),
+  );
+  const isTight = ({ attrs }: Shape) => String(attrs.class).endsWith(TIGHT);
+  const named = (years: readonly Shape[]) => years.filter(({ tag }) => tag === 'text');
+
+  it('has the years that would touch another in letters twice as large away on a narrow strip', () => {
+    let tight = 0;
+    for (const list of [...YEARS, ...strips.map((strip) => strip.list)]) {
+      const names = named(stripPicture(list, SERVER_FRAME).years);
+      const shown = names.filter((name) => !isTight(name));
+      expect(shown.length).toBeGreaterThanOrEqual(Math.min(1, names.length));
+      tight += names.length - shown.length;
+      let end = 0;
+      for (const name of shown) {
+        expect(start(name, 320, 2)).toBeGreaterThanOrEqual(end);
+        end = start(name, 320, 2) + SERVER_FRAME.measure.year(String(name.inside), em(name) * 42);
+      }
+      expect(end).toBeLessThanOrEqual(320);
+    }
+    expect(tight).toBeGreaterThan(20);
+  });
+
+  it('names no year that the script’s own drawing would not have room to name', () => {
+    const fewer: string[] = [];
+    for (const [index, list] of [...YEARS, ...strips.map((strip) => strip.list)].entries()) {
+      const names = named(stripPicture(list, SERVER_FRAME).years);
+      const narrow = names.filter((name) => !isTight(name)).length;
+      for (let width = 300; width <= 1440; width += 10)
+        for (const text of [1, 1.25, 1.5, 2]) {
+          const isWide = width >= 900;
+          const script = frame(width, {
+            text,
+            side: (isWide ? 36 : 20) * text,
+            year: (isWide ? 23 : 21) * text,
+            // The widest year in its own typeface, in each way of writing it.
+            measure: { ...SERVER_FRAME.measure, year: (said, size) => (said.length === 3 ? 1.503 : 2.46) * size },
+          });
+          const drawn = named(stripPicture(list, script).years).length;
+          const before = width >= 280 * text ? names.length : narrow;
+          if (drawn < before) fewer.push(`${index}: ${drawn} for ${before} at ${width} px, ${text}`);
+        }
+    }
+    expect(fewer).toEqual([]);
   });
 
   it('keeps every name under its own year on a wide page', () => {

@@ -33,8 +33,6 @@ export type WorthWords = {
   readonly dates: WorthDates;
 };
 
-type Tab = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-
 /** `y` is a baseline. */
 export type PlacedWords = {
   readonly note: {
@@ -53,8 +51,7 @@ export type PlacedWords = {
     readonly width: number;
     readonly years: number | null;
   }[];
-  /** `tab`: a piece of the ground behind it. */
-  readonly name: { readonly x: number; readonly y: number; readonly tab: Tab | null } | null;
+  readonly name: { readonly x: number; readonly y: number } | null;
 };
 
 type Box = { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
@@ -261,7 +258,7 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
       (_, at) => side + at * APART,
     );
     if (spots.length === 0) spots.push(Math.max(4 * t, (width - wide) / 2));
-    /** Beside the line on the ground, clear of the grid's lines or across one; then in a tab on the shades. */
+    /** Beside the line on the ground, clear of the grid's lines or across one; then on the shades. */
     const tries: Record<'clear' | 'across' | 'whole' | 'anywhere', NamePlace[]> = {
       clear: [],
       across: [],
@@ -278,12 +275,10 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
         const box = widened({ left: x, right: x + wide, top, bottom }, 8 * t);
         if (top < 0 || bottom > floor - t || !hasRoom(box)) continue;
         const isAcross = grid.some((at) => at > top + 2 * t && at < bottom - t);
-        const tab = { x: x - 5 * t, y: top + 2 * t, width: wide + 10 * t, height: 16 * t };
         tries[isAcross ? 'across' : 'clear'].push({
           score: (line.low - line.high) * 0.4 + fromMiddle(x, 0.62),
           x,
           y: bottom - 4.5 * t,
-          tab: isAcross || !measured ? tab : null,
           box,
         });
       }
@@ -298,12 +293,10 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
         const top = isBelow ? line.low : line.high - 21 * t;
         const box = widened({ left: x, right: x + wide, top, bottom: top + 21 * t }, 7 * t);
         if (top < 0 || box.bottom > floor || !hasRoom(box)) continue;
-        const height = 20.5 * t + (isBelow ? 0 : Math.min(falls, 6 * t));
         tries[edge.low <= top - 2 * t ? 'whole' : 'anywhere'].push({
           score: falls * 3 + fromMiddle(x, 0.5) + (isBelow ? 0.6 : 0),
           x,
           y: top + (isBelow ? 15.5 : 14.5) * t,
-          tab: { x: box.left, y: top + (isBelow ? 0.5 * t : 0), width: wide + 14 * t, height },
           box,
         });
       }
@@ -325,8 +318,7 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
       const put = (top: number, away: number) => {
         const box = widened({ left: x, right: x + wide, top, bottom: top + high }, beside);
         const isRoom = top >= 0 && box.bottom <= floor && isFree(box);
-        const tab = { x: box.left, y: top, width: wide + 2 * beside, height: high };
-        if (isRoom) tries.push({ score: line.low - line.high + away, x, y: top + 13.5 * t, tab, box });
+        if (isRoom) tries.push({ score: line.low - line.high + away, x, y: top + 13.5 * t, box });
         return isRoom;
       };
       const [above, below] = [line.high - 1.5 * t - high, line.low + 1.5 * t];
@@ -343,5 +335,5 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
     name = placeName([]) ?? squeezeName();
     euros = placeEuros(name?.box ?? null);
   }
-  return { note, euros, name: name && { x: name.x, y: name.y, tab: name.tab } };
+  return { note, euros, name: name && { x: name.x, y: name.y } };
 }

@@ -58,7 +58,7 @@ describe('a loss, worked by hand', () => {
     expect(euros).toEqual([{ text: '€1,000', x: 20, y: 34, line: 40, width: 39, years: null }]);
   });
   it('has the name on the ground over the line, near 62 % of the width', () => {
-    expect(name).toEqual({ x: 212, y: 100, tab: null });
+    expect(name).toEqual({ x: 212, y: 100 });
   });
 });
 
@@ -75,12 +75,9 @@ describe('ten times what was paid, worked by hand', () => {
       { text: '€1,000', x: 331, y: 34, line: 40, width: 39, years: null },
     ]);
   });
-  it('has the name in a tab of the ground that touches the line', () => {
+  it('has the name on the shades, 6.5 px over the line', () => {
     expect(name?.x).toBe(168);
     expect(name?.y).toBeCloseTo(160, 1);
-    expect(name?.tab).toMatchObject({ x: 161, width: 70 });
-    expect(name?.tab?.y).toBeCloseTo(145.5, 1);
-    expect(name?.tab?.height).toBeCloseTo(20.5);
   });
 });
 
@@ -194,17 +191,16 @@ describe('the euros', () => {
 });
 
 describe('the name', () => {
-  it('stands above a thin layer of value that lifts it by at most 9 px, and in a tab beyond', () => {
+  it('stands above a thin layer of value that lifts it by at most 9 px, and on the shades beyond', () => {
     const over = (px: number) => level(0.1 + px / 139, [[0, 0.1]]);
     const line = 179 - 13.9;
-    expect(place(over(9), wordsOf(null)).name).toMatchObject({ y: line - 9 - 5 - 4.5, tab: null });
-    expect(place(over(10), wordsOf(null)).name?.tab?.y).toBeCloseTo(line - 21);
+    expect(place(over(9), wordsOf(null)).name).toMatchObject({ y: line - 9 - 5 - 4.5 });
+    expect(place(over(10), wordsOf(null)).name?.y).toBeCloseTo(line - 6.5);
   });
 
   it('stands under the line where the value leaves room there and not above', () => {
     // Above it the end of the axis would cross the name.
     const { name } = place(level(0.2, [[0, 0.95]]), wordsOf(null));
-    expect(name?.tab).toBeNull();
     expect(name?.y).toBeCloseTo(179 - 0.95 * 139 + 5 + 13.5);
   });
 
@@ -219,23 +215,14 @@ describe('the name', () => {
     expect((name?.x ?? 0) + 56 + 6).toBeLessThanOrEqual(0.55 * 390);
   });
 
-  it('has a tab behind it across a line of the grid', () => {
+  it('stands across a line of the grid only where no place is clear of it', () => {
     // From 11 above the grid's line down to 7 under it.
     const paid = (179 - (109.5 + 12)) / 139;
     const { name } = place(level(0.05, [[0, paid]]), wordsOf(null, { lines: [LINES[0] as (typeof LINES)[0]] }));
-    // Under the line of what was paid there is room without one.
-    expect(name?.tab).toBeNull();
+    // Under the line of what was paid there is room.
+    expect(name?.y).toBeCloseTo(121.5 + 5 + 13.5);
     const above = place(level(paid, [[0, paid]]), wordsOf(null, { lines: [LINES[0] as (typeof LINES)[0]] })).name;
-    expect(above?.tab).toEqual({ x: (above?.x ?? 0) - 5, y: 121.5 - 5 - 18 + 2, width: 66, height: 16 });
-  });
-
-  it('has a tab that follows a falling line down by at most 6 px', () => {
-    const falling = (by: number): Places =>
-      Array.from({ length: 101 }, (_, day) => [day, 0.3 - (day * by) / 100 / 139]);
-    const height = (by: number) => place(level(0.9, falling(by)), wordsOf(null)).name?.tab?.height ?? 0;
-    expect(height(8)).toBeGreaterThan(21);
-    expect(height(8)).toBeLessThan(26.5);
-    expect(height(120)).toBeCloseTo(26.5);
+    expect(above?.y).toBeCloseTo(121.5 - 5 - 4.5);
   });
 
   it('sees a day that is worth more between two of the places it looks at', () => {
@@ -254,7 +241,7 @@ describe('the name', () => {
     expect(x > 0.62 * 390 || x + 56 < 0.62 * 390).toBe(true);
   });
 
-  it('has its tab whole on the shades before one that crosses the value’s edge', () => {
+  it('stands whole on the shades before one that crosses the value’s edge', () => {
     // There are 14 px of value over the line, and more only in the first quarter.
     const shape = shapeOf(
       [
@@ -270,15 +257,15 @@ describe('the name', () => {
     expect((name?.x ?? 999) + 56 + 7).toBeLessThanOrEqual(0.27 * 390);
   });
 
-  it('has its tab at the most level stretch', () => {
+  it('stands at the most level stretch on the shades too', () => {
     const steps: Places = [0, 35, 40, 45, 50, 55, 60, 65].map((day, at) => [day, 0.3 + at * 0.02]);
     const { x = 0 } = place(level(0.95, steps), wordsOf(null, { lines: [] })).name ?? {};
     expect(x + 56 <= 0.35 * 390 || x >= 0.65 * 390).toBe(true);
   });
 
-  it('has its tab above the line beside the note’s stem before one under it', () => {
+  it('stands above the line beside the note’s stem before a place under it', () => {
     const { name } = place(level(0.53, [[0, 0.35]]), wordsOf(2, { lines: [] }));
-    expect(name?.tab?.y).toBeCloseTo(179 - 0.35 * 139 - 21);
+    expect(name?.y).toBeCloseTo(179 - 0.35 * 139 - 6.5);
     expect(Math.abs((name?.x ?? 0) + 28 - 195)).toBeGreaterThanOrEqual(35 + 5);
   });
 
@@ -435,12 +422,6 @@ describe('before a script has measured the page', () => {
         }
       }
     expect(Math.min(sides.left, sides.right)).toBeGreaterThan(50);
-  });
-
-  it('has a tab behind the name on the ground as well', () => {
-    const shape = level(0.2, [[0, 0.5]]);
-    expect(place(shape, wordsOf(null), { ...server, measured: true }).name?.tab).toBeNull();
-    expect(place(shape, wordsOf(null), server).name?.tab).toMatchObject({ width: 66, height: 16 });
   });
 });
 
