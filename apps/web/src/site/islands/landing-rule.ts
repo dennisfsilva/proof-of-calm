@@ -13,16 +13,20 @@ export function showRule(date: CalendarDate, today: CalendarDate): void {
   const line = found('[data-rule-day]', rule);
   const before = parseCalendarDate(line.dataset.ruleDay ?? '');
   const hold = roomOf(line);
+  let changes = false;
   for (const [name, here] of Object.entries({ past, ahead })) {
     const words = found(`[data-rule-line="${name}"]`, line);
+    changes ||= words.hidden === here;
     words.hidden = !here;
     // The day stands in the last of the boxes that keep words on one line (`unbroken`), with the full stop after it.
     const box = words.querySelector('span:last-of-type');
-    if (box && from !== null && before !== null && from !== before)
+    if (box && from !== null && before !== null && from !== before) {
       box.textContent = box.textContent.replace(inWords(before), inWords(from));
+      changes = true;
+    }
   }
   if (from !== null) line.dataset.ruleDay = from;
-  hold();
+  if (changes) hold();
   const note = rule.querySelector<HTMLElement>('[data-rule-leap]');
   if (note === null) return;
   note.hidden = leap === null;
