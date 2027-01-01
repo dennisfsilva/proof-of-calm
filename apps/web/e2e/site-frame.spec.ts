@@ -385,7 +385,8 @@ for (const path of PAGES)
   test(`${path}: no line begins with a comma or a closing bracket, or ends with an opening one, at any width`, async ({
     page,
   }) => {
-    test.slow(GUIDE.includes(path));
+    // Seventy-one widths, each reading every line: the guide and the landing page have the most.
+    test.slow([...GUIDE, ...LANDING].includes(path));
     await page.goto(path);
     await openFolds(page);
     await page.evaluate(() => document.fonts.ready);

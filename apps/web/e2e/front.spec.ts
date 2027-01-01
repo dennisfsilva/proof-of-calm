@@ -113,7 +113,11 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
       await page.setViewportSize({ width, height });
       const at = `${width} × ${height} px`;
       const box = await firstScreen(page).boundingBox();
-      expect(Math.abs((box?.y ?? 0) + (box?.height ?? 0) - end), `its end at ${at}`).toBeLessThanOrEqual(2);
+      const bottom = (box?.y ?? 0) + (box?.height ?? 0);
+      // Under the window its words decide, and where letters take whole pixels one or two of them take a line more.
+      const more = end > height ? 48 : 0;
+      expect(bottom, `its end at ${at}`).toBeGreaterThanOrEqual(end - 2);
+      expect(bottom, `its end at ${at}`).toBeLessThanOrEqual(end + more + 2);
       const drawn = (await picture(page).boundingBox())?.height ?? 0;
       expect(drawn, `the picture at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 128 : 204);
       expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
@@ -649,6 +653,8 @@ test.describe('the landing page’s plain parts and its end', () => {
     test(`${path}: the end keeps its two lines with room to spare, and no sentence is larger than its heading`, async ({
       page,
     }) => {
+      // Every width at every size of text, each laid out anew and read in a dozen places.
+      test.slow();
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const field = end(page).locator('> :first-child');
