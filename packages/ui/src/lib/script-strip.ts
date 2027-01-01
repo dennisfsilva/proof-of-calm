@@ -1,11 +1,12 @@
 // Draws and reads a strip that a server sent, on a page without React (docs/DESIGN.md §8). The markup is the one of
 // components/strip.tsx, and that stays its only owner.
 import { drawBefore, svgOf } from './draw-svg';
-import { watchPicture } from './picture-measure';
+import { watchPrinted } from './picture-measure';
 import { readStrip } from './read-strip';
 import { measureStrip } from './strip-measure';
 import {
   LIST_HEIGHTS,
+  SERVER_FRAME,
   type StripeFace,
   type StripFrame,
   type StripPicture,
@@ -42,7 +43,9 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
   let picture: StripPicture;
   let reading: ReturnType<typeof readStrip> | null = null;
 
-  function draw() {
+  function draw(at: StripFrame) {
+    frame = at;
+    picture = stripPicture(stripes, frame, false);
     // The hollow of an empty strip is the server's, and fits every width.
     if (stripes.length > 0) drawBefore(slot('raised'), picture.stripes);
     const sum = slot('sum');
@@ -60,16 +63,21 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
   function measure() {
     const measured = measureStrip(root);
     if (!measured) return;
-    frame = measured;
-    picture = stripPicture(stripes, frame, false);
-    draw();
+    draw(measured);
     if (reading) return reading.refresh();
     makeButtons(slot('list'));
     reading = readStrip(root, { picture: () => picture, frame: () => frame, resting: () => resting, show });
   }
 
+  /** In parts of the width, as the server drew it. Until the strip is measured, the server's drawing still stands. */
+  function drawForPaper() {
+    if (!reading) return;
+    draw(SERVER_FRAME);
+    reading.refresh();
+  }
+
   measure();
-  const unwatch = watchPicture(root, measure, slot('line') ?? root);
+  const unwatch = watchPrinted(root, measure, drawForPaper, slot('line') ?? root);
   return {
     destroy() {
       unwatch();

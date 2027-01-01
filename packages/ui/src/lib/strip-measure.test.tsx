@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { watchPicture } from './picture-measure';
+import { watchPicture, watchPrinted } from './picture-measure';
 import { measureStrip } from './strip-measure';
 
 afterEach(() => {
@@ -22,6 +22,51 @@ describe('measureStrip', () => {
     });
     strip.remove();
     expect(dots).toEqual([1, 1, 2, 3, 3]);
+  });
+});
+
+describe('watchPrinted', () => {
+  /** What is drawn when the browser tells these, each with the width that the page has then. */
+  function drawnAt(told: readonly (readonly ['beforeprint' | 'afterprint' | 'asked', number])[]) {
+    const fonts = Object.assign(new EventTarget(), { ready: new Promise(() => {}) });
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    const width = vi.spyOn(document.documentElement, 'getBoundingClientRect');
+    const drawn: string[] = [];
+    const end = watchPrinted(
+      document.body,
+      () => drawn.push(`for ${document.documentElement.getBoundingClientRect().width}`),
+      () => drawn.push('for any'),
+    );
+    const tell = () => {
+      for (const [type, page] of told) {
+        width.mockReturnValue(new DOMRect(0, 0, page, 0));
+        if (type === 'asked') fonts.dispatchEvent(new Event('loadingdone'));
+        else window.dispatchEvent(new Event(type));
+      }
+    };
+    tell();
+    end();
+    const all = [...drawn];
+    tell();
+    expect(drawn, 'nothing once it has ended').toEqual(all);
+    return all;
+  }
+
+  it('draws for any width before paper, and measures again only on a page of another width, or after it', () => {
+    const firefox = [
+      ['beforeprint', 1280],
+      ['asked', 1280],
+      ['afterprint', 1280],
+      ['asked', 1280],
+    ] as const;
+    expect(drawnAt(firefox)).toEqual(['for any', 'for 1280', 'for 1280']);
+    const chromium = [
+      ['beforeprint', 1280],
+      ['asked', 718],
+      ['asked', 1280],
+      ['afterprint', 1280],
+    ] as const;
+    expect(drawnAt(chromium)).toEqual(['for any', 'for 718', 'for 1280', 'for 1280']);
   });
 });
 
