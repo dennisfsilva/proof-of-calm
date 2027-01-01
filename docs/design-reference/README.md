@@ -5,7 +5,7 @@ and European Portuguese, by day and by night. The owner approved it whole on 202
 prototype of December 2026, which the owner had refused on sight. What was drawn on 28 December 2026 was approved on
 the 29th: "Drawn on 28 December 2026, for the site", below. What changed on 29 December follows from the owner's choices
 and has two sections of its own. What was drawn on 30 December for the owner's second sitting, the states of the app that no
-approved screen shows, has one too: "Drawn on 30 December 2026, for the app".
+approved screen showed, has one too, and the owner took it on 1 January 2027: "Drawn on 30 December 2026, for the app".
 
 It is a working mock-up and not part of the product: nothing imports it and no build reads it.
 
@@ -561,32 +561,23 @@ Portuguese in brackets where it differs:
   pode apagar o que um site guarda. Guarda uma cópia de segurança.», and asks nothing. Safari on an iPhone and the installed
   app keep the sentences they had.
 
-**What the owner is asked for**
+**What the owner decided on 1 January 2027**
 
-Everything drawn here is the proposal, and one yes takes all of it, with the recommendation in point 2. The answer goes
-into any chat of this project. The drawings were ready on 30 December 2026. Without an answer by the end of 2 January
-2027, a session builds what is drawn here, with Portugal's sentence as it was approved, and says so on the tracker
-(`docs/ROADMAP.md` M4). Nothing opens to people without the owner's yes.
-
-Three points deserve a look before that yes.
+The owner took everything drawn here, with the recommendation in point 2. That was the second sitting (`docs/ROADMAP.md`
+M4), and the sessions build from it. Three points and four decisions had been set apart for it:
 
 1. **What changed on screens approved before** (the two tables and the list above; for example `#purchase/p2`,
-   `#sale?state=few` and `#settings?person=new`). A yes takes all of it. Whatever should stay as it was is named in the
-   answer.
-2. **Portugal's sentence and its conditions** (`#purchase/p1`). Drawn is the approved one: "In Portugal, a gain on crypto
-   held for 365 days or more is not taxed, and a loss on it cannot be deducted." It holds when both sides of the sale are
-   tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information with it,
-   and that stands one tap away. Recommended: let the sentence itself say that there are conditions, "In Portugal, under
-   some conditions, a gain on crypto …" «Em Portugal, com algumas condições, os ganhos com cripto …», because without them
-   it is not true when the other side of the sale is in any other country. A yes takes this. A session then prepares the
-   change in `docs/LEGAL.md` §4, which owns the sentence, and wherever it is copied, and the owner merges it, because
-   nobody else changes the words of a tax rule. "Yes, but leave Portugal's sentence" keeps the approved one.
-3. **Coins given away or lost**, which are not drawn yet. The proposal: a quiet choice in the sale's form, "I gave it away
-   or lost it", with no amount. The record keeps which of the two it was, and the exports say it, because some countries
-   tax whoever gives crypto away and others do not (`docs/JURISDICTIONS.md` §7). With a yes, and without an answer, it is
-   drawn this way and shown before it is built.
-
-Four things were decided while drawing. To change one, say its letter and what should happen instead.
+   `#sale?state=few` and `#settings?person=new`) stands as it is drawn.
+2. **Portugal's sentence says that it has conditions** (`#purchase/p1`): "In Portugal, under some conditions, a gain on
+   crypto …" «Em Portugal, com algumas condições, os ganhos com cripto …». The rule holds when both sides of the sale are
+   tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information with it.
+   That stands one tap away, and without the new words the sentence is not true when the other side of the sale is in any
+   other country. `docs/LEGAL.md` §4 owns the sentence, and a change of its own brings the words there and wherever it is
+   copied.
+3. **Coins given away or lost** get a quiet choice in the sale's form, "I gave it away or lost it", with no amount. The
+   record keeps which of the two it was, and the exports say it, because some countries tax whoever gives crypto away and
+   others do not (`docs/JURISDICTIONS.md` §7). It is not drawn yet: it is drawn this way and shown to the owner before it
+   is built.
 
 - **A.** In an import, "Yes, the same one" puts the file's figures in the place of those that were typed
   (`#import?state=match`).
@@ -604,7 +595,6 @@ Four things were decided while drawing. To change one, say its letter and what s
 - "Another country" with pounds, francs or US dollars. No words are decided there for the question about the currency of the
   amounts, so it is not asked. The session that builds Settings writes them and shows them.
 - The email address under "Missing a coin?", a blank (ADR-0052).
-- The sentence of Portugal's rule: point 2 of what the owner is asked for.
 - The bar of the early version. No early version opens to people. Somebody who finds `/app` before the switch, planned for
   the second half of February 2027, types into a record that the finished app does not open. Only a backup saved before the
   switch carries it over (ADR-0071 items 6 and 7, Consequences).
@@ -638,7 +628,7 @@ Not drawn here, and needed:
 
 - The consent and the link to the privacy notice under the email field, without which the page opens without the field.
 - Coins given away or lost. The record has no entry for them, since a sale keeps an amount above 0 (`docs/DOMAIN.md` §2.2,
-  `amount-not-positive`). What is proposed is point 3 of what the owner is asked for. It is drawn before it is built.
+  `amount-not-positive`). It gets the quiet choice of point 3 above, drawn and shown to the owner before it is built.
 
 ## Change it
 
