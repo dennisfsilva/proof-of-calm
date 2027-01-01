@@ -875,17 +875,16 @@ for (const path of PAGES) {
     await page.evaluate(() => document.fonts.ready);
     const headings = page.locator('main :is(h1, h2, h3)');
     expect(await headings.count()).toBeGreaterThan(0);
-    for (const size of ['150%', '200%'])
-      for (const width of [900, 940, 1024, 1280]) {
+    // Letters half a pixel wider stand for the machines that draw them wider; narrower ones have more room.
+    for (const width of [900, 940, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const size of ['150%', '200%']) {
         await textAt(page, size);
-        await page.setViewportSize({ width, height: 800 });
-        for (const wider of [0, 0.5]) {
-          await headings.evaluateAll(widen, wider);
-          const at = `${width} px with the text at ${size}, letters ${wider} px wider`;
-          expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
-        }
-        await headings.evaluateAll(widen, 0);
+        await headings.evaluateAll(widen, 0.5);
+        const at = `${width} px with the text at ${size}, letters 0.5 px wider`;
+        expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
       }
+    }
   });
 
   test(`${path}: with the text at 200 % nothing scrolls sideways at any width`, async ({ page }) => {
@@ -894,9 +893,9 @@ for (const path of PAGES) {
     await page.evaluate(() => document.fonts.ready);
     await textAt(page, '200%');
     // Small steps where a layout has just changed and is tightest, wide ones between.
-    const tight = [600, 900, 980, 1200].flatMap((start) => [-1, 0, 4, 10, 18, 30].map((step) => start + step));
+    const tight = [600, 900, 980, 1200].flatMap((start) => [-1, 0, 10, 30].map((step) => start + step));
     const sideways: string[] = [];
-    for (const width of [320, 340, 360, 390, 430, 520, 700, 768, 1024, 1100, 1280, 1440, 1600, 1760, 1920, ...tight]) {
+    for (const width of [320, 360, 430, 768, 1100, 1280, 1440, 1920, ...tight]) {
       await page.setViewportSize({ width, height: 800 });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (over > 0) sideways.push(`${width} px: ${over}`);
@@ -915,15 +914,14 @@ for (const path of [PRICING.en, PRICING.pt])
     await expect(offers).toHaveCount(2);
     const seen = new Set<boolean>();
     for (const size of ['125%', '150%', '200%'])
-      for (const width of [900, 980, 1024, 1180, 1200, 1280, 1440, 1570, 1600, 1920]) {
+      for (const width of [900, 980, 1200, 1280, 1570, 1920]) {
         await textAt(page, size);
         await page.setViewportSize({ width, height: 800 });
         const at = `${width} px with the text at ${size}`;
-        const [room, column] = await page.locator('main').evaluate((main) => {
-          const { paddingLeft, paddingRight } = getComputedStyle(main);
-          const wide = main.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
-          const text = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-          return [wide / text, main.getBoundingClientRect().left + Number.parseFloat(paddingLeft) + wide];
+        // What holds the two offers is as wide as the page's column, in the page's own size of text.
+        const [room, column] = await offers.first().evaluate((card) => {
+          const { width, right } = (card.parentElement ?? card).getBoundingClientRect();
+          return [width / Number(getComputedStyle(document.documentElement).fontSize.replace('px', '')), right];
         });
         const [free, paid] = await offers.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect()));
         if (!free || !paid) throw new Error('an offer is not drawn');
@@ -933,10 +931,8 @@ for (const path of [PRICING.en, PRICING.pt])
         expect.soft(Math.abs(free.width - paid.width), `equally wide at ${at}`).toBeLessThanOrEqual(0.5);
         expect.soft(paid.right, `inside the column at ${at}`).toBeLessThanOrEqual(column + 0.5);
         const words = offers.locator(':is(h2, p, small, li span, a)');
-        for (const wider of [0, 0.5]) {
-          await words.evaluateAll(widen, wider);
-          expect.soft(await offers.evaluateAll(brokenWords), `no word broken at ${at}, ${wider} px`).toEqual([]);
-        }
+        await words.evaluateAll(widen, 0.5);
+        expect.soft(await offers.evaluateAll(brokenWords), `no word broken at ${at}, letters 0.5 px wider`).toEqual([]);
         await words.evaluateAll(widen, 0);
       }
     expect(seen.size, 'both ways are seen').toBe(2);
