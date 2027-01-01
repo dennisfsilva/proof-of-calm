@@ -2118,6 +2118,8 @@ D8) once `PUBLISH.display` is on.
     date a reader gives in the page's one field, which stays unseen until the script is there, asks for nothing and keeps nothing.
   - **That script also draws the four strips and the two charts again and reads them** under a finger, a mouse or the keys. Its size stands in
     `docs/ENGINEERING.md` §4.
+  - **The page carries every range of both charts** in their templates, so a change of range asks the network for nothing.
+    What that weighs stands beside the script's size.
   - **`/pt` is an address of its own now** and leaves the route for a wrong one. The build writes `en.html` and `pt.html`
     beside the folders `en/` and `pt/`, and `cleanUrls` answers `/en` and `/pt` with the files.
   - **Both addresses are counted, and the worker keeps no copy.** The middleware names them as literals, since a pattern
