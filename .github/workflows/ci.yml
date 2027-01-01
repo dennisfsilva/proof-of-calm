@@ -21,9 +21,9 @@
 # code-splitting group put vendor and app code in one chunk, its method and budget kept: the lighthouse
 # job's script budget replaces the lost margin, docs/ENGINEERING.md §4) and the check that neither app
 # loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and six e2e-shard jobs
-# run a sixth of the Playwright matrix each on it (Playwright's --shard=i/6, 45 min each; a shard is
-# added once a green shard passes 25 min); the e2e-visual job, the required check, passes when the build
-# and all six shards passed and is skipped when they are. lighthouse: the budgets against the local
+# run the Playwright matrix on it, its projects in three groups of two parts each (Playwright's --project
+# and --shard=i/2, 45 min each; once a green part passes 25 min, its group gets one more part); the
+# e2e-visual job, the required check, passes when the build and every part passed and is skipped when they are. lighthouse: the budgets against the local
 # build, on push to main (on a branch before a merge, `gh workflow run lighthouse-branch.yml --ref <branch>` runs the same steps), never on
 # a pull request (lighthouse-vercel.yml measures production at Vercel by itself, a preview by dispatch); every
 # budget is at error there, the seeded screens' performance score, TBT and LCP since run 45606457093
@@ -360,8 +360,8 @@ jobs:
       - name: The export renders from plain files
         run: pnpm --filter @proofofcalm/mobile test:e2e
 
-  # e2e-visual in three kinds of job (the header): e2e-build builds once, each e2e-shard runs a sixth of
-  # the matrix on that build, and e2e-visual is the one required check over both.
+  # e2e-visual in three kinds of job (the header): e2e-build builds once, each e2e-shard runs one
+  # part of one group of projects on that build, and e2e-visual is the one required check over both.
   e2e-build:
     name: e2e-build
     needs: changes
@@ -415,20 +415,28 @@ jobs:
           retention-days: 1
 
   e2e-shard:
-    name: e2e-shard ${{ matrix.shard }}/6
+    name: e2e-shard ${{ matrix.group }} ${{ matrix.part }}/${{ matrix.parts }}
     needs: e2e-build
     if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
-    # Measured on 2027-01-01, the minutes of shards 1 to 5 of five in the green run of #1065 (53171631161):
-    # 24, 27, 16, 16, 17. Playwright cuts the list, project by project, into equal counts of tests and not of
-    # minutes, and iphone's (WebKit) take about twice as long as another project's: the shard that holds most
-    # of them, the second, stays the slowest in six, seven or eight too, by the durations of that run.
-    # Each shard keeps the 45-minute limit; add a shard once a green shard passes 25 min. Of the e2e jobs the
-    # ruleset requires only e2e-visual (docs/OWNER-SETUP.md §1), so it needs no change with the shard count.
+        # Every project of apps/web/playwright.config.ts in one group (tools/lighthouse/workflows.test.ts).
+        include:
+          - { group: iphone, projects: iphone, part: 1, parts: 2 }
+          - { group: iphone, projects: iphone, part: 2, parts: 2 }
+          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 1, parts: 2 }
+          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 2, parts: 2 }
+          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 1, parts: 2 }
+          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 2, parts: 2 }
+    # Measured on 2027-01-01 in the green run of #1065 (53171631161), five shards of the whole matrix: 24, 27,
+    # 16, 16 and 17 minutes. Playwright cuts its list, project by project, into near-equal counts of tests and
+    # not of minutes, and iphone's tests (WebKit) took 43 minutes in sum, each other project's 20 to 25: the
+    # shard with most of iphone stayed the slowest in six, seven or eight too. So iphone is a group of its own.
+    # By the durations of that run, the other six as one group of four parts have a slower slowest part than these.
+    # Each part keeps the 45-minute limit; once a green part passes 25 min, its group gets one more part. Of the
+    # e2e jobs the ruleset requires only e2e-visual (docs/OWNER-SETUP.md §1), so it needs no change with them.
     timeout-minutes: 45
     permissions:
       contents: read
@@ -454,20 +462,22 @@ jobs:
           path: apps/web
       - name: Playwright on the viewport matrix
         env:
-          SHARD: ${{ matrix.shard }}
-        run: pnpm --filter @proofofcalm/web test:e2e --shard="$SHARD/6"
+          PROJECTS: ${{ matrix.projects }}
+          SHARD: ${{ matrix.part }}/${{ matrix.parts }}
+        # Unquoted on purpose: --project takes the names as separate words.
+        run: pnpm --filter @proofofcalm/web test:e2e --project $PROJECTS --shard="$SHARD"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.group }}-${{ matrix.part }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
           retention-days: 7
 
   # The required check (docs/OWNER-SETUP.md §1). Skipped exactly when e2e-build is skipped for want of
-  # an app change; otherwise it passes only when the build and every shard passed, so a failed, timed
-  # out or cancelled part, or a shard skipped after a failed build, fails it.
+  # an app change; otherwise it passes only when the build and every part passed, so a failed, timed
+  # out or cancelled part, or one skipped after a failed build, fails it.
   e2e-visual:
     name: e2e-visual
     needs: [changes, e2e-build, e2e-shard]
@@ -476,7 +486,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: The build and every shard passed
+      - name: The build and every part passed
         env:
           BUILD: ${{ needs.e2e-build.result }}
           SHARDS: ${{ needs.e2e-shard.result }}

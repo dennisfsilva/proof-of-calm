@@ -8,6 +8,7 @@
         "$TURBO_ROOT$/packages/app/src/{features,lib}/*/messages/*.json",
         "$TURBO_ROOT$/packages/app/src/messages/**",
         "$TURBO_ROOT$/apps/web/lighthouserc.json",
+        "$TURBO_ROOT$/apps/web/playwright.config.ts",
         "$TURBO_ROOT$/apps/web/vercel.json",
         "$TURBO_ROOT$/.github/workflows/lighthouse-vercel.yml",
         "$TURBO_ROOT$/.github/workflows/ci.yml",
