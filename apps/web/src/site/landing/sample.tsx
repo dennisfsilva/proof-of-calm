@@ -36,10 +36,10 @@ type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleClo
 const figureSize = (figure: string) =>
   figure.length > 9 ? 'text-[length:min(var(--type-figure),15.3cqi)]' : 'text-[length:min(var(--type-figure),19.6cqi)]';
 
-/** A text whose month and year stay on one line, wherever a line holds the two. */
-const dated = (text: string) =>
+/** A text whose month and year, and a number and the word it counts, stay on one line wherever a line holds the two. */
+const joined = (text: string) =>
   text
-    .split(/(\p{L}+\s(?:de\s)?\d{4}(?![\d,])\.?)/u)
+    .split(/(\p{L}+\s(?:de\s)?\d{4}(?![\d,])\.?|\d+\u00a0\p{L}{2,}\.?)/u)
     .map((words, index) =>
       index % 2 === 0 ? words : <Fragment key={words}>{whole(words.split(/\s/).join(' '))}</Fragment>,
     );
@@ -78,7 +78,7 @@ export function Sample({ name, language, closes }: SampleProps) {
         <p className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em] min-[56.25rem]:text-balance">
           {standing.below.before}
           <b className="font-strong">{standing.below.bold}</b>
-          {dated(standing.below.after)}
+          {joined(standing.below.after)}
         </p>
       </div>
       <Strip
@@ -126,7 +126,7 @@ function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: O
     return (
       <div className="px-pad pt-4 print:break-inside-avoid">
         <h3 className="wrap-break-word font-serif font-strong text-[length:1.25rem] leading-tight tracking-[-0.01em]">
-          {dated(title)}
+          {joined(title)}
         </h3>
         <FirstWeeks label={title} {...calendarWords(worth, format, weeks, purchases)} className="mt-2" />
       </div>

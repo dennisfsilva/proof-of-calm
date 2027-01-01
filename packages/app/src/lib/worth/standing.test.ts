@@ -46,7 +46,7 @@ describe('standingText', () => {
         below: {
           before: '',
           bold: '€41.63 less',
-          after: ' (−33.3%) than the €125.00 you have invested over 3 purchases.',
+          after: ' (−33.3%) than the €125.00 you have invested over 3\u00a0purchases.',
         },
       },
       {
@@ -55,15 +55,15 @@ describe('standingText', () => {
         below: {
           before: 'São ',
           bold: '41,63\u00a0€ a menos',
-          after: ' (−33,3%) do que os 125,00\u00a0€ que investiste em 3 compras.',
+          after: ' (−33,3%) do que os 125,00\u00a0€ que investiste em 3\u00a0compras.',
         },
       },
     ]);
   });
 
   it('says the three years on both hard days', () => {
-    const english = ' you have invested over 27 purchases since January\u00a02024.';
-    const portuguese = ' que investiste em 27 compras desde janeiro\u00a0de\u00a02024.';
+    const english = ' you have invested over 27\u00a0purchases since January\u00a02024.';
+    const portuguese = ' que investiste em 27\u00a0compras desde janeiro\u00a0de\u00a02024.';
     expect(sampleOn('threeYears', standIn)).toEqual([
       {
         above: 'Your crypto is worth',
@@ -99,9 +99,10 @@ describe('standingText', () => {
   });
 
   it('says the eleven years by the purchases still held, and how many were made', () => {
-    const english = ' you have invested in the 182 purchases you still hold, of 205 made since November\u00a02015.';
+    const english =
+      ' you have invested in the 182\u00a0purchases you still hold, of 205 made since November\u00a02015.';
     const portuguese =
-      ' que investiste nas 182 compras que ainda tens, das 205 feitas desde novembro\u00a0de\u00a02015.';
+      ' que investiste nas 182\u00a0compras que ainda tens, das 205 feitas desde novembro\u00a0de\u00a02015.';
     expect(sampleOn('elevenYears', standIn)).toEqual([
       {
         above: 'Your crypto is worth',
@@ -151,19 +152,19 @@ describe('standingText', () => {
 
   it('says no difference without a direction, a percentage or anything bold', () => {
     expect(below({})).toEqual([
-      { before: 'Exactly the €125.00 you have invested over 3 purchases.', bold: '', after: '' },
-      { before: 'Exatamente os 125,00\u00a0€ que investiste em 3 compras.', bold: '', after: '' },
+      { before: 'Exactly the €125.00 you have invested over 3\u00a0purchases.', bold: '', after: '' },
+      { before: 'Exatamente os 125,00\u00a0€ que investiste em 3\u00a0compras.', bold: '', after: '' },
     ]);
     expect(below({ bought: 1200, held: 1100, since: date('2024-03-01') })).toEqual([
       {
         before:
-          'Exactly the €125.00 you have invested in the 1,100 purchases you still hold, of 1,200 made since March\u00a02024.',
+          'Exactly the €125.00 you have invested in the 1,100\u00a0purchases you still hold, of 1,200 made since March\u00a02024.',
         bold: '',
         after: '',
       },
       {
         before:
-          'Exatamente os 125,00\u00a0€ que investiste nas 1100 compras que ainda tens, das 1200 feitas desde março\u00a0de\u00a02024.',
+          'Exatamente os 125,00\u00a0€ que investiste nas 1100\u00a0compras que ainda tens, das 1200 feitas desde março\u00a0de\u00a02024.',
         bold: '',
         after: '',
       },
@@ -173,11 +174,11 @@ describe('standingText', () => {
   it('has no brackets when nothing was paid', () => {
     const free = { value: money('80'), difference: money('80'), percent: null, invested: money('0') };
     expect(below(free)).toEqual([
-      { before: '', bold: '€80.00 more', after: ' than the €0.00 you have invested over 3 purchases.' },
+      { before: '', bold: '€80.00 more', after: ' than the €0.00 you have invested over 3\u00a0purchases.' },
       {
         before: 'São ',
         bold: '80,00\u00a0€ a mais',
-        after: ' do que os 0,00\u00a0€ que investiste em 3 compras.',
+        after: ' do que os 0,00\u00a0€ que investiste em 3\u00a0compras.',
       },
     ]);
   });
@@ -232,12 +233,12 @@ describe('dayStandingText', () => {
       {
         before: '',
         bold: '€120.50 less',
-        after: ' (−3.4%) than the €3,500.00 you had invested over 14 purchases.',
+        after: ' (−3.4%) than the €3,500.00 you had invested over 14\u00a0purchases.',
       },
       {
         before: 'Eram ',
         bold: '120,50\u00a0€ a menos',
-        after: ' (−3,4%) do que os 3500,00\u00a0€ que tinhas investido em 14 compras.',
+        after: ' (−3,4%) do que os 3500,00\u00a0€ que tinhas investido em 14\u00a0compras.',
       },
     ]);
   });
@@ -247,12 +248,12 @@ describe('dayStandingText', () => {
       {
         before: '',
         bold: '€9,120.55 more',
-        after: ' (+61.0%) than the €14,950.00 you had invested in the 160 purchases you still held.',
+        after: ' (+61.0%) than the €14,950.00 you had invested in the 160\u00a0purchases you still held.',
       },
       {
         before: 'Eram ',
         bold: '9120,55\u00a0€ a mais',
-        after: ' (+61,0%) do que os 14\u00a0950,00\u00a0€ que tinhas investido nas 160 compras que ainda tinhas.',
+        after: ' (+61,0%) do que os 14\u00a0950,00\u00a0€ que tinhas investido nas 160\u00a0compras que ainda tinhas.',
       },
     ]);
   });
@@ -263,11 +264,11 @@ describe('dayStandingText', () => {
       { before: 'Exatamente os 1500,00\u00a0€ que tinhas investido numa só compra.', bold: '', after: '' },
     ]);
     expect(said(day('1512.4', null, '0', [2, 2])).map((readout) => readout?.below)).toEqual([
-      { before: '', bold: '€1,512.40 more', after: ' than the €0.00 you had invested over 2 purchases.' },
+      { before: '', bold: '€1,512.40 more', after: ' than the €0.00 you had invested over 2\u00a0purchases.' },
       {
         before: 'Eram ',
         bold: '1512,40\u00a0€ a mais',
-        after: ' do que os 0,00\u00a0€ que tinhas investido em 2 compras.',
+        after: ' do que os 0,00\u00a0€ que tinhas investido em 2\u00a0compras.',
       },
     ]);
   });
@@ -283,8 +284,11 @@ describe('dayTail', () => {
 
   it('is the end of the sentence of a day', () => {
     expect(tails(1, 1)).toEqual(['with one purchase', 'numa só compra']);
-    expect(tails(14, 14)).toEqual(['over 14 purchases', 'em 14 compras']);
-    expect(tails(1300, 1200)).toEqual(['in the 1,200 purchases you still held', 'nas 1200 compras que ainda tinhas']);
+    expect(tails(14, 14)).toEqual(['over 14\u00a0purchases', 'em 14\u00a0compras']);
+    expect(tails(1300, 1200)).toEqual([
+      'in the 1,200\u00a0purchases you still held',
+      'nas 1200\u00a0compras que ainda tinhas',
+    ]);
   });
   it('is none where the words are not written', () => {
     expect([tails(3, 1), tails(3, 0), tails(0, 0)].flat()).toEqual(Array(6).fill(null));

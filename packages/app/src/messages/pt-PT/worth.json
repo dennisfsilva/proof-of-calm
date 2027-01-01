@@ -42,9 +42,9 @@
   },
   "standing": {
     "above": "A tua cripto vale",
-    "less": "São <b>{difference} a menos</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
-    "more": "São <b>{difference} a mais</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
-    "same": "Exatamente os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}."
+    "less": "São <b>{difference} a menos</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
+    "more": "São <b>{difference} a mais</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
+    "same": "Exatamente os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}."
   },
   "dayStanding": {
     "above": "A {day} valia",
@@ -54,8 +54,8 @@
   },
   "dayTail": {
     "one": "numa só compra",
-    "over": "em {held} compras",
-    "held": "nas {held} compras que ainda tinhas"
+    "over": "em {held} compras",
+    "held": "nas {held} compras que ainda tinhas"
   },
   "weeks": {
     "twoMonths": "{first} e {last}",
