@@ -65,6 +65,13 @@ describe.each(['day', 'night'] as const)('every pair that meets on a screen, by 
     ).toEqual([]);
   });
 
+  it('a field that wears the youngest shade carries its ink at 4.5:1, and is that shade by night', () => {
+    expect(missing(4.5, [['--on-age-0', '--field']])).toEqual([]);
+    const shade = resolve(LOOKS[time], '--age-0');
+    const day = hexToLinear('#f5decc'); // the shade at 26 % on white, as an empty strip's band is drawn
+    expect(resolve(LOOKS[time], '--field')).toEqual(time === 'night' ? shade : day);
+  });
+
   // The pairs that miss 3:1, so that nobody puts a stripe there unknowingly.
   it('the strip lies on the ground', () => {
     const elsewhere = ['--surface', '--wash'].flatMap((ground) =>
