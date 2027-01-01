@@ -1886,12 +1886,13 @@ the build prompt.
   and measure sheets on A4, A5 and Letter at 100 and 150 % (#1060; session 9, #880, 2027-01-01).
 - What a script draws in px of the screen needs a word about paper. Chromium tells no `ResizeObserver` that the page has a
   sheet's width, it only asks the media questions again: a strip kept the phone's width on paper, and its buttons made a
-  computer's page shrink to two thirds. Firefox prints from a copy of the page on which no script runs and no media
-  question is asked: a computer's strip ended at 2022, without its four newest years, so the server's drawing, in parts of
-  the width, has to come back on `beforeprint`. Print from a window wider than the sheet, from a narrow one, with three
-  dots per pixel (`android-small`), and from an installed Firefox, which the repository's `puppeteer-core` drives
-  (`browser: 'firefox'`, `executablePath`, a profile folder of its own, `page.pdf()`): it showed in a minute what
-  Playwright's three engines had not (#NNNN; session 9, #880, 2027-01-01).
+  computer's page shrink to two thirds. Firefox does ask for `print`, but before it makes its copy, while the page is
+  still as wide as the window; on the copy no script runs: a computer's strip ended at 2022, without its four newest
+  years, so the server's drawing, in parts of the width, has to come back on `beforeprint`. Print from a window wider
+  than the sheet, from a narrow one, with three dots per pixel (`android-small`), and from an installed Firefox, which
+  the repository's `puppeteer-core` drives (`browser: 'firefox'`, `executablePath`, a profile folder of its own,
+  `page.pdf()`): it showed in a minute what Playwright, which runs two engines here, Chromium and WebKit, had not
+  (#1064; session 9, #880, 2027-01-01).
 - A property test that builds the record again for every day took 0.9 s here and over 5 s in CI. Count a property's work
   when it is written (#1054, #1058; session 9, #880, 2027-01-01).
 - Survey a layout in the text's own size. Heights in rem depend on the page's width in rem alone, so one pass over every
@@ -1899,6 +1900,6 @@ the build prompt.
   longest texts from the formatter, not from examples (#1062, three rounds; session 9, #880, 2027-01-01).
 - A picture of the whole page is not the window. A full-page screenshot lays the page out again, so it can catch a movement
   half way and a hover that a person never sees. Judge a state under a finger from a picture of the window, after the
-  opening's animations are over (#NNNN; session 9, #880, 2027-01-01).
+  opening's animations are over (#1064; session 9, #880, 2027-01-01).
 - A day that a page reads once is wrong as soon as the page stays open, and a tab lives for weeks on a phone. A brief for a
   page that counts to today says what happens when somebody comes back tomorrow (#1061; session 9, #880, 2027-01-01).
