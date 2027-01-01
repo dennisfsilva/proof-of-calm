@@ -713,7 +713,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
   the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion and no button.
 - **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
-  buttons that look like `Choice` (`sample-choice.tsx`) and need no script: a rule in `apps/web/src/next.css` shows the
+  buttons that look like `Choice` (`sample-choice.tsx`), have their name over them and need no script: a rule in `apps/web/src/next.css` shows the
   sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
   its age line and the key, the chart, which opens on the whole record, or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a

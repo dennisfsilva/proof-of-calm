@@ -18,7 +18,7 @@ type SampleChoiceProps = {
 export function SampleChoice({ label, options }: SampleChoiceProps) {
   return (
     <fieldset className="mt-5 hidden min-w-0 supports-[selector(:has(*))]:block print:hidden">
-      <legend className="sr-only">{label}</legend>
+      <legend className="pb-1.25 font-semibold text-ink text-small">{label}</legend>
       <div className="flex flex-wrap overflow-hidden rounded-control border-[1.25px] border-ink">
         {options.map((option) => (
           <label key={option.value} className={OPTION}>

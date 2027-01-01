@@ -420,6 +420,32 @@ test.describe('the samples on a hard day', () => {
       }
     });
 
+    test(`${path}: the name of the choice stands over its buttons, with more air under them than over them`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const group = page.getByRole('group', { name: label, exact: true });
+      const name = group.getByText(label, { exact: true });
+      await expect(name).toBeVisible();
+      await expect(name).toHaveCSS('font-weight', '600');
+      const places = () =>
+        group.evaluate((choice) => {
+          const box = (one?: Element | null) => one?.getBoundingClientRect() ?? new DOMRect(Number.NaN);
+          // The frame round the buttons: the edge of a button lies on it.
+          const [words, buttons] = [box(choice.querySelector('legend')), box(choice.querySelector('legend + div'))];
+          const text = box(choice.previousElementSibling);
+          const samples = [...(choice.closest('section')?.querySelectorAll('div[data-sample]') ?? [])];
+          const sample = box(samples.find((one) => one.getClientRects().length > 0));
+          return { over: words.top - text.bottom, gap: buttons.top - words.bottom, under: sample.top - buttons.bottom };
+        });
+      await page.setViewportSize({ width: 390, height: 844 });
+      const { over, gap, under } = await places();
+      expect(over, 'over the name').toBeGreaterThanOrEqual(19);
+      expect(gap, 'between the name and its buttons').toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(6);
+      expect(under, 'between the buttons and the sample').toBeGreaterThanOrEqual(23);
+    });
+
     test(`${path}: a click and the arrow keys change the sample, one shown at a time`, async ({ page }) => {
       await page.goto(path);
       const group = page.getByRole('group', { name: label, exact: true });
