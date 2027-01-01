@@ -722,7 +722,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   (`apps/web/e2e/site-frame.spec.ts`). A list of sources, and what is said after it, is small and in `ink-2`, with the
   dots of any list and rows of 44 px. On paper no heading is the last line of a sheet at the usual size of text, on
   these pages or on Pricing, Help and About, the title of an offer's card included: the two cards of Pricing stand
-  under each other there, and none is cut while one sheet holds it.
+  under each other there, and none is cut while one sheet holds it. The legal pages keep to it with the text at 200 %
+  too, on A5 and on A4 on its side. A browser does so only where the parts stand in a plain column, not in a flexible one
+  (`apps/web/e2e/site-frame.spec.ts`).
 - **The line of ways** (`ways` of `apps/web/src/site/page.tsx`): one line that leads from a page's answer to its parts,
   in the size of the text. On a phone it stands under the page's day. From 900 px it stands 20 px under the answer in
   the right column, and the left column keeps the day and the list.

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 // did with `break-inside` and `break-after`. A tagged PDF lists its headings, paragraphs and lists, each with the pages
 // its words are on, in plain text. Only Chromium prints to a file.
 
-/** A heading (H1 to H6), a paragraph (P), a list (L), one of its items (LI) or another part, and the sheets it is on. */
+/** A heading (H1 to H6), a paragraph (P), a list (L), one of its items (LI) or another part, as Text is that no tag holds, and the sheets it is on. */
 export type Printed = { readonly kind: string; readonly sheets: readonly number[] };
 
 type Tag = { kind: string; sheet: string | undefined; inside: readonly string[] };
@@ -40,13 +40,16 @@ function printedParts(pdf: Buffer): Printed[] {
     const own = tag.sheet === undefined ? [] : [sheets.indexOf(tag.sheet) + 1];
     return [...new Set([...own, ...tag.inside.flatMap(on)])].sort((a, b) => a - b);
   };
-  const walk = (id: string): Printed[] => {
+  const walk = (id: string, loose: boolean): Printed[] => {
     const tag = tags.get(id);
     if (!tag) return [];
-    const parts = tag.inside.flatMap(walk);
-    return tag.kind === 'NonStruct' ? parts : [{ kind: tag.kind, sheets: on(id) }, ...parts];
+    const plain = tag.kind === 'NonStruct';
+    const parts = tag.inside.flatMap((part) => walk(part, loose && (plain || tag.kind === 'Document')));
+    if (!plain) return [{ kind: tag.kind, sheets: on(id) }, ...parts];
+    // The names and values of a list of facts have no tag of their own.
+    return loose && tag.sheet !== undefined ? [{ kind: 'Text', sheets: on(id) }, ...parts] : parts;
   };
-  return [...tags.keys()].filter((id) => !held.has(id)).flatMap(walk);
+  return [...tags.keys()].filter((id) => !held.has(id)).flatMap((id) => walk(id, true));
 }
 
 type Paper = {
