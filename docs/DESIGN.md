@@ -904,7 +904,9 @@ and About the page's address without `https://` stands there too, small and in i
 and on the line of its letters (`source`). In the row it makes nothing higher, so it costs no sheet there. Where there is
 no room for both, with larger text or, for the guide's longer address in English, on an upright A5 with wide margins, it
 goes under the name, and on an upright A5 that line can cost a sheet. It is not displayed on a screen, so no screen
-reader meets it. What to keep and the legal pages have none. About leaves its links to Terms and Risk off the paper, and
+reader meets it. On the landing page the day its ages are counted to follows the address, "proofofcalm.com/en · 1 January 2027": the day of
+the build, and the reader's once the script has run, read again when the page is printed. A day never breaks, so where
+the line is too narrow for both, the day goes under the address. What to keep and the legal pages have none. About leaves its links to Terms and Risk off the paper, and
 its way to the privacy notice, as on the landing page, takes the room of its line there. The room over a part of Pricing
 is a margin, which a browser drops where a new sheet begins; 4 px of it stay, for the accent of «É justo perguntar».
 

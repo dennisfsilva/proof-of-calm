@@ -4,6 +4,7 @@
 import { startAnswer } from './landing-answer';
 import { startCharts } from './landing-charts';
 import { startDate } from './landing-date';
+import { startDay } from './landing-day';
 import { startStrips } from './landing-strips';
 import { pageToday, readAgeWords, startAges } from './landing-today';
 
@@ -17,7 +18,7 @@ const say: NonNullable<typeof words> = (age) => {
 };
 
 /** Each counts its part to the day it is given, and gives back what counts it to a later one. */
-const parts = [startAges, startStrips, startCharts, startAnswer, startDate];
+const parts = [startAges, startStrips, startCharts, startAnswer, startDate, startDay];
 
 // A listener for each part: one that fails is reported and stops no other.
 const days = new EventTarget();
@@ -35,6 +36,7 @@ const readDay = () => {
   today = now;
   days.dispatchEvent(new Event('day'));
 };
+// Not before a print: the first strip is being drawn for the sheet then, and the day on paper is the day of its ages.
 window.addEventListener('pageshow', readDay);
 // On its way down to the field, which judges the date it is given on the page's day: a page in view passes midnight too.
 for (const event of ['visibilitychange', 'input', 'change']) document.addEventListener(event, readDay, true);

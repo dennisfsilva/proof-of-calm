@@ -12,7 +12,7 @@ import { WhatItDoes } from './plain';
 
 export function LandingPage({ language, data }: PartProps): ReactNode {
   return (
-    <SiteFrame page="landing" language={language} motto tools={false} source>
+    <SiteFrame page="landing" language={language} motto tools={false} source day={data.today}>
       <main id="main" className={`${HYPHENS} flex-1 print:block print:[--pad:0px]`}>
         <FirstScreen language={language} today={data.today} />
         <HardDay language={language} data={data} />
