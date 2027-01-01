@@ -93,10 +93,11 @@ Base UI's inline style elements are off: the ui `Select` wraps its root in
 `.base-ui-disable-scrollbar`, is in `packages/ui/src/styles/globals.css`; a Base UI part that renders
 a `<style>` takes the same provider, never a hash.
 The prerendered site pages carry no script, but the offline page's theme script and, on `/` (the English record page in place), `/en/holding-date`,
-`/en/record`, `/en/keep`, `/pt/record`, `/pt/keep`, `/en/what-to-keep` and `/pt/o-que-guardar-para-o-irs` alone, the boot script with the page's own island under `/assets/islands/` as its entry
+`/en`, `/pt`, `/en/record`, `/en/keep`, `/pt/record`, `/pt/keep`, `/en/what-to-keep` and `/pt/o-que-guardar-para-o-irs` alone, the boot script with the page's own island under `/assets/islands/` as its entry
 (`apps/web/src/site/islands/holding-date.ts`, `apps/web/src/site/islands/record.ts`,
-`apps/web/src/site/islands/keep.ts` and, on What to keep, `apps/web/src/site/islands/print.ts`, built by
-`apps/web/scripts/bundle-islands.ts`; ADR-0045 Deviations of 2026-11-15, of 2026-12-09 and of 2026-12-31): both texts are
+`apps/web/src/site/islands/keep.ts`, on What to keep `apps/web/src/site/islands/print.ts` and, on the landing page,
+`apps/web/src/site/islands/landing.ts`, built by
+`apps/web/scripts/bundle-islands.ts`; ADR-0045 Deviations of 2026-11-15, of 2026-12-09, of 2026-12-31 and of 2027-01-01): both texts are
 the two hashed above, so the policy is the same, and the worker does not precache the islands. The two UK routes of `vercel.json`, one for the paths under `/pt` and one for every other, send the same headers
 with the 451 page in their language (ADR-0029) and `Cache-Control: no-store`; both pages have one style text, so one hash. The route after them, for a wrong address under `/pt`, sends the same headers with the Portuguese 404 page and `Cache-Control: public, max-age=0, must-revalidate` (ADR-0045, Deviations of 2026-12-30). The two calendar files of the day the app opens stand at the root, `/1-april-2027.ics` and `/1-de-abril-de-2027.ics`, carry a page's headers, have to come with the content type text/calendar, since `nosniff` leaves the browser no guess, and answer 451 under the UK routes (`apps/web/e2e/deployment.spec.ts` reads the type on a deployment). The assets under `/assets/` and the
 worker carry the eight headers without the CSP. The reference closes under `/data/prices/`, built only while `PUBLISH.display` is on, carry a page's headers with `Cache-Control: public, max-age=0, must-revalidate`, as does their counted path `/data/p/`, stay out of the worker's precache and answer 451 under the UK routes (ADR-0045, Deviations of 2026-12-01). The redirects Vercel answers before the app carry

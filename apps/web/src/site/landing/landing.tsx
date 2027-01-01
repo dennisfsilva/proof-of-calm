@@ -8,7 +8,7 @@ import { HardDay, type PartProps } from './hard-day';
 import { WhatItDoes } from './plain';
 
 // The landing page before the app opens (docs/UX.md §3), one file for each of its parts. It asks for no price: what it
-// shows is a sample, worked out on the day of the build.
+// shows is a sample, worked out on the day of the build; its script (islands/landing.ts) counts the ages to the reader's.
 
 export function LandingPage({ language, data }: PartProps): ReactNode {
   return (

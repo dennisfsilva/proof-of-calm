@@ -278,7 +278,9 @@ platform without one.
   below sets 21,504 plus 4,096. What to keep takes 12,288 bytes, the holding-date tool's figure, for the print island: 126, 98, 98
   and 113 bytes at quality 3, 5, 9 and 11 (143 as a file) from one `pnpm build` on 2026-12-31. `/risk` stands for the legal pages, which
   load no script, so it has no script budget and is held to the same scores and to a clean console. The landing page
-  loads none either and is held to the same: five runs of `/en` from one `pnpm build` on 2027-01-01 each gave a performance
+  takes 30,720 bytes, the record page's figure, for an island that grows by a module for each part of the page that moves:
+  4,960, 4,637, 4,616 and 4,380 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the ages alone, most of it the zod that
+  the core's calendar parses a date with. Before it had its script, five runs of `/en` from one `pnpm build` on 2027-01-01 each gave a performance
   score of 1.00, 1,051 ms for the first paint, the largest paint (the title) and the Speed Index, at most 8 ms of blocking
   time and no shift, and the same with its motion off. The first record budget, 24,576 bytes, was
   set on 2026-12-09 from one `pnpm build` measured with brotli: the record island 21,244, 19,859,

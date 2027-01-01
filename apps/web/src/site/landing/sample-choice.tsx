@@ -1,6 +1,6 @@
 import type { SampleName } from '@proofofcalm/app/lib/sample';
 
-// The three buttons that change the sample, on a page without a script: radio buttons, so the browser gives them one Tab
+// The three buttons that change the sample, without a script: radio buttons, so the browser gives them one Tab
 // stop, the arrow keys and the choice a reader made before a reload. What they show is a rule in src/next.css. They look as
 // `Choice` of packages/ui does, and a browser that lacks `:has()` and shows all three samples gets no buttons.
 

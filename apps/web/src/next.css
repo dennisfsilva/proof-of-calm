@@ -38,8 +38,8 @@
 }
 
 /*
- * "See it on a hard day" on the landing page: of what belongs to a sample, what the chosen one's is. The page has no script,
- * so the radio buttons are asked (src/site/landing/sample-choice.tsx). One rule here, where classes would name the other two
+ * "See it on a hard day" on the landing page: of what belongs to a sample, what the chosen one's is. It needs no script:
+ * the radio buttons are asked (src/site/landing/sample-choice.tsx). One rule here, where classes would name the other two
  * buttons once more on every part of a sample. A browser without `:has()` shows all three.
  */
 @supports selector(:has(*)) {

@@ -90,7 +90,8 @@ It shows the thing before it asks for anything. In order:
 
 **Built since 1 January 2027**, at `/en` and `/pt`, in the words for the weeks before the app opens: every part above
 but the sign-up. No page leads there yet and search engines are kept from it. `/` is still the record page of M3, until the
-owner merges the change that puts the landing page in its place. **Not there yet**, because the page has no script: the
+owner merges the change that puts the landing page in its place. The sentence over the first strip and the six purchases count
+their ages to the reader's day, or to the day of the build where that is later. **Not there yet**: the
 first strip names two of its years alone and has wide gaps on a computer, the date is an example and has no field to
 change it, and the pictures answer no finger and offer no other range. The day a purchase turns 365 days old, and the
 rule, wait for the words of Portugal's profile (#874), which the owner merges, and the guide to tax joins What to keep
