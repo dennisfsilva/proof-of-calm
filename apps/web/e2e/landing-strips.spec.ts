@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
-import { test } from './support';
+import { moveMouse, test } from './support';
 
 // The strips of the landing page (docs/UX.md §3 and §10): a list of words until the page's script has drawn them, and
 // from then on read by a finger, a mouse and the keys, in the place of the text over them. What each stripe says is
@@ -152,7 +152,7 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     const { x = 0, y = 0, width = 0 } = (await list.boundingBox()) ?? {};
     const spoken = new Set<string>();
     for (const part of [0.3, 0.6, 0.97]) {
-      await page.mouse.move(x + width * part, y + 40);
+      await moveMouse(page, x + width * part, y + 40);
       await reading(first, `at ${part} of the strip`);
       const name = plain(await first.strip.locator('button[data-over]').textContent());
       const [, age = '', bought = ''] = (await said(first).locator('div > *').allTextContents()).map(plain);
@@ -174,7 +174,7 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     // The mouse stands still, and the focus is not in the strip.
     await page.keyboard.press('Escape');
     await resting(first, 'after Escape');
-    await page.mouse.move(x + width * 0.6, y + 40);
+    await moveMouse(page, x + width * 0.6, y + 40);
     await reading(first, 'when the mouse moves again');
     await page.mouse.move(x + width / 2, 1);
     await resting(first, 'once the mouse has left');

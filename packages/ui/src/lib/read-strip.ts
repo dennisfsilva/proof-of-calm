@@ -1,6 +1,7 @@
 // How a strip answers to a finger, a mouse and the keys (docs/UX.md §10). No React and no package: a page's own script
 // reads a strip with it too, so it takes elements and functions and does not know how the strip was drawn.
 import { readFinger } from './read-finger';
+import { readMouse } from './read-mouse';
 import { stripeAt, stripeByKey } from './strip-layout';
 import { raisedShapes, type StripFrame, type StripPicture } from './strip-shapes';
 
@@ -117,28 +118,25 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     target?.addEventListener(type, hear as EventListener, { signal: end.signal });
   }
 
-  const hover = (x: number) => {
-    follow(x);
-    raise(under(x));
+  // A click may be all that comes of a mouse that lies still, so the link is there before it moves.
+  const mouseReading = {
+    enter: follow,
+    read(x: number) {
+      follow(x);
+      raise(under(x));
+    },
+    leave() {
+      follow(null);
+      leave();
+    },
   };
-
-  // The page can scroll the strip under a mouse that stands still, and a click may be all that comes next.
-  on(list, 'pointerenter', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') follow(clientX);
+  on(list, 'pointerdown', ({ pointerType }) => {
+    if (pointerType !== 'mouse') follow(null);
   });
-  on(list, 'pointerdown', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') return hover(clientX);
-    follow(null);
-  });
-  on(list, 'pointermove', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') hover(clientX);
-  });
-  if (list) readFinger(list, { read: (x) => raise(under(x)), back: leave }, end.signal);
-  on(list, 'pointerleave', ({ pointerType }) => {
-    if (pointerType !== 'mouse') return;
-    follow(null);
-    leave();
-  });
+  if (list) {
+    readMouse(list, mouseReading, end.signal);
+    readFinger(list, { read: (x) => raise(under(x)), back: leave }, end.signal);
+  }
   on(document, 'pointerdown', ({ target }) => {
     if (!root.contains(target as Node)) rest();
   });

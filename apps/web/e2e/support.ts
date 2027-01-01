@@ -26,6 +26,12 @@ export const test = base.extend({
   },
 });
 
+/** To a place on a picture, in two steps: a mouse that only came in reads nothing yet (docs/UX.md §10). */
+export async function moveMouse(page: Page, x: number, y: number): Promise<void> {
+  await page.mouse.move(x - 1, y);
+  await page.mouse.move(x, y);
+}
+
 /** The country step's words, English unless a spec boots in another language. */
 type CountryWords = { readonly label?: string; readonly country?: string; readonly confirm?: string };
 

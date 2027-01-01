@@ -249,6 +249,20 @@ describe('a mouse', () => {
     expect(over()).toEqual([]);
     pointer('pointerenter', 150, 'mouse', list());
     expect([up(), over()]).toEqual([null, [1]]);
+    // WebKit's move at the same place, which is none.
+    pointer('pointermove', 150, 'mouse');
+    expect([up(), over()]).toEqual([null, [1]]);
+    pointer('pointermove', 151, 'mouse');
+    expect(up()).toBe(1);
+  });
+
+  it('that lies still leaves the stripe of the keys where the page scrolls, and a press raises its own', () => {
+    pointer('pointermove', 150, 'mouse');
+    link(4).focus();
+    pointer('pointermove', 150, 'mouse');
+    expect(up()).toBe(4);
+    pointer('pointerdown', 150, 'mouse');
+    expect(up()).toBe(1);
   });
 
   it('is answered by Escape wherever the focus is, and its next move raises again', () => {
@@ -421,6 +435,7 @@ describe('what a page without React loads with it', () => {
       'age-shade',
       'chart-geometry',
       'read-finger',
+      'read-mouse',
       'shape',
       'strip-layout',
       'strip-shapes',
