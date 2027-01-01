@@ -386,7 +386,9 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   also does what it does there. A press anywhere else puts it down too.
 - The chart is one Tab stop too, at rest on its last day. An arrow key goes to the next or the previous day drawn. That
   is mostly a day, a week or a month away, but nearer at the two ends and around a purchase, a sale or the highest day,
-  so each step says its date. A long step is twelve days drawn. Escape goes back to the last day.
+  so each step says its date. A long step is twelve days drawn. Escape goes back to the last day,
+  and pressed again, it closes the panel around it. As with the strip, it does so wherever the focus is, and outside the
+  chart the same press also does what it does there.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
   past raises nothing; one that rests for a moment first (130 ms, `packages/ui/src/lib/read-finger.ts`) reads until the
   page takes the touch to scroll. Under a mouse a stripe rises by itself and a click opens it.
