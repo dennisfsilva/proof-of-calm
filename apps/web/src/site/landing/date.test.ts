@@ -23,8 +23,10 @@ const ruled = (due: string): typeof site => {
 
 const section = (language: PageLanguage, data = site) =>
   renderToStaticMarkup(createElement(DateSection, { language, data }));
+/** The markup without the places of the answer that have nothing to say at this age. */
+const shown = (html: string) => html.replace(/<span\b[^>]* hidden="">[^<]*<\/span>/g, '');
 const said = (html: string) =>
-  [...html.matchAll(/<(h2|p)\b[^>]*>(.*?)<\/\1>/gs)].map(([, , inner = '']) =>
+  [...shown(html).matchAll(/<(h2|p)\b[^>]*>(.*?)<\/\1>/gs)].map(([, , inner = '']) =>
     inner
       .replace(/<[^>]*>/g, '')
       .replace(/[\s\u{a0}]+/gu, ' ')
@@ -69,10 +71,13 @@ describe('the landing page, with one date', () => {
     expect(overdue).toContain('Turned 365 days old on 2 January 2025.');
   });
 
-  it('holds nothing for a script that does not run', () => {
-    for (const language of ['en', 'pt-PT'] as const)
-      expect(section(language, ruled('2027-12-24'))).not.toMatch(
-        /<(?:form|input|label|button|template|script|noscript)\b|\s(?:style|data-entry|hidden|aria-live)=/,
+  it('holds nothing for a script that does not run, but the places of the answer that another age fills', () => {
+    for (const language of ['en', 'pt-PT'] as const) {
+      const html = section(language, ruled('2027-12-24'));
+      expect(html).not.toMatch(
+        /<(?:form|input|label|button|template|script|noscript)\b|\s(?:style|data-entry|aria-live)=/,
       );
+      for (const [tag] of html.matchAll(/<[^>]*\shidden=[^>]*>/g)) expect(tag).toContain(' data-answer="');
+    }
   });
 });

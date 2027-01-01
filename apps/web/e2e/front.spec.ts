@@ -24,6 +24,7 @@ const LANGUAGES = [
       '11 years, 5 months',
       '9 years, 5 months',
     ],
+    answers: ['Held for', '6 years', '6 years, 1 month', 'Bought 3 January 2024'],
     description:
       'A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it. The record is kept on your own device, with no account.',
   },
@@ -41,6 +42,7 @@ const LANGUAGES = [
       '11 anos e 5 meses',
       '9 anos e 5 meses',
     ],
+    answers: ['Contigo há', '6 anos', '6 anos e 1 mês', 'Compra de 3 de janeiro de 2024'],
     description:
       'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens. O registo fica no teu dispositivo, sem conta.',
   },
@@ -51,6 +53,7 @@ const LANGUAGES = [
   list: string;
   ends: readonly number[];
   later: readonly string[];
+  answers: readonly [string, string, string, string];
 }[];
 const FRONTS = LANGUAGES.flatMap((words) => {
   const path = pageLink('landing', words.language);
@@ -79,7 +82,7 @@ const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => firstScreen(page).locator('[data-slot="strip-picture"]');
 
-for (const { path, language, title, description, list, ends, later } of FRONTS) {
+for (const { path, language, title, description, list, ends, later, answers } of FRONTS) {
   test(`${path} answers with the landing page, noindex, its strip named and one script`, async ({ page }) => {
     await page.addInitScript(recordCspViolations);
     const asked: { url: string; kind: string }[] = [];
@@ -121,15 +124,15 @@ for (const { path, language, title, description, list, ends, later } of FRONTS) 
   });
 
   // The page's day is the later of the build's and the reader's, so neither clock here depends on the day of the build.
-  test(`${path}: the ages in the first screen and of the six purchases move together to the reader's day, and nothing else does`, async ({
+  test(`${path}: the ages in the first screen and of the six purchases move together to the reader's day, and nothing else but the answer does`, async ({
     page,
   }) => {
     const ages = page.locator('[data-since]');
-    /** Every word of the page but the ages that are counted. */
+    /** Every word of the page but the ages that are counted and the answer to one date, which has a test of its own. */
     const rest = () =>
       page.locator('main').evaluate((main) => {
         const copy = main.cloneNode(true) as HTMLElement;
-        for (const age of copy.querySelectorAll('[data-since]')) age.remove();
+        for (const age of copy.querySelectorAll('[data-since], [data-bought]')) age.remove();
         return copy.textContent;
       });
     const html = await (await page.request.get(path)).text();
@@ -145,6 +148,30 @@ for (const { path, language, title, description, list, ends, later } of FRONTS) 
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(ages).toHaveText(later);
     expect(await rest()).toBe(before);
+  });
+
+  // One shape of the answer is the build's, the other is not; the words of both for every day: landing-answer.test.ts.
+  test(`${path}: the answer to one date is counted to the reader's day, on one line and on two`, async ({ page }) => {
+    const answer = page.locator('[data-bought]');
+    const said = () =>
+      answer.locator('p').evaluateAll((lines) =>
+        lines.map((line) => {
+          const copy = line.cloneNode(true) as HTMLElement;
+          for (const hidden of copy.querySelectorAll('[hidden]')) hidden.remove();
+          return copy.textContent?.trim();
+        }),
+      );
+    const [heldFor, oneLine, twoLines, bought] = answers;
+    for (const { today, age, second } of [
+      { today: '2030-01-03', age: oneLine, second: false },
+      { today: '2030-02-03', age: twoLines, second: true },
+    ]) {
+      await page.clock.setFixedTime(new Date(`${today}T12:00:00Z`));
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect.poll(said, `on ${today}`).toEqual([heldFor, age, bought]);
+      await expect(answer.locator('[data-answer="first"]')).toBeVisible();
+      await expect(answer.locator('[data-answer="second"]')).toBeVisible({ visible: second });
+    }
   });
 
   test(`${path}: the first screen ends where the window does, and holds its picture where it cannot`, async ({

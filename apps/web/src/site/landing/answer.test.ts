@@ -8,8 +8,10 @@ import { Answer } from './answer';
 // How old one purchase is, on a field in the shade of its age (docs/UX.md §3).
 
 const TODAY = '2026-10-20' as CalendarDate;
+/** The markup without the places of the answer that have nothing to say at this age. */
+const shown = (html: string) => html.replace(/<span\b[^>]* hidden="">[^<]*<\/span>/g, '');
 const answer = (date: string, language: PageLanguage = 'en') =>
-  renderToStaticMarkup(createElement(Answer, { language, date: date as CalendarDate, today: TODAY }));
+  shown(renderToStaticMarkup(createElement(Answer, { language, date: date as CalendarDate, today: TODAY })));
 
 const words = (html: string) =>
   html
@@ -20,7 +22,7 @@ const said = (html: string) => [...html.matchAll(/<p\b[^>]*>(.*?)<\/p>/gs)].map(
 /** The age as the eye has it, without what only a screen reader hears. */
 const seen = (html: string) => {
   const [, line = ''] = [...html.matchAll(/<p\b[^>]*>(.*?)<\/p>/gs)].map(([, inner = '']) => inner);
-  return [...line.matchAll(/<span class="(?!sr-only)[^"]*">([^<]*)</g)].map(([, inner = '']) => words(inner));
+  return [...line.matchAll(/<span class="(?!sr-only)[^"]*"[^>]*>([^<]*)</g)].map(([, inner = '']) => words(inner));
 };
 
 describe('the answer to a date', () => {
@@ -55,6 +57,11 @@ describe('the answer to a date', () => {
       '2 anos e 9 meses',
       'Compra de 3 de janeiro de 2024',
     ]);
+  });
+
+  it('says of a purchase of today that it was bought today, and then the day', () => {
+    expect(said(answer('2026-10-20'))).toEqual(['Bought', 'today', '20 October 2026']);
+    expect(said(answer('2026-10-20', 'pt-PT'))).toEqual(['Compra de', 'hoje', '20 de outubro de 2026']);
   });
 
   it('sizes the large line by its letters, so that the longest takes no more of the field than the others', () => {
