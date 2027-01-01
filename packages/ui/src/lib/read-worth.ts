@@ -1,5 +1,6 @@
 // How the chart answers to a finger, a mouse, the keys and a screen reader (docs/UX.md §10). No React and no package: a
 // page's own script reads a chart with it too, so it takes elements and functions and does not know how it was drawn.
+import { redraw } from './draw-svg';
 import { readFinger } from './read-finger';
 import { readMouse } from './read-mouse';
 import type { Shape } from './shape';
@@ -54,9 +55,10 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     }
     const hand = point === null ? null : reading.hand(point);
     group?.toggleAttribute('data-up', hand !== null);
-    hand?.shapes.forEach(({ attrs }, place) => {
-      for (const [name, value] of Object.entries(attrs)) group?.children[place]?.setAttribute(name, String(value));
-    });
+    redraw(
+      group,
+      hand?.shapes.map(({ attrs }) => attrs),
+    );
     for (const words of root.querySelectorAll('[data-word]'))
       words.toggleAttribute('data-away', hand?.away.includes(words.getAttribute('data-word') ?? '') ?? false);
   }

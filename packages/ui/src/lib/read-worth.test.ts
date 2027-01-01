@@ -655,5 +655,12 @@ it('loads no package with it, and nothing of the strip', () => {
       if (!files.includes(path.slice(2))) files.push(path.slice(2));
     }
   }
-  expect(files.sort()).toEqual(['chart-geometry', 'read-finger', 'read-mouse', 'read-worth', 'worth-layout']);
+  expect(files.sort()).toEqual([
+    'chart-geometry',
+    'draw-svg',
+    'read-finger',
+    'read-mouse',
+    'read-worth',
+    'worth-layout',
+  ]);
 });
