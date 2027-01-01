@@ -413,7 +413,7 @@
       "joke": "E não é mentira.",
       "each": "Cada risca é uma compra <piece>e escurece um tom a cada ano que passa.</piece>",
       "age": "Esta tem {age}.",
-      "bought": "{coin}, compra de {day}, por {paid}.",
+      "bought": "{coin}, {day}, <piece>por {paid}.</piece>",
       "foot": "Um exemplo. O teu começa com uma compra.",
       "purchases": "As compras do exemplo, da mais antiga à mais recente"
     },
