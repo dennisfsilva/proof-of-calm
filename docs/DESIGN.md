@@ -701,11 +701,13 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
   its age line and the key, the chart of the whole record or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
-  stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it.
-  That place, as the one on the first screen, holds the room of every stripe's words from the start, but for the case in
-  `docs/UX.md` §3 (`Readout` and `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
+  stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it,
+  and while a day of the chart is read, that day, what the purchases were worth and how that compares with what had been
+  invested. That place, as the one on the first screen, holds the room of all these words from the start, but for the case in
+  `docs/UX.md` §3 (`Readout` and `widestFills` in `strip-data.tsx`, `widestDays` in `chart-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
   screen's holds the ages of the twelve months after the build too (`yearOfFills`), since they are counted to the reader's
-  day. The chart answers no finger, and its words are those the server draws. In a browser that lacks `:has()` the
+  day. A day's worth has the size of the figure it stands in for. The page's script draws the chart again at its real width with
+  `scriptWorth` (`apps/web/src/site/islands/landing-charts.ts`), once its sample is seen. In a browser that lacks `:has()` the
   buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone, and no
   sheet parts the figure from the words around it. The closes are read when the page is built
   (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
