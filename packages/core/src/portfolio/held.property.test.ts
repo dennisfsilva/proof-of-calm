@@ -16,10 +16,9 @@ import {
 } from '../money/decimal';
 import { cumulativeShares } from '../money/split';
 import type { Entry } from '../schema/entry';
-import { type HeldOfCoin, heldOfCoin, heldRecord } from './held';
+import { type HeldOfCoin, type HeldPurchase, heldOfCoin, heldRecord } from './held';
 import { heldOnDay } from './held-on-day';
 import { heldLots, matchingOrder, matchLots } from './lots';
-import { matchUnits } from './matching';
 import { purchaseStrip } from './stripes';
 
 // docs/DOMAIN.md §3.17: whatever a record holds, what was paid for its purchases is with the units held, with the
@@ -240,33 +239,32 @@ describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
     heldRecord(entries, how, 'EUR').coins.flatMap((coin) => coin.purchases);
   /** Every day on which something happens, and the day after it. */
   const daysOf = (entries: readonly Entry[]) => entries.flatMap((entry) => [entry.date, addDays(entry.date, 1)]);
-  /** A sale or a transfer up to the day found too few units, or units it did not find came off a purchase made by then. */
-  const isUncovered = (entries: readonly Entry[], how: Context, day: CalendarDate) => {
-    const upTo = entries.filter((entry) => entry.date <= day);
-    return (
-      [BTC.id, ETH.id].some((coin) => isPositive(matchUnits(upTo, coin, how.lotScope, how.lotRule).unmatchedUnits)) ||
-      purchasesOf(entries, how).some((each) => each.date <= day && each.gone.some((g) => g.kind === 'uncovered'))
+  /** The units that no purchase covered, by the purchase they are taken off. */
+  const uncoveredOf = (purchases: readonly HeldPurchase[]) =>
+    purchases.flatMap(({ id, gone }) =>
+      gone.filter((each) => each.kind === 'uncovered').map((each) => [id, each.units]),
     );
-  };
-  /** The counts read from the record cut after the day. */
-  const cutAfter = (entries: readonly Entry[], how: Context, day: CalendarDate) => {
-    const purchases = purchasesOf(
-      entries.filter((entry) => entry.date <= day),
-      how,
-    );
-    return { bought: purchases.length, held: purchases.filter((each) => isPositive(each.heldUnits)).length };
+  /** Each of those days with the purchases of the whole record and those of the record cut after the day. */
+  const readOn = (entries: readonly Entry[], how: Context) => {
+    const whole = purchasesOf(entries, how);
+    return daysOf(entries).map((day) => {
+      const upTo = entries.filter((entry) => entry.date <= day);
+      const cut = purchasesOf(upTo, how);
+      const made = whole.filter((purchase) => purchase.date <= day);
+      // Uncovered units are off from their purchase's own day, and only the whole record knows of later entries. So the
+      // two can take them off different purchases, or not as many, and then they may rightly count differently.
+      const isCompared = JSON.stringify(uncoveredOf(made)) === JSON.stringify(uncoveredOf(cut));
+      return { day, whole, cut, isCompared };
+    });
   };
 
-  // Units no purchase covered are off from the purchase's own day, and the cut does not know of a later sale.
-  it('equals the record cut after the day, unless units nobody covered are taken off by then', () => {
+  it('equals the record cut after the day, unless later entries change which units nobody covered', () => {
     fc.assert(
       fc.property(record, context, (entries, how) => {
-        const purchases = purchasesOf(entries, how);
-        for (const day of daysOf(entries)) {
-          const counts = heldOnDay(purchases, day);
-          const cut = cutAfter(entries, how, day);
-          if (isUncovered(entries, how, day)) expect(counts.bought).toBe(cut.bought);
-          else expect(counts).toEqual(cut);
+        for (const { day, whole, cut, isCompared } of readOn(entries, how)) {
+          const counts = heldOnDay(whole, day);
+          expect(counts.bought).toBe(cut.length);
+          if (isCompared) expect(counts.held).toBe(cut.filter((each) => isPositive(each.heldUnits)).length);
         }
       }),
       RUNS,
@@ -289,29 +287,37 @@ describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
     );
   });
 
-  it('is compared on days on which a sale or a fee has emptied a purchase, and a later one empties more', () => {
-    const how = { lotScope: 'per-venue', lotRule: 'fifo' } as const;
-    const days = fc.sample(record, { numRuns: 400, seed: 20261229 }).flatMap((entries) =>
-      daysOf(entries)
-        .filter((day) => !isUncovered(entries, how, day))
-        .map((day) => ({ day, purchases: purchasesOf(entries, how) })),
-    );
-    const emptied = (kind: 'sale' | 'fee', isBy: (date: CalendarDate, day: CalendarDate) => boolean) =>
-      days.some(({ day, purchases }) =>
-        purchases.some(({ date, heldUnits, gone }) => {
-          const last = gone.at(-1);
-          return date <= day && heldUnits === '0' && last?.kind === kind && isBy(last.date, day);
-        }),
-      );
+  it('is compared on more than four fifths of the days, and on those that matter', () => {
+    const days = fc
+      .sample(fc.tuple(record, context), { numRuns: 400, seed: 20261229 })
+      .flatMap(([entries, how]) => readOn(entries, how));
+    const compared = days.filter(({ isCompared }) => isCompared);
+    expect(compared.length / days.length).toBeGreaterThan(0.8);
+
+    const some = (isOne: (purchase: HeldPurchase, day: CalendarDate) => boolean) =>
+      compared.some(({ day, whole }) => whole.some((purchase) => purchase.date <= day && isOne(purchase, day)));
+    const emptiedBy = ({ heldUnits, gone }: HeldPurchase, kind: 'sale' | 'fee') => {
+      const last = gone.at(-1);
+      return heldUnits === '0' && last?.kind === kind ? last.date : null;
+    };
     for (const kind of ['sale', 'fee'] as const) {
       expect(
-        emptied(kind, (date, day) => date <= day),
+        some((purchase, day) => (emptiedBy(purchase, kind) ?? '9999') <= day),
         `${kind} by the day`,
       ).toBe(true);
       expect(
-        emptied(kind, (date, day) => date > day),
+        some((purchase, day) => (emptiedBy(purchase, kind) ?? '') > day),
         `${kind} after the day`,
       ).toBe(true);
     }
+    const isUncovered = ({ gone }: HeldPurchase) => gone.some((leaving) => leaving.kind === 'uncovered');
+    expect(
+      some((purchase) => isUncovered(purchase) && purchase.heldUnits === '0'),
+      'uncovered, empty',
+    ).toBe(true);
+    expect(
+      some((purchase) => isUncovered(purchase) && purchase.heldUnits !== '0'),
+      'uncovered in part',
+    ).toBe(true);
   });
 });

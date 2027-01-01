@@ -28,6 +28,8 @@ const inThreeParts = [on('2026-01-10', '0.3'), ...['02', '03', '04'].map((month)
 const feeTakesTheLast = [on('2026-01-10', '0.1'), on('2026-01-11', '1'), send('2026-02-10', '1.1', '1')];
 /** The sale finds 1 of its 2 units; the other comes off the purchase made after it. */
 const uncovered = [on('2026-01-10', '1'), sell('2026-02-10', '2'), on('2026-03-10', '1'), on('2026-03-11', '1')];
+/** The sale finds nothing; its 0.5 come off the 1.1 bought after it, and 0.6 stay. */
+const uncoveredInPart = [sell('2025-09-10', '0.5'), on('2026-01-10', '1.1')];
 const twoCoins = [...soldWhole, on('2026-01-20', '5', { coin: ETH.id })];
 
 describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
@@ -45,6 +47,7 @@ describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
     ['the day a fee takes the last units', feeTakesTheLast, '2026-02-10', 2, 1],
     ['units nobody covered, off from the day of their purchase', uncovered, '2026-03-10', 2, 0],
     ['the purchase after it, which they do not reach', uncovered, '2026-03-11', 3, 1],
+    ['units nobody covered, only a part of their purchase', uncoveredInPart, '2026-01-10', 1, 1],
     ['two coins together, before one is sold', twoCoins, '2026-02-09', 2, 2],
     ['two coins together, after one is sold', twoCoins, '2026-02-10', 2, 1],
   ])('%s', (_, entries, day, bought, held) => {
