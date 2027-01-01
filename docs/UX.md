@@ -76,8 +76,6 @@ was approved first: without the two tools, and with "About and risk" as one link
 the one without a connection end with the first sentence alone. The law wants Contact and Privacy one step from every
 page (`docs/LEGAL.md` §5). The motto stands above the foot of the landing page, Pricing and About, and of no other page.
 
-Until the owner has merged the guide, no page names it or leads to it (`docs/ROADMAP.md` M4, "Before the guide is merged").
-
 ### The landing page
 
 It shows the thing before it asks for anything. In order:

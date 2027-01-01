@@ -19,7 +19,7 @@ Since 2026-12-27 the calendar in `docs/PRODUCT.md` §7 sets the days. By the thi
 | | The figures of the June read, confirmed or changed. Without a word they stand as written, and nobody can change them after that day | `docs/PRODUCT.md` §8 |
 | | The read of the Portuguese pages, and the first run of `/review-content` | `docs/CONTENT-STYLE.md` §8, item 9, and `docs/CONTENT-OPS.md` §3 |
 | | Google Search Console and Bing Webmaster Tools, and the CAA record | §4 |
-| | The merges only the owner makes: the rule's words in the country profiles (January) and the guide, which the site does not wait for, the landing page as the home page, the list of pages search engines may see, new baselines | `docs/BUILD-PROMPT.md`, Only the owner |
+| | The merges only the owner makes: the rule's words in the country profiles (January), the landing page as the home page, the list of pages search engines may see, new baselines | `docs/BUILD-PROMPT.md`, Only the owner |
 | | A sentence to the merchants of record, Kraken and Bitstamp for the sale in May: their answers take the longest, and asking costs nothing | `docs/LEGAL.md` §7 |
 | The field for two emails a year | The email provider, its sending domain, and where the addresses are kept | §6, §4 and `docs/LEGAL.md` §9 |
 | The switch from the planner to the new app, in the second half of February 2027 | A look at their own record in `/app` beside the planner's, before saving anything there. The switch waits for it | `docs/ROADMAP.md` M4, Gates |

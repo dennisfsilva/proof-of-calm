@@ -71,6 +71,9 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] The figures of the June read (`docs/PRODUCT.md` §8) confirmed or changed by the owner. Without a word they stand,
       and nobody can change them after this day.
 - [ ] The Portuguese of the public pages read by the owner (`docs/CONTENT-STYLE.md` §8, item 9).
+- [ ] The law under the guide to tax looked at once more: a correction of the budget law for 2027, new forms, new rulings
+      on crypto. What was looked at on 2027-01-01, and how: `docs/research/legal-guide-pt-look-2027-01.md`. What changes
+      the guide goes in first, by the owner's merge.
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
       (`docs/CONTENT-OPS.md` §3).
 - [ ] Before the public pages under `/en/` and `/pt/` are indexed: a daily production rebuild in place, since they
