@@ -283,9 +283,13 @@ test.describe('the samples on a hard day', () => {
     test(`${path}: paper holds the chosen sample alone, and no buttons`, async ({ page }) => {
       await page.goto(path);
       await choose(page, names[2]);
+      // The button of the first screen leads to the samples, and a sheet has nowhere to lead.
+      const way = firstScreen(page).locator('a[href="#h-hard"]');
+      await expect(way).toBeVisible();
       await page.emulateMedia({ media: 'print' });
       expect(await shown(page)).toEqual(['elevenYears', 'elevenYears']);
       await expect(part(page).locator('fieldset')).toBeHidden();
+      await expect(way).toBeHidden();
     });
 
     test(`${path}: paper cuts no picture of a sample in two`, async ({ page }) => {

@@ -670,7 +670,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   three lines say what a stripe is and speak of the one that stands up, and the strip takes the height that is left, 128 px at the least with
   the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, made on the day of the build.
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
-  the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion.
+  the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion and no button.
 - **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
   buttons that look like `Choice` (`sample-choice.tsx`) and need no script: a rule in `apps/web/src/next.css` shows the
   sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
