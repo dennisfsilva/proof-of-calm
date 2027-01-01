@@ -209,8 +209,8 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
   });
 
   for (const { widths, sizes } of [
-    { widths: [300, 320], sizes: ['100%', '200%'] },
-    { widths: [340, 360], sizes: ['125%', '200%'] },
+    { widths: [300, 320], sizes: ['125%', '200%'] },
+    { widths: [340, 360], sizes: ['100%', '200%'] },
     { widths: [430, 768], sizes: ['100%', '200%'] },
     { widths: [900, 1440], sizes: ['125%', '150%'] },
   ])
@@ -265,6 +265,26 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
           }
         }
     });
+
+  test(`${path}: on a phone a short age is as large as the figure it stands in for, and a long one smaller`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const sample = sampleOf(page, 'threeYears');
+    await taken(sample);
+    const sizes = await sample.strip.evaluate((root) => {
+      const line = root.parentElement?.querySelector('[data-said] [data-line="age"]');
+      if (!line) throw new Error('no line for an age');
+      const all = [...root.querySelectorAll('button')].map((button) => {
+        button.focus({ preventScroll: true });
+        return { letters: line.textContent?.length ?? 0, size: Number.parseFloat(getComputedStyle(line).fontSize) };
+      });
+      return all.toSorted((a, b) => a.letters - b.letters).map(({ size }) => size);
+    });
+    expect(sizes[0], 'the shortest').toBe(42);
+    expect(sizes.at(-1), 'the longest').toBeLessThan(42);
+  });
 
   test(`${path}: the three stripes of three weeks keep their words with larger text`, async ({ page }) => {
     for (const { width, size, said } of [
