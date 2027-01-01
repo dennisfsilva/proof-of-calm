@@ -1,0 +1,273 @@
+import { expect, type Page } from '@playwright/test';
+import { pageLink } from '../lib/site/pages';
+import { cspViolations, recordCspViolations, test } from './support';
+
+// "Try it with one date" on the landing page (docs/UX.md §3): the reader gives the day of a purchase and reads how old it
+// is. Here: the field in real browsers, what stands there without its script, on paper and after a reload, and that no
+// part under it moves. What each value is, and the wait between two digits: src/site/islands/landing-date.test.ts.
+
+/** The reader's day, later than any build's, so no answer here depends on the day of the build. */
+const TODAY = '2035-06-01';
+const LANGUAGES = [
+  {
+    language: 'en',
+    label: 'The day you bought',
+    example: [
+      'This is an example: a purchase of 3 January 2024.',
+      'To try a date of your own, this page needs JavaScript.',
+    ],
+    answers: [
+      ['2033-06-01', '1 June 2033', ['Held for', '2 years', 'Bought 1 June 2033']],
+      ['2031-02-14', '14 February 2031', ['Held for', '4 years, 3 months', 'Bought 14 February 2031']],
+      ['2035-06-01', '1 June 2035', ['Bought', 'today', '1 June 2035']],
+      ['2009-01-03', '3 January 2009', ['Held for', '26 years, 4 months', 'Bought 3 January 2009']],
+    ],
+    none: {
+      '2035-06-02': 'That day has not come yet.',
+      '2009-01-02': 'Bitcoin did not exist yet.',
+      '': 'Choose the day you bought.',
+    },
+  },
+  {
+    language: 'pt-PT',
+    label: 'O dia em que compraste',
+    example: [
+      'Isto é um exemplo: uma compra de 3 de janeiro de 2024.',
+      'Para experimentares com a tua data, esta página precisa de JavaScript.',
+    ],
+    answers: [
+      ['2033-06-01', '1 de junho de 2033', ['Contigo há', '2 anos', 'Compra de 1 de junho de 2033']],
+      [
+        '2031-02-14',
+        '14 de fevereiro de 2031',
+        ['Contigo há', '4 anos e 3 meses', 'Compra de 14 de fevereiro de 2031'],
+      ],
+      ['2035-06-01', '1 de junho de 2035', ['Compra de', 'hoje', '1 de junho de 2035']],
+      ['2009-01-03', '3 de janeiro de 2009', ['Contigo há', '26 anos e 4 meses', 'Compra de 3 de janeiro de 2009']],
+    ],
+    none: {
+      '2035-06-02': 'Esse dia ainda não chegou.',
+      '2009-01-02': 'A Bitcoin ainda não existia.',
+      '': 'Escolhe o dia em que compraste.',
+    },
+  },
+] as const;
+const PAGES = LANGUAGES.flatMap((words) => {
+  const path = pageLink('landing', words.language);
+  return path == null ? [] : [{ ...words, path }];
+});
+
+const parts = (page: Page) => ({
+  field: page.locator('#tried'),
+  words: page.locator('#tried-words'),
+  answer: page.locator('[data-bought]'),
+  none: page.locator('#tried-none'),
+  example: page.locator('[data-tried] + p'),
+});
+/** What the answer says, line by line, without the places that have nothing to say. */
+const said = (page: Page) =>
+  parts(page)
+    .answer.locator('p')
+    .evaluateAll((lines) =>
+      lines.map((line) => {
+        const copy = line.cloneNode(true) as HTMLElement;
+        for (const hidden of copy.querySelectorAll('[hidden]')) hidden.remove();
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      }),
+    );
+const open = async (page: Page, path: string) => {
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00Z`));
+  await page.goto(path, { waitUntil: 'networkidle' });
+  await expect(parts(page).field).toBeVisible();
+};
+
+for (const { path, label, example, answers, none } of PAGES) {
+  test(`${path}: the field takes one date and the answer is its age, and nothing of it leaves the page or is kept`, async ({
+    page,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    await open(page, path);
+    const { field, words, answer, none: sentence, example: line } = parts(page);
+    await expect(page.getByLabel(label)).toHaveValue('2024-01-03');
+    await expect(field).toHaveAttribute('max', TODAY);
+    await expect(line).toBeHidden();
+    const [address, opening] = [page.url(), await said(page)];
+    const asked: string[] = [];
+    page.on('request', (request) => asked.push(request.url()));
+
+    const shades = new Set<string>();
+    for (const [date, day, lines] of answers) {
+      await field.fill(date);
+      await expect.poll(() => said(page), date).toEqual([...lines]);
+      await expect(words).toHaveText(day);
+      await expect(field).not.toHaveAttribute('aria-invalid');
+      shades.add(await answer.evaluate((it) => getComputedStyle(it).backgroundColor));
+    }
+    expect(shades.size, 'the shade goes with the age').toBeGreaterThan(2);
+    for (const [date, why] of Object.entries(none)) {
+      await field.fill(date);
+      await expect(sentence).toHaveText(why);
+      await expect(sentence).toBeVisible();
+      await expect(answer).toBeHidden();
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAccessibleDescription(why);
+    }
+    await field.fill('2024-01-03');
+    await expect(answer).toBeVisible();
+    await expect(sentence).toBeHidden();
+    expect(await said(page), 'the example as it opened').toEqual(opening);
+
+    expect(asked, 'no request').toEqual([]);
+    expect(page.url()).toBe(address);
+    expect(await page.context().cookies()).toEqual([]);
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+
+    // Nor after a reload, which opens with the example.
+    await field.fill('2031-02-14');
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(field).toBeVisible();
+    await expect(field).toHaveValue('2024-01-03');
+    expect(await said(page)).toEqual(opening);
+  });
+
+  test(`${path}: a date typed digit by digit is answered when it is whole, and no sentence comes before`, async ({
+    page,
+    browserName,
+    hasTouch,
+  }) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip where no digit can be typed into a date, not a disabled test
+    test.skip(browserName !== 'chromium' || hasTouch, 'here a date is only chosen, in the browser’s own picker');
+    await open(page, path);
+    const { field, none: sentence, answer } = parts(page);
+    await page.evaluate(() => {
+      const told: string[] = [];
+      Object.assign(window, { told });
+      const place = document.querySelector('#tried-none');
+      if (place) new MutationObserver(() => told.push(place.textContent)).observe(place, { childList: true });
+    });
+    // The same in whatever order the browser writes a date.
+    await field.focus();
+    await field.pressSequentially('11112031', { delay: 60 });
+    await expect(field).toHaveValue('2031-11-11');
+    await expect(answer).toHaveAttribute('data-bought', '2031-11-11');
+    const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
+    expect(told.filter(Boolean)).toEqual([]);
+    // And a date left without its day is no date.
+    await page.keyboard.press('Backspace');
+    await expect(sentence).toHaveText(none['']);
+  });
+
+  test(`${path}: no part under the answer moves, whatever the date, also with large text on a narrow page`, async ({
+    page,
+  }) => {
+    test.slow();
+    const sequence = [
+      '2031-02-14',
+      '',
+      '2033-06-01',
+      '2035-06-02',
+      TODAY,
+      '2009-01-02',
+      '2009-01-03',
+      '',
+      '2024-01-03',
+    ];
+    for (const { width, size, spacing } of [
+      { width: 320, size: '100%', spacing: '0' },
+      { width: 320, size: '200%', spacing: '0' },
+      // The letters of another system are 2 to 3 % wider.
+      { width: 320, size: '100%', spacing: '0.5px' },
+      { width: 320, size: '200%', spacing: '0.5px' },
+      { width: 390, size: '100%', spacing: '0.5px' },
+      { width: 1280, size: '100%', spacing: '0.5px' },
+      { width: 1280, size: '200%', spacing: '0.5px' },
+    ]) {
+      const at = `${width} px, text at ${size}, letters ${spacing} apart`;
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      await page.evaluate(
+        ({ size, spacing }) => {
+          document.documentElement.style.fontSize = size;
+          document.body.style.letterSpacing = spacing;
+          // As a page that opens with this text: what is held is measured anew.
+          window.dispatchEvent(new Event('resize'));
+        },
+        { size, spacing },
+      );
+      const places = () =>
+        page.evaluate(() => {
+          const top = (part: Element | null | undefined) =>
+            Math.round((part?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY);
+          const section = document.querySelector('section[aria-labelledby="h-date"]');
+          return [top(section), top(section?.querySelector('[data-room]')), top(section?.nextElementSibling)];
+        });
+      const before = await places();
+      const moved: unknown[] = [];
+      for (const date of sequence) {
+        await parts(page).field.fill(date);
+        // The sentence for no date waits while the field has the focus.
+        if (date === '') await expect(parts(page).none).not.toBeEmpty();
+        const now = await places();
+        if (now.join() !== before.join()) moved.push({ date, before, now });
+      }
+      expect(moved, at).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), at).toBeLessThan(1);
+    }
+  });
+
+  test(`${path}: paper has no field and no word about a script, and calls the example one, and no other day`, async ({
+    page,
+  }) => {
+    await open(page, path);
+    const { field, example: line, answer } = parts(page);
+    await page.emulateMedia({ media: 'print' });
+    await expect(field).toBeHidden();
+    await expect(line).toBeVisible();
+    expect((await line.innerText()).replace(/\s+/g, ' ').trim()).toBe(example[0]);
+
+    await page.emulateMedia({ media: 'screen' });
+    await field.fill('2031-02-14');
+    await page.emulateMedia({ media: 'print' });
+    await expect(field).toBeHidden();
+    await expect(line).toBeHidden();
+    await expect(answer).toBeVisible();
+    expect(await said(page)).toEqual([...answers[1][2]]);
+  });
+
+  test(`${path}: where the script fails or never comes, the page says what the answer is, after a while`, async ({
+    page,
+  }) => {
+    test.slow();
+    for (const way of ['fails', 'never comes']) {
+      await page.unrouteAll();
+      await page.route(/\.js$/, (route) => (way === 'fails' ? route.abort() : undefined));
+      await page.goto(path, { waitUntil: 'commit' });
+      const { field, example: line, answer } = parts(page);
+      await expect(answer).toBeVisible();
+      await expect(line, `${way}: not at once`).toBeHidden();
+      const before = await answer.boundingBox();
+      await expect(line, way).toBeVisible({ timeout: 15_000 });
+      await expect(line).toHaveText(new RegExp(example[1]));
+      await expect(field).toBeHidden();
+      expect(await answer.boundingBox(), 'and nothing moves for it').toEqual(before);
+      await page.emulateMedia({ media: 'print' });
+      expect((await line.innerText()).replace(/\s+/g, ' ').trim()).toBe(example[0]);
+      await page.emulateMedia({ media: 'screen' });
+    }
+  });
+
+  test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test(`${path}: the page says what the answer is and has no field`, async ({ page }) => {
+      await page.goto(path);
+      const { field, example: line, answer } = parts(page);
+      // Chromium and WebKit say at once that no script runs; the sentence comes by itself where a browser does not.
+      await expect(line).toBeVisible({ timeout: 10_000 });
+      await expect(line).toHaveText(new RegExp(example[1]));
+      await expect(field).toBeHidden();
+      await expect(answer).toBeVisible();
+    });
+  });
+}
