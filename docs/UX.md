@@ -98,7 +98,7 @@ the build; the shade and the ruler of the answer go with its age.
 
 "Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
 takes any day from 3 January 2009, Bitcoin's first, to today. A date that is chosen, or stepped to with an arrow key, is
-answered at once, and a purchase made today is "today". While somebody types, the page answers once nothing more has
+answered at once, and a purchase made today is "today". Once somebody types, the page answers when nothing more has
 come for 0.9 seconds, or the field is left, since a browser reports every digit. A date that is missing, after today or
 before Bitcoin has one sentence in place of its answer. No part under the answer moves. Nothing typed leaves the page or is
 kept. Without scripts, and some seconds later where the page's script did not come, a sentence says that the answer is

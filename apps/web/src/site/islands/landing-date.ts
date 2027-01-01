@@ -62,7 +62,10 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
   };
 
   let waiting: ReturnType<typeof setTimeout> | undefined;
-  /** Whether somebody types or clears, and what comes in is not the step of a key, the picker's day or a wheel's. */
+  /**
+   * Whether somebody types: from a digit or a part cleared to a key that steps or opens the picker, or the end of the
+   * visit. Neither a pause nor a click ends it: Firefox may send a digit only with the click on another part.
+   */
   let typing = false;
   const read = () => {
     const { value } = input;
@@ -87,9 +90,6 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
       // Firefox keeps the first digits of a part to itself, and what waits has to wait for them too.
       read();
     } else if (STEPS.has(key)) typing = false;
-  });
-  input.addEventListener('pointerdown', () => {
-    typing = false;
   });
   // Chromium sends both at every digit, and an Apple phone only the one at some: neither says that a date is finished.
   for (const event of ['input', 'change']) input.addEventListener(event, read);
