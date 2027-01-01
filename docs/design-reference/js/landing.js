@@ -25,7 +25,8 @@ function landingHTML(c) {
     <section class="land-hard" aria-labelledby="h-hard"><div class="land-text"><h2 id="h-hard">${c.t('See it on a hard day', 'Vê como fica num dia difícil')}</h2>
         <p><span class="hard-say"></span> ${c.t('We chose a hard year for the sample on purpose.', 'Foi de propósito que escolhemos um ano difícil para o exemplo.')}</p>
         <p>${c.t('The stripes know nothing of prices. On the worst day they look as they did on the best.', 'As riscas não querem saber de preços. No pior dia estão como no melhor.')}</p>
-        <div class="choice" role="group" aria-label="${c.t('Whose record', 'De quem é o registo')}">${Object.entries(demoOf).map(([k, v]) => `<button type="button" data-demo="${k}" aria-pressed="${own.demo === k}">${c.t(...v)}</button>`).join('')}</div>
+        <p class="choice-name" id="p-sample">${c.t('Choose a sample', 'Escolher um exemplo')}</p>
+        <div class="choice" role="group" aria-labelledby="p-sample">${Object.entries(demoOf).map(([k, v]) => `<button type="button" data-demo="${k}" aria-pressed="${own.demo === k}">${c.t(...v)}</button>`).join('')}</div>
         <p class="land-open"></p></div>
       <div class="demo"></div></section>
 
