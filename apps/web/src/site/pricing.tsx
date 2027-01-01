@@ -27,7 +27,10 @@ const QUESTIONS = ['free', 'never', 'subscription', 'devices'] as const;
 const TITLE =
   'wrap-break-word -ml-[0.03em] text-balance text-[length:min(3.25rem,max(11.4vw,min(1.9rem,12vw)))] leading-[1.02] tracking-[-0.034em] min-[56.25rem]:text-[length:min(4.875rem,11.4vw)] print:break-inside-avoid print:break-after-avoid print:text-[26pt]';
 
-/** A part of the page under its large heading. */
+/**
+ * A part of the page under its large heading: beside it from 900 px, while the page is 42rem wide in its own text size. The
+ * page is the window without its two sides of 3.5rem, so that is the landing page's 49rem (`landing/part.tsx`).
+ */
 const Part = ({
   id,
   title,
@@ -41,7 +44,7 @@ const Part = ({
 }) => (
   <section
     aria-labelledby={id}
-    className={`pt-16 min-[56.25rem]:pt-26 ${beside ? 'min-[56.25rem]:grid min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
+    className={`pt-16 min-[56.25rem]:pt-26 ${beside ? 'min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
   >
     <h2
       id={id}
@@ -145,9 +148,9 @@ export function PricingPage(): ReactNode {
           </Offer>
         </div>
         <Part id="plus" title={t('inside.title')}>
-          <div className="wrap-break-word pt-6.5 min-[56.25rem]:grid min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:gap-14 min-[56.25rem]:pt-10 print:block">
-            <div className="mb-4 min-[56.25rem]:mb-0 print:mb-4">
-              <h3 className="text-balance text-[length:min(1.375rem,9vw)] print:break-after-avoid">
+          <div className="wrap-break-word pt-6.5 min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:@min-[42rem]/page:gap-14 min-[56.25rem]:pt-10 print:block">
+            <div className="mb-4 min-[56.25rem]:@min-[42rem]/page:mb-0 print:mb-4">
+              <h3 className="text-balance text-[length:min(1.375rem,9vw)] print:break-inside-avoid print:break-after-avoid">
                 {t('inside.document')}
               </h3>
               <p className="mt-1.5 text-pretty">{t('inside.p1')}</p>
@@ -156,7 +159,7 @@ export function PricingPage(): ReactNode {
           </div>
         </Part>
         <Part id="questions" title={t('questions.title')} beside>
-          <div className="wrap-break-word mt-3.5 min-[56.25rem]:mt-0">
+          <div className="wrap-break-word mt-3.5 min-[56.25rem]:@min-[42rem]/page:mt-0">
             {QUESTIONS.map((question, index) => (
               <Fold key={question} title={unbroken(t(`questions.${question}.title`))} open={index === 0}>
                 <p>{t(`questions.${question}.p1`)}</p>

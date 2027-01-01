@@ -853,6 +853,30 @@ for (const { path, words } of [
     expect(cut, 'at 320 px with the text at 200 %').toEqual(await headings.evaluateAll(softHyphens));
   });
 
+for (const path of [PRICING.en, PRICING.pt])
+  test(`${path}: with larger text no heading breaks a word on a computer`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const headings = page.locator('main :is(h1, h2, h3)');
+    await expect(headings).toHaveCount(6);
+    for (const size of ['150%', '200%'])
+      for (const width of [900, 1024, 1280]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 800 });
+        const at = `${width} px with the text at ${size}`;
+        expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+        // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
+        await headings.evaluateAll((elements) => {
+          for (const element of elements as HTMLElement[])
+            element.style.letterSpacing = `calc(${getComputedStyle(element).letterSpacing.replace('normal', '0px')} + 0.5px)`;
+        });
+        expect.soft(await headings.evaluateAll(brokenWords), `nor with wider letters at ${at}`).toEqual([]);
+        await headings.evaluateAll((elements) => {
+          for (const element of elements as HTMLElement[]) element.style.letterSpacing = '';
+        });
+      }
+  });
+
 // A word with a soft hyphen is a box of its own, and an underline does not reach into one.
 for (const { path, line } of [
   { path: PRICING.pt, line: 'summary' },
