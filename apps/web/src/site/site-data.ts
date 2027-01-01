@@ -1,8 +1,9 @@
 // What the pages of the prerender read, loaded once a build (render.tsx).
 import { type CountrySite, type LearnSite, loadCountrySite, loadLearnSite } from '@proofofcalm/app/features/learn/site';
 import type { KeepCountries, PageCoin } from '@proofofcalm/app/features/record/site';
-import { loadProfile } from '@proofofcalm/content';
+import { type CountryProfile, loadProfile } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
+import type { PageLanguage } from '../../lib/site/pages';
 import { type Guides, readGuides } from './guides';
 import { keepCoins, recordCoins } from './record';
 import { keepCountries } from './record-keep';
@@ -28,6 +29,8 @@ export type SiteData = {
   keep: KeepCountries;
   /** The day the Portuguese country profile was last reviewed, which the page What to keep says. */
   reviewed: CalendarDate;
+  /** The Portuguese country profile in each language, whose rule and conditions the landing page reads. */
+  portugal: Readonly<Record<PageLanguage, CountryProfile>>;
   /** The guide to tax in each language it is written in: both, or none while its text is not in the repository. */
   guides: Guides;
   today: CalendarDate;
@@ -44,16 +47,18 @@ export async function loadSiteData(
   index?: unknown,
   files: Record<string, string> = {},
 ): Promise<SiteData> {
-  const [learn, countries, keep, portugal] = await Promise.all([
+  const [learn, countries, keep, en, pt] = await Promise.all([
     loadLearnSite(),
     loadCountrySite(today),
     keepCountries(),
-    loadProfile('PT'),
+    loadProfile('PT', 'en'),
+    loadProfile('PT', 'pt-PT'),
   ]);
-  if (portugal === null) throw new Error('no country profile for Portugal');
-  const reviewed = portugal.status.lastReviewed as CalendarDate;
+  if (en === null || pt === null) throw new Error('no country profile for Portugal');
+  const reviewed = en.status.lastReviewed as CalendarDate;
+  const portugal = { en, 'pt-PT': pt };
   const coins = index === undefined ? [] : recordCoins(index);
   const recordable = index === undefined ? [] : keepCoins(index);
   const island = islands !== undefined && { islands };
-  return { learn, countries, coins, recordable, keep, reviewed, guides: readGuides(files), today, ...island };
+  return { learn, countries, coins, recordable, keep, reviewed, portugal, guides: readGuides(files), today, ...island };
 }
