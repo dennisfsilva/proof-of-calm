@@ -10,7 +10,7 @@ import { SiteFrame } from './frame';
 import { longDate } from './long-date';
 import { unbroken } from './long-text';
 import { OpeningDay } from './opening-day';
-import { ACROSS, CLOSING, PageMain, together } from './page';
+import { ACROSS, AIR, CLOSING, PageMain, together } from './page';
 import { SharesQuestion } from './question';
 
 // What to keep for crypto tax in Portugal (docs/UX.md §12): a list to tick, on the browser's own checkboxes, so it works
@@ -38,9 +38,8 @@ const STEPS = [
   { name: 'Trade Republic', key: 'tradeRepublic' },
 ] as const;
 
-/** A group's heading, never wider than a tenth of the window, as `text-chapter` is: a long word fits a small phone. */
-const HEADING =
-  'wrap-break-word mb-3 text-balance text-[length:min(var(--text-head),10vw)] leading-(--type-head-leading) tracking-(--type-head-tracking) min-[56.25rem]:mb-0 min-[56.25rem]:pt-2.25 min-[56.25rem]:pr-16 print:mb-1.5 print:break-after-avoid print:p-0 print:text-[14pt]';
+/** A group's heading, never wider than a tenth of the window, as `text-chapter` is: a long word fits a small phone. From 900 px it stands in the left column, where its size ends as `HEADING` of `page.tsx` does. */
+const HEADING = `${AIR} wrap-break-word mb-3 text-balance text-[length:min(var(--text-head),10vw)] leading-(--type-head-leading) tracking-(--type-head-tracking) min-[56.25rem]:mb-0 min-[56.25rem]:pt-2.25 min-[56.25rem]:text-[length:min(var(--text-head),10vw,(100cqi/2.4-0.75rem)/7.2)] print:mb-1.5 print:break-after-avoid print:p-0 print:text-[14pt]`;
 
 /**
  * Its place is kept from the start, so nothing moves when the island shows it; until then no finger and no screen reader

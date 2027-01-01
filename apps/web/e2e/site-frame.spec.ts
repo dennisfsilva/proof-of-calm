@@ -635,7 +635,10 @@ for (const { path, title, foot } of [
         await page.setViewportSize({ width, height: 844 });
         const at = `${width} px with the text at ${size}`;
         expect(await heading.evaluate(split, ['Proof of Calm']), `the title at ${at}`).toEqual([]);
-        expect(await motto.evaluate(split, MOTTO), `the motto at ${at}`).toEqual([]);
+        for (const wider of [0.5, 0]) {
+          await motto.evaluateAll(widen, wider);
+          expect(await motto.evaluate(split, MOTTO), `the motto at ${at}, letters ${wider} px wider`).toEqual([]);
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow, `no horizontal page scroll at ${at}`).toBeLessThanOrEqual(0);
       }
@@ -865,29 +868,26 @@ const widen = (elements: Element[], by: number) => {
   }
 };
 
-for (const path of [PRICING.en, PRICING.pt])
+for (const path of PAGES) {
   test(`${path}: with larger text no heading breaks a word on a computer`, async ({ page }) => {
     await page.goto(path);
+    await openFolds(page);
     await page.evaluate(() => document.fonts.ready);
     const headings = page.locator('main :is(h1, h2, h3)');
-    await expect(headings).toHaveCount(6);
+    expect(await headings.count()).toBeGreaterThan(0);
     for (const size of ['150%', '200%'])
-      for (const width of [900, 1024, 1280]) {
+      for (const width of [900, 940, 1024, 1280]) {
         await textAt(page, size);
         await page.setViewportSize({ width, height: 800 });
-        const at = `${width} px with the text at ${size}`;
-        expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
-        // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
-        await headings.evaluateAll((elements) => {
-          for (const element of elements as HTMLElement[])
-            element.style.letterSpacing = `calc(${getComputedStyle(element).letterSpacing.replace('normal', '0px')} + 0.5px)`;
-        });
-        expect.soft(await headings.evaluateAll(brokenWords), `nor with wider letters at ${at}`).toEqual([]);
-        await headings.evaluateAll((elements) => {
-          for (const element of elements as HTMLElement[]) element.style.letterSpacing = '';
-        });
+        for (const wider of [0, 0.5]) {
+          await headings.evaluateAll(widen, wider);
+          const at = `${width} px with the text at ${size}, letters ${wider} px wider`;
+          expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+        }
+        await headings.evaluateAll(widen, 0);
       }
   });
+}
 
 for (const path of [PRICING.en, PRICING.pt])
   test(`${path}: with larger text the two offers stand side by side only where both have room, and are equally wide`, async ({

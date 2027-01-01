@@ -81,9 +81,10 @@ export function LongText({ before, sections }: LongTextProps) {
       {before && <div className="-mb-2 min-[56.25rem]:-mb-6">{before}</div>}
       {sections.map(({ id, title, body }) => (
         <section key={id} aria-labelledby={id}>
+          {/* From 900 px the text has seven twelfths of the page, and its longest words, such as «indemnização», take 7.1 times their size. */}
           <h2
             id={id}
-            className="max-w-[23em] scroll-mt-5 text-balance text-chapter print:break-inside-avoid print:break-after-avoid"
+            className="max-w-[23em] scroll-mt-5 text-balance text-chapter min-[56.25rem]:text-[length:min(var(--type-chapter),100cqi/12.5)] print:break-inside-avoid print:break-after-avoid"
           >
             {unbroken(title)}
           </h2>

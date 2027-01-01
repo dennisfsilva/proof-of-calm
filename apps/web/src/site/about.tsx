@@ -10,7 +10,7 @@ import { legalValues, ownerValues } from './legal';
 import { longDate } from './long-date';
 import { LINKS, unbroken } from './long-text';
 import { Mail } from './mail';
-import { HEADING, PageMain, whole } from './page';
+import { AIR, HEADING, PageMain, whole } from './page';
 
 // About before the app opens (docs/UX.md §3): one person makes it, in the left column from 900 px, and what it is not and
 // what leaves the device beside that. On a phone the maker comes first. Its first name is no legal page's (docs/LEGAL.md §5).
@@ -48,7 +48,7 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
         }
         lead={unbroken(t('lead', { date: longDate(language)(APP_OPENS) }))}
         aside={
-          <div className="wrap-break-word mt-11 min-[56.25rem]:mr-16">
+          <div className={`${AIR} wrap-break-word mt-11`}>
             <section aria-labelledby="maker">
               <h2 id="maker" className={HEADING}>
                 {t('maker.title')}
@@ -72,7 +72,8 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
           </div>
         }
       >
-        <div className="wrap-break-word flex flex-col gap-6.5 min-[56.25rem]:block min-[56.25rem]:columns-2 min-[56.25rem]:gap-x-12">
+        {/* Two columns from 900 px, and only where each is 12rem wide in the page's own text size. */}
+        <div className="wrap-break-word flex flex-col gap-6.5 min-[56.25rem]:block min-[56.25rem]:columns-[2_12rem] min-[56.25rem]:gap-x-12">
           <Part id="not" title={t('not.title')}>
             <p>{t('not.p1')}</p>
           </Part>
