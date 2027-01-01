@@ -174,7 +174,7 @@ answers; the owner's yes to the pull request that brings them is the yes to them
 
 The drawing keeps the words the owner approved; the page What to keep, four places of Privacy, seven places of Help,
 six of About, three of Pricing and three of the landing page's last parts have the words below. They are listed for the
-owner in #879 and, for Help, About, Pricing and the fourth place of Privacy, in #880. The words around the strip and the chart stand in
+owner in #879 and, for Help, About, Pricing, the landing page and the fourth place of Privacy, in #880. The words around the strip and the chart stand in
 `packages/app/src/lib/worth`, and no page shows them yet.
 
 | Where | The page says | The drawing says | Why |
