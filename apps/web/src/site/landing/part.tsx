@@ -17,14 +17,18 @@ const HEADING =
 type PartProps = {
   id: string;
   title: ReactNode;
+  /** The rows of a part that holds more than one thing in a column. */
+  rows?: string;
   children?: ReactNode;
 };
 
-export function Part({ id, title, children }: PartProps) {
+const ROWS = 'min-[56.25rem]:@min-[49rem]/page:grid-rows-[auto_1fr]';
+
+export function Part({ id, title, rows = ROWS, children }: PartProps) {
   return (
     <section
       aria-labelledby={id}
-      className="pt-16 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:@min-[49rem]/page:grid-rows-[auto_1fr] min-[56.25rem]:@min-[49rem]/page:items-start min-[56.25rem]:@min-[49rem]/page:pr-pad min-[56.25rem]:pt-26"
+      className={`${rows} pt-16 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:@min-[49rem]/page:items-start min-[56.25rem]:@min-[49rem]/page:pr-pad min-[56.25rem]:pt-26`}
     >
       <h2
         id={id}

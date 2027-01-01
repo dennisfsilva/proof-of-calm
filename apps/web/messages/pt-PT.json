@@ -465,6 +465,7 @@
     },
     "plain": {
       "title": "O que vai fazer <br></br>e o que não vai",
+      "purchases": "Seis compras e quanto custou cada uma.",
       "keep": {
         "title": "Vai guardar",
         "text": "Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo."

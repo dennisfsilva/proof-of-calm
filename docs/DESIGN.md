@@ -41,7 +41,8 @@ accompanies it.
 `background`, `surface` and `wash` are grounds; `ink`, `ink-2` and `ink-3` are text; `line` is a hairline and
 `line-2` a line that must be seen; `on-ink` is read on a filled button and `press` is that button under the
 finger. The one colour is an age: `age-0` to `age-11`, a shade deeper for every full year held, each with
-`on-age-0` to `on-age-11`, the ink read on it, and `mark-1` to `mark-4` for the mark's stripes. A strip lies on
+`on-age-0` to `on-age-11`, the ink read on it, and `mark-1` to `mark-4` for the mark's stripes. `field` is a large field
+in the youngest shade with words in `on-age-0`: pale by day, and by night the shade itself. A strip lies on
 `background`, where every shade reaches 3:1; on `surface` or `wash` some do not, and
 `packages/ui/test/approved-look.test.ts` lists them. Storybook shows the shades under Foundations/Shades.
 
@@ -727,16 +728,20 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a
   small `Fold`. A country whose profile has no words for its rule has the age alone.
 - **The plain parts and the end of the landing page** (`plain.tsx` and `end.tsx` beside it). Under "What it will do"
-  stand six purchases of the eleven-year sample as rows of the record, each with its band, its age, its short day and
-  what was paid. The sum stands beside the age, and under it only where a row cannot hold both. From 900 px, while the
-  page leaves room for two columns, the four answers stand beside the heading and the rows, two and two. These columns
+  stands "It will keep", then, as its picture, six purchases of the eleven-year sample as rows of the record, each with its
+  band, its age, its short day and what was paid, under a line that says what they are. The other three answers follow.
+  The sum stands beside the age, and under it only where a row cannot hold both. From 900 px, while the page leaves room
+  for two columns, the rows stand under the heading and the four answers beside both, two and two. The markup has the same
+  order on every page: the heading, the first answer beside or under it, the rows, the rest. These columns
   are those of every part under the first screen (`part.tsx` beside it): five and seven twelfths of the page without its
   right side, so at 1280 px the second runs from 510 px to 1224 px. The heading is 46 px from a page of about 1250 px on.
   On a narrower one its size is its column divided by 9.6, so the longest, "What it will do and what it won’t", keeps its
   two lines and ends at least 24 px before the second column. The first sentence of a part is in the serif, 21 px, then
   27 px, and never larger than the part's heading: beside it, it is at most the heading's column divided by 11. The page
-  ends with a field in the first shade at 26 %, the strip with no purchase in it, and the line in it is a paragraph of
-  two lines. Under or beside the field stand the day the app
+  ends with a field, as the strip with no purchase in it, in the token `field`: by day the first shade at 26 %, by night the
+  shade itself under near-black words, and paper has the day's. The line in it is a paragraph of two lines, which breaks
+  between its halves; its size follows the longer half in each language. Only on a phone of 320 px with the text at 200 %,
+  where that would be smaller than the text, does it take more lines of whole words. Under or beside the field stand the day the app
   opens, its button and what already works, whose heading is small and in `ink-2`. On paper the field takes only the
   height of its words, which keep 20 px at its left as the answer's do, no row is cut, and the two sentences a part
   opens with stay on one sheet (`apps/web/e2e/front.spec.ts`).
