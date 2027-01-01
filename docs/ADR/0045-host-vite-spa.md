@@ -2097,14 +2097,16 @@ D8) once `PUBLISH.display` is on.
   hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document
   (`apps/web/src/site/year-document.tsx`) followed in a change of its own.
 - **2027-01-01, the landing page stands at `/en` and `/pt`, beside the front page** (M4, #880). It is in the new look,
-  with no script, and search engines are kept from it. `/` stays the English record page and `/pt/record` the Portuguese
+  and search engines are kept from it. `/` stays the English record page and `/pt/record` the Portuguese
   one: `FRONT_IS_LANDING` in `apps/web/lib/site/pages.ts` is false, so the brand's name, the pages for a wrong address and
   the calendar files lead where they led, and nothing on the site leads to the new page but its own link to the other
   language. The change that puts the page at `/`, which the owner merges, turns it on. Until then "some pages of the site"
   stays in "What leaves this device", because the front page itself is not counted (`docs/LEGAL.md` §4).
-  - **It has its one script since the same day**: the landing island (`apps/web/src/site/islands/landing.ts`), booted as
+  - **It has one script**: the landing island (`apps/web/src/site/islands/landing.ts`), booted as
     the others are, counts the page's ages to the later of the day of the build and the reader's. It also answers for the
     date a reader gives in the page's one field, which stays unseen until the script is there, asks for nothing and keeps nothing.
+  - **That script also draws the four strips again and reads them** under a finger, a mouse or the keys. Its size stands in
+    `docs/ENGINEERING.md` §4.
   - **`/pt` is an address of its own now** and leaves the route for a wrong one. The build writes `en.html` and `pt.html`
     beside the folders `en/` and `pt/`, and `cleanUrls` answers `/en` and `/pt` with the files.
   - **Both addresses are counted, and the worker keeps no copy.** The middleware names them as literals, since a pattern

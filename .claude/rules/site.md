@@ -56,8 +56,13 @@ Rules and the tool that checks each:
 - Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. The
   days of the three samples are fixed in their data and the daily rebuild never moves them; the sentence over the first
   strip, the list of six purchases and the answer to one date carry ages, counted to the later of the day of the build and
-  the reader's. The bands and the first strip stay on the day of the build; the answer's shade and ruler change with its
-  words, always together (`showAnswer` in `apps/web/src/site/islands/landing-answer.ts`).
+  the reader's. The first strip is drawn on that day too, and a sample's strip on the sample's. The bands stay on the day
+  of the build; the answer's shade and ruler change with its words, always together (`showAnswer` in
+  `apps/web/src/site/islands/landing-answer.ts`).
+- **The strips of the landing page get their purchases and sentences from a `<template>` after each**
+  (`apps/web/src/site/landing/strip-data.tsx`, read by `apps/web/src/site/islands/landing-strips.ts`; the test beside the
+  first compares what the script says with the app's own functions). The words of a read stripe stand in the same cell as
+  the text at rest (`apps/web/src/site/islands/readout.ts`), and nothing under them moves (`apps/web/e2e/landing-strips.spec.ts`).
 - **The landing page's island has one day.** `apps/web/src/site/islands/landing.ts` reads it once (`pageToday`) and hands it
   to each module it starts, every one in a task of its own; a part of the page that moves is a module beside it and a line
   there. An age is marked with its purchase's day (`data-since`), its words come from the page's one template
