@@ -16,6 +16,9 @@ export type StripReading = {
 /** The narrowest link in px: a screen reader's own cursor can still be seen on a stripe of 1 px. */
 const LINK = 24;
 
+/** With a modifier a key is the browser's. */
+const isHeld = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+
 export function readStrip(root: HTMLElement, reading: StripReading) {
   const end = new AbortController();
   const list = root.querySelector<HTMLElement>('[data-slot="strip-list"]');
@@ -139,12 +142,21 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   on(document, 'pointerdown', ({ target }) => {
     if (!root.contains(target as Node)) rest();
   });
+  // What a mouse called up goes without moving it (WCAG 2.2, 1.4.13), so Escape is heard wherever the focus is, before
+  // another part can keep it. The list answers it itself, and keeps it; here it goes on to whoever it was for.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !isHeld(event) && !list?.contains(event.target as Node)) rest();
+    },
+    { capture: true, signal: end.signal },
+  );
 
   // The Tab that leads here goes down elsewhere and comes up here.
   on(list, 'keyup', markUsed);
   on(list, 'keydown', (event) => {
     markUsed();
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (isHeld(event)) return;
     if (event.key === 'Escape' && raised !== null) {
       event.stopPropagation();
       return rest();

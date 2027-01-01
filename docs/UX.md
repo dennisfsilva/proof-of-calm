@@ -378,7 +378,8 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 - The strip is one Tab stop, on the purchase where the keys were last, at first the one that always stands taller, else
   the newest. Before a script can answer, a sample's purchases are words and no stop. The keys of §9 go along it, and a
   long step is ten purchases. Escape puts the raised stripe down and keeps the place; pressed again, it closes the panel
-  around it.
+  around it. It does so wherever the focus is, as while a mouse reads the strip, and outside the strip the same press
+  also does what it does there. A press anywhere else puts it down too.
 - The chart is one Tab stop too, at rest on its last day. An arrow key goes to the next or the previous day drawn. That
   is mostly a day, a week or a month away, but nearer at the two ends and around a purchase, a sale or the highest day,
   so each step says its date. A long step is twelve days drawn. Escape goes back to the last day.

@@ -227,6 +227,32 @@ describe('a mouse', () => {
     expect([up(), over()]).toEqual([null, [1]]);
   });
 
+  it('is answered by Escape wherever the focus is, and its next move raises again', () => {
+    for (const id of [null, 'before', 'inside']) {
+      pointer('pointermove', 150, 'mouse');
+      if (id === null) (document.activeElement as HTMLElement | null)?.blur();
+      else button(id).focus();
+      key('ArrowLeft');
+      key('Escape', { ctrlKey: true });
+      expect(up(), `${id}`).toBe(1);
+      outside.mockClear();
+      const { defaultPrevented } = key('Escape');
+      expect([up(), over(), defaultPrevented], `${id}`).toEqual([null, [1], false]);
+      // The key is not the strip's there, so what lies around both hears it too.
+      expect(outside, `${id}`).toHaveBeenCalledTimes(id === 'inside' ? 1 : 0);
+      pointer('pointermove', 151, 'mouse');
+      expect(up(), `${id}`).toBe(1);
+    }
+  });
+
+  it('is answered by an Escape that another part of the page keeps for itself', () => {
+    button('after').addEventListener('keydown', (event) => event.stopPropagation());
+    pointer('pointermove', 150, 'mouse');
+    button('after').focus();
+    key('Escape');
+    expect(up()).toBeNull();
+  });
+
   it('rests when it leaves', () => {
     pointer('pointermove', 150, 'mouse');
     pointer('pointerleave', 150, 'mouse', list());
