@@ -1746,6 +1746,20 @@
       "one": "with one purchase",
       "over": "over {held} purchases",
       "held": "in the {held} purchases you still held"
+    },
+    "weeks": {
+      "twoMonths": "{first} and {last}",
+      "day": "{day}{marked, select, sample {, the day of this sample} other {}}{bought, select, none {} other {: {bought}}}",
+      "bought": "{paid} of {coin}"
+    },
+    "weekdays": {
+      "1": "M",
+      "2": "T",
+      "3": "W",
+      "4": "T",
+      "5": "F",
+      "6": "S",
+      "7": "S"
     }
   }
 }

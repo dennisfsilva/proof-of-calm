@@ -5,3 +5,4 @@ export { chartWords, dayText } from './chart';
 export { creditText } from './credit';
 export { stripeWords } from './faces';
 export { dayStandingText, dayTail, type PurchaseCounts, type Readout, type Said, standingText } from './standing';
+export { type CalendarPurchase, calendarWords, weeksText } from './weeks';

@@ -218,6 +218,7 @@ stand in `packages/app/src/lib/worth`, and no page shows them yet.
 | A stripe with a purchase whose amount nobody knows | It ends without an amount: "Bought 13 March 2020." «Compra de 13 de março de 2020.», and for a month "3 purchases." «3 compras.» | Nothing: every purchase of the drawing has its amount | A record can hold a purchase without what was paid |
 | The chart, a month alone on the axis, in Portuguese only | «jan. 2024» | «Jan 2024» | «13 ago. 2025» stands in the same chart, and one chart takes one form |
 | The sentence of a past day with one purchase, in Portuguese only | «… que tinhas investido numa só compra.» | «… que tinhas investido numa compra.» | «Numa compra» can mean "in some purchase or other" |
+| The calendar of a sample, what a screen reader says on its marked day | "6 February, the day of this sample" «6 de fevereiro, o dia deste exemplo» | "6 February, today" «6 de fevereiro, hoje» | A sample stands on a day of its own, which is not today for whoever reads it |
 
 What the first row's steps rest on: `docs/research/exchange-export-steps-2026-12.md`.
 

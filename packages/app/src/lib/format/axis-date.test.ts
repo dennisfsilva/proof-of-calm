@@ -1,7 +1,7 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { createFormatters } from '.';
-import { createAxisDateFormatter } from './axis-date';
+import { createAxisDateFormatter, createMonthNameFormatter } from './axis-date';
 
 /** Dates are written with no-break spaces between their parts (docs/CONTENT-STYLE.md §4). */
 const nb = (text: string) => text.replaceAll(' ', ' ');
@@ -31,5 +31,11 @@ describe('axis dates (ADR-0018)', () => {
     expect(forms('pt-PT')).toEqual([nb('13 set.'), nb('set. 2025'), 'set.']);
     expect(forms('en-GB')).toEqual([nb('13 Sept'), nb('Sept 2025'), 'Sept']);
     expect(forms('en-US')).toEqual([nb('Sep 13'), nb('Sep 2025'), 'Sep']);
+  });
+  it('writes a month by its whole name alone, on its first day and its last', () => {
+    const names = (uiLocale: string) =>
+      ['2026-01-01', '2026-03-31'].map((date) => createMonthNameFormatter(uiLocale)(date as CalendarDate));
+    expect(names('pt-PT')).toEqual(['janeiro', 'março']);
+    expect(names('en-GB')).toEqual(['January', 'March']);
   });
 });
