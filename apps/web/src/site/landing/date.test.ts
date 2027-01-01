@@ -104,6 +104,19 @@ describe('the landing page, with one date', () => {
     }
   });
 
+  it('hides the answer and the rule behind a sentence on the screen alone, and the sentence on paper', () => {
+    const html = section('en', ruled('2027-12-24'));
+    const classesOf = (tag: RegExp) =>
+      html
+        .match(tag)?.[0]
+        .match(/ class="([^"]*)"/)?.[1]
+        ?.split(' ');
+    const screen = 'not-print:data-unanswered:*:data-bought:hidden';
+    expect(classesOf(/<div data-room=[^>]*>/)).toEqual(expect.arrayContaining(['peer/room', screen]));
+    expect(classesOf(/<div data-rule="[^>]*>/)).toContain('not-print:peer-data-unanswered/room:invisible');
+    expect(classesOf(/<p id="tried-none"[^>]*>/)).toEqual(expect.arrayContaining(['empty:hidden', 'print:hidden']));
+  });
+
   it('has the sentence for each date that has no answer', () => {
     const sentences = (language: PageLanguage) =>
       [...section(language).matchAll(/<span data-none="(\w+)">(.*?)<\/span>/g)].map(([, kind, its]) => [kind, its]);

@@ -24,7 +24,7 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
   let today = page;
   const [input, box, none] = [found<HTMLInputElement>('#tried'), found('[data-tried]'), found('#tried-none')];
   const [words, answer] = [found('#tried-words'), found('[data-bought]')];
-  const rule = document.querySelector<HTMLElement>('[data-rule]');
+  const room = found('[data-room]');
   const sentences = found<HTMLTemplateElement>('template[data-tried-none]').content;
   const min = parseCalendarDate(input.min);
   if (min === null) throw new Error('the field has no first day');
@@ -39,20 +39,20 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
     told = value;
     const judged = judge(value, min, today);
     const right = judged.kind === 'answer';
-    const hold = roomOf(found('[data-room]'));
-    answer.hidden = !right;
-    // Unseen and unread, and its room stays.
-    if (rule) rule.style.visibility = right ? '' : 'hidden';
+    const hold = roomOf(room);
+    // On the screen the answer gives way, and the rule is unseen and unread in its room; on paper both stand.
+    room.toggleAttribute('data-unanswered', !right);
     // A browser sends several events for one date, and a screen reader may read what is put in again, again.
     const sentence = right ? '' : found(`[data-none="${judged.kind}"]`, sentences).textContent;
     if (none.textContent !== sentence) none.textContent = sentence;
     if (right) input.removeAttribute('aria-invalid');
     else mark('aria-invalid', 'true');
     mark('aria-describedby', right ? described : `${described} ${none.id}`);
-    if (right) {
-      showAnswer(judged.date, today, say);
-      showRule(judged.date, today);
-    }
+    if (right) showAnswer(judged.date, today, say);
+    const { bought = '' } = answer.dataset;
+    showRule(bought as CalendarDate, today);
+    // On paper, whose date is answered there.
+    box.toggleAttribute('data-own', bought !== example);
     hold();
   };
 
@@ -62,7 +62,6 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
     const { value } = input;
     const { kind } = judge(value, min, today);
     words.textContent = kind === 'empty' ? '' : inWords(value as CalendarDate);
-    box.toggleAttribute('data-own', value !== example);
     if (typing && kind === 'empty') waiting = setTimeout(tell, PAUSE, value);
     else tell(value);
   };
@@ -71,7 +70,7 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
   // What the page opens with is right already, unless the browser kept a date.
   read(false);
   // From here on a change is read out: the age, and the day the rule counts to.
-  for (const place of [answer.firstElementChild, rule?.querySelector('[data-rule-day]')]) {
+  for (const place of [answer.firstElementChild, document.querySelector('[data-rule-day]')]) {
     place?.setAttribute('aria-live', 'polite');
     place?.setAttribute('aria-atomic', 'true');
   }

@@ -49,7 +49,7 @@ export function RulePart({ language, rule, date, today, profile }: RulePartProps
   return (
     <div
       data-rule={JSON.stringify(rules)}
-      className="mx-pad border-line border-t pt-3 text-[length:0.96875rem] leading-[1.45] min-[56.25rem]:@min-[49rem]/page:mx-0"
+      className="not-print:peer-data-unanswered/room:invisible mx-pad border-line border-t pt-3 text-[length:0.96875rem] leading-[1.45] min-[56.25rem]:@min-[49rem]/page:mx-0"
     >
       <div data-rule-day={from ?? date} className="pb-1.5 font-semibold">
         <p data-rule-line="past" className="text-pretty" hidden={!past}>
