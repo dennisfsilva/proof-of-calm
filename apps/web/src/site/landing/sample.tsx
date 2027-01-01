@@ -18,6 +18,7 @@ import {
   stripeWords,
   weeksText,
 } from '@proofofcalm/app/lib/worth';
+import { Choice } from '@proofofcalm/ui/components/choice';
 import { FirstWeeks } from '@proofofcalm/ui/components/first-weeks';
 import { Strip } from '@proofofcalm/ui/components/strip';
 import { WorthChart } from '@proofofcalm/ui/components/worth-chart';
@@ -31,7 +32,7 @@ import { Readout, SaidLines, StripData, stripeFills, widestStripes } from './str
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
 // worth over time, or the calendar of a record in its first month. The strip and the chart answer a finger
-// (islands/landing-strips.ts and landing-charts.ts).
+// (islands/landing-strips.ts and landing-charts.ts), and the chart goes as far back as somebody presses.
 
 type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleCloses };
 
@@ -54,8 +55,7 @@ export function Sample({ name, language, closes }: SampleProps) {
   const format = createFormatters(locales.numbers, locales.ui);
 
   const figures = sampleFigures(name, SAMPLE_DAY[name], closes);
-  const { day, strip, line, weeks, bought, invested } = figures;
-  const ranges = figures.ranges.filter(({ range }) => range === 'all');
+  const { day, strip, line, weeks, bought, invested, ranges } = figures;
   const days = chartDays(ranges, samplePurchasesOf(name));
   const { stripes } = strip;
   const first = stripes[0]?.date;
@@ -125,11 +125,42 @@ export function Sample({ name, language, closes }: SampleProps) {
       />
       <StripData stripes={stripes} today={day} language={language} {...(weeks && { words: faces })} />
       <OverTime name={name} figures={figures} first={first} language={language} />
-      {weeks === null && <ChartData days={days} ranges={ranges} today={day} language={language} />}
+      {weeks === null && (
+        <>
+          <ChartData days={days} ranges={ranges} today={day} language={language} />
+          <HowFarBack ranges={ranges} language={language} />
+        </>
+      )}
       <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
         {creditText(worth, figures.credit)}
       </p>
     </>
+  );
+}
+
+/**
+ * The ranges of a sample's chart, in the order of the chart's data. Only a script changes a picture, so the row keeps
+ * its room unseen until one drives it (islands/landing-ranges.ts), and has none where no script runs, nor on paper.
+ */
+function HowFarBack({ ranges, language }: Pick<SampleFigures, 'ranges'> & { language: PageLanguage }) {
+  const t = appTranslator('worth', language);
+  return (
+    <div data-ranged="" className="invisible mt-2 px-pad data-ready:visible noscript:hidden print:hidden">
+      <Choice
+        even
+        aria-label={t('ranges.name')}
+        options={ranges.map(({ range }) => ({
+          value: range,
+          label: (
+            <>
+              {t(`ranges.short.${range}`)}
+              {/* Begins with what is seen, so that it also answers to who says that aloud. */}
+              {range !== 'all' && <span className="sr-only">, {t(`ranges.long.${range}`)}</span>}
+            </>
+          ),
+        }))}
+      />
+    </div>
   );
 }
 
