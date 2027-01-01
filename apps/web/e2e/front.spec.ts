@@ -12,6 +12,22 @@ const LANGUAGES = [
     language: 'en',
     title: 'Proof of Calm: your crypto, purchase by purchase',
     list: 'The sample’s purchases, oldest first',
+    // Its headline, as it breaks where it takes three lines, and its height on two lines at 1280 px.
+    headline: ['Your crypto,', 'purchase', 'by purchase.'],
+    tall: 137,
+    // How far apart three lines stand, in parts of their size; and how wide the page is where the third goes away, with
+    // what two lines have from there: in one column, beside the second one, and in one column with wider sides.
+    three: 1.16,
+    narrows: [
+      { size: '100%', edge: 603, two: 1.04 },
+      { size: '100%', edge: 1011, two: 1 },
+      { size: '150%', edge: 1013, two: 1.04 },
+    ],
+    // On A4 and on A5, with the 0.4 inch a browser leaves.
+    onSheets: [
+      { lines: 2, apart: 1.04 },
+      { lines: 3, apart: 1.16 },
+    ],
     // Where the first screen ends at 320, 360 and 390 px: with the window where it fits, under it where it does not.
     ends: [865, 780, 844],
     // The seven ages on 1 June 2035, in the page's order.
@@ -33,6 +49,15 @@ const LANGUAGES = [
     title: 'Proof of Calm: a tua cripto, compra a compra',
     list: 'As compras do exemplo, da mais antiga à mais recente',
     ends: [873, 842, 844],
+    headline: ['A tua cripto,', 'compra', 'a compra.'],
+    tall: 172,
+    // No letter of these words reaches the line under it, so the lines stand as close on three as on two.
+    three: 1,
+    narrows: [],
+    onSheets: [
+      { lines: 2, apart: 1 },
+      { lines: 3, apart: 1 },
+    ],
     later: [
       '15 anos e 2 meses',
       '19 anos e 6 meses',
@@ -51,6 +76,11 @@ const LANGUAGES = [
   title: string;
   description: string;
   list: string;
+  headline: readonly [string, string, string];
+  tall: number;
+  three: number;
+  narrows: readonly { size: string; edge: number; two: number }[];
+  onSheets: readonly { lines: number; apart: number }[];
   ends: readonly number[];
   later: readonly string[];
   answers: readonly [string, string, string, string];
@@ -81,7 +111,21 @@ const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => firstScreen(page).locator('[data-slot="strip-picture"]');
 
-for (const { path, language, title, description, list, ends, later, answers } of FRONTS) {
+for (const {
+  path,
+  language,
+  title,
+  description,
+  list,
+  headline,
+  tall,
+  three,
+  narrows,
+  onSheets,
+  ends,
+  later,
+  answers,
+} of FRONTS) {
   test(`${path} answers with the landing page, noindex, its strip named and one script`, async ({ page }) => {
     await page.addInitScript(recordCspViolations);
     const asked: { url: string; kind: string }[] = [];
@@ -171,6 +215,125 @@ for (const { path, language, title, description, list, ends, later, answers } of
       await expect(answer.locator('[data-answer="first"]')).toBeVisible();
       await expect(answer.locator('[data-answer="second"]')).toBeVisible({ visible: second });
     }
+  });
+
+  test(`${path}: the headline takes three lines where it cannot take two, and no letter of one touches the next`, async ({
+    page,
+  }) => {
+    // The page's script would draw every strip anew at each width, which takes WebKit seconds. The style alone is asked.
+    await page.route(/\.js$/, (route) => route.abort());
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const title = page.locator('h1');
+    /** Its lines, and the smallest room between the lowest letter of one and the highest of the next. */
+    const set = () =>
+      title.evaluate((title) => {
+        const { fontWeight, fontSize, fontFamily } = getComputedStyle(title);
+        const pen = document.createElement('canvas').getContext('2d');
+        if (!pen) throw new Error('no canvas');
+        pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+        const range = document.createRange();
+        const lines: { top: number; words: string }[] = [];
+        for (const walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT); walk.nextNode(); ) {
+          const text = walk.currentNode as Text;
+          for (const { index, 0: word } of text.data.matchAll(/\S+/g)) {
+            range.setStart(text, index);
+            range.setEnd(text, index + word.length);
+            // The box of its letters, which stands the same way on every line. WebKit sets the words that stay together
+            // a part of a pixel off those beside them.
+            const { top } = range.getBoundingClientRect();
+            const line = lines.find((one) => Math.abs(one.top - top) < 1);
+            if (line) line.words += ` ${word}`;
+            else lines.push({ top, words: word });
+          }
+        }
+        const rooms = lines.slice(1).map(({ top, words }, above) => {
+          const before = lines[above] ?? { top: Number.NaN, words: '' };
+          const down = pen.measureText(before.words).actualBoundingBoxDescent;
+          return top - before.top - down - pen.measureText(words).actualBoundingBoxAscent;
+        });
+        const apart = Number(getComputedStyle(title).lineHeight.replace('px', '')) / Number(fontSize.replace('px', ''));
+        return {
+          lines: lines.map(({ words }) => words),
+          room: Math.min(...rooms),
+          apart: Math.round(apart * 100) / 100,
+        };
+      });
+    for (const { width, size } of [
+      { width: page.viewportSize()?.width ?? 0, size: '100%' },
+      { width: 320, size: '100%' },
+      { width: 360, size: '100%' },
+      { width: 390, size: '100%' },
+      { width: 430, size: '100%' },
+      { width: 900, size: '100%' },
+      { width: 900, size: '150%' },
+      { width: 1280, size: '150%' },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      await textAt(page, size);
+      const { lines, room } = await set();
+      const at = `${width} px, text at ${size}`;
+      if (lines.length === 2) expect(width, `two lines at ${at}`).toBeGreaterThan(600);
+      else {
+        expect(lines, at).toEqual(headline);
+        expect(room, `between two lines at ${at}`).toBeGreaterThan(0.5);
+        // The headline stands close under the links on a phone, and takes none of their height.
+        const covered = await page.locator('header a').evaluateAll((links) =>
+          links
+            .filter((link) => link.getClientRects().length > 0)
+            .filter((link) => {
+              const box = link.getBoundingClientRect();
+              const under = document.elementFromPoint(box.left + box.width / 2, box.bottom - 1);
+              return under === null || !link.contains(under);
+            })
+            .map((link) => link.textContent),
+        );
+        expect(covered, `links under the headline at ${at}`).toEqual([]);
+      }
+    }
+    // Its lines stand further apart where there are three of them, and nowhere else. Chromium on CI's Linux sets each
+    // letter on a whole pixel, so the third line goes away some pixels off there.
+    for (const { size, edge, two } of narrows)
+      for (const width of [edge - 12, edge + 12]) {
+        await page.setViewportSize({ width, height: 800 });
+        await textAt(page, size);
+        const { lines, apart } = await set();
+        const expected = width < edge ? { lines: 3, apart: three } : { lines: 2, apart: two };
+        expect({ lines: lines.length, apart }, `${width} px, text at ${size}`).toEqual(expected);
+      }
+    // On two lines it stands as it always did.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await textAt(page, '100%');
+    expect((await set()).lines).toEqual([headline[0], `${headline[1]} ${headline[2]}`]);
+    const box = await title.boundingBox();
+    expect(Math.round(box?.y ?? 0)).toBe(98);
+    expect(Math.abs((box?.height ?? 0) - tall)).toBeLessThanOrEqual(1);
+  });
+
+  test(`${path}: on paper too the headline's lines stand further apart only where there are three`, async ({
+    page,
+    browserName,
+  }) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
+    test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    // Chromium asks the media questions again while the page is as wide as the sheet.
+    const sheets = await page.evaluateHandle(() => {
+      const seen: { lines: number; apart: number }[] = [];
+      matchMedia('print').addEventListener('change', ({ matches }) => {
+        const title = document.querySelector('h1');
+        if (!matches || !title) return;
+        const { fontSize, lineHeight } = getComputedStyle(title);
+        const line = Number(lineHeight.replace('px', ''));
+        const apart = line / Number(fontSize.replace('px', ''));
+        seen.push({ lines: Math.round(title.clientHeight / line), apart: Math.round(apart * 100) / 100 });
+      });
+      return seen;
+    });
+    const margin = { top: '0.4in', right: '0.4in', bottom: '0.4in', left: '0.4in' };
+    for (const format of ['A4', 'A5']) await page.pdf({ format, margin });
+    await expect.poll(() => sheets.jsonValue()).toEqual(onSheets);
   });
 
   test(`${path}: the first screen ends where the window does, and holds its picture where it cannot`, async ({

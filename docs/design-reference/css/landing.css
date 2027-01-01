@@ -3,6 +3,8 @@
 .land-say { padding: 18px var(--pad) 0; }
 .land h1 { font: 650 min(50px, 11vw)/1.04 var(--serif); letter-spacing: -0.034em; margin-left: -0.03em; }
 .land.is-pt h1 { font-size: min(60px, 13.2vw); line-height: 1; }
+/* three lines: in English the p of one is over the b of the next, and the margin gives the room back to the strip */
+@media (max-width: 602px) { .land:not(.is-pt) h1 { line-height: 1.16; margin-top: -0.37em; } }
 .land-lead { font-size: 18px; line-height: 1.42; margin-top: 14px; text-wrap: balance; }
 .land-go { margin-top: 18px; }
 .land-go .btn { width: 100%; }

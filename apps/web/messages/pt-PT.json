@@ -408,7 +408,7 @@
     "title": "Proof of Calm: a tua cripto, compra a compra",
     "description": "Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens. O registo fica no teu dispositivo, sem conta.",
     "first": {
-      "title": "A tua cripto, <br></br>compra a compra.",
+      "title": "A tua cripto, <br></br>compra <nw>a compra.</nw>",
       "lead": "Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.",
       "sample": "Ver um exemplo",
       "opens": "A aplicação abre a <nw>{date}.</nw>",

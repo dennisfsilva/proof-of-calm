@@ -16,7 +16,7 @@ function landingHTML(c) {
   const soon = c.app === 'soon';
   return `<div class="land is-${c.lang}"><main>
     <section class="land-first">${landTopHTML(c)}
-      <div class="land-say"><h1>${c.t('Your crypto, <br>purchase by purchase.', 'A tua cripto, <br>compra a compra.')}</h1>
+      <div class="land-say"><h1>${c.t('Your crypto, <br>purchase <span class="nw">by purchase.</span>', 'A tua cripto, <br>compra <span class="nw">a compra.</span>')}</h1>
         <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
           ${soon ? `<div class="land-go"><a class="btn" href="#h-hard" data-to="h-hard">${c.t('See a sample', 'Ver um exemplo')}</a></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
       <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>

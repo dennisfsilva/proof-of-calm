@@ -418,7 +418,7 @@
     "title": "Proof of Calm: your crypto, purchase by purchase",
     "description": "A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it. The record is kept on your own device, with no account.",
     "first": {
-      "title": "Your crypto, <br></br>purchase by purchase.",
+      "title": "Your crypto, <br></br>purchase <nw>by purchase.</nw>",
       "lead": "A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.",
       "sample": "See a sample",
       "opens": "The app opens on <nw>{date}.</nw>",
