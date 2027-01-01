@@ -54,8 +54,13 @@ Rules and the tool that checks each:
   date behind the `#` until it leaves). No page asks for a price; samples carry their closes from the build (the page's
   e2e request log).
 - Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. The
-  days of the three samples are fixed in their data and the daily rebuild never moves them; the first strip and the list
-  of six purchases carry ages, counted to the day of the build.
+  days of the three samples are fixed in their data and the daily rebuild never moves them; the sentence over the first
+  strip and the list of six purchases carry ages, counted to the later of the day of the build and the reader's.
+- **The landing page's island has one day.** `apps/web/src/site/islands/landing.ts` reads it once (`pageToday`) and hands it
+  to each module it starts, every one in a task of its own; a part of the page that moves is a module beside it and a line
+  there. An age is marked with its purchase's day (`data-since`), its words come from the page's one template
+  (`apps/web/src/site/landing/age-words.tsx`), and a text that changes holds its room with
+  `apps/web/src/site/islands/room.ts` (the tests beside them; `apps/web/e2e/front.spec.ts`).
 - What a page says is true on the day it is read: of the app, the price, the counts. A new count or a new thing kept in the
   browser changes the Privacy or Cookie-free page in the same pull request (`docs/SECURITY.md` §2, `docs/LEGAL.md` §5).
 - No page links to the planner of M2 or offers to install it (ADR-0071).
