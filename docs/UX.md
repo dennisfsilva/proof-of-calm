@@ -123,9 +123,9 @@ rest comes back once nobody reads. Without the script the chart is a picture wit
 
 Under the chart a row of buttons says how far back it goes, with the ranges and the words of the app's chart (§7): All,
 1Y, 6M and 1M under three years of purchases, 5Y and 3Y too under eleven. A press changes the picture and never the
-figure over it, which stays that of the whole record, and a day that is read goes back to rest. Each sample keeps its own
-range while the page is open, and a page that is loaded again shows all. The buttons come with the script; paper has none
-of them and shows the chosen range, with its dates.
+figure over it, which stays that of the whole record; the highest day marked is the highest of the range shown, and a day
+that is read goes back to rest. Each sample keeps its own range while the page is open, and a page that is loaded again
+shows all. The buttons come with the script; paper has none of them and shows the chosen range, with its dates.
 
 **Not there yet**: the day a purchase turns 365 days old, and the rule, wait for the words of Portugal's profile (#874),
 which the owner merges. Near the foot stand What to keep and the guide to tax.
