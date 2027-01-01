@@ -65,11 +65,13 @@ describe.each(SAMPLES)('the data of the chart of $name', (sample) => {
         });
         const said = chart?.said(index);
         const line = (name: string) => said?.sentence.querySelector(`[data-line="${name}"]`);
-        expect(line('above')?.textContent).toBe(text?.above);
+        // A date here breaks at its spaces where a line cannot hold it, and only there (`sentence`).
+        expect(line('above')?.textContent).toBe(text?.above.replaceAll('\u00a0', ' '));
         expect(line('worth')?.textContent).toBe(text?.worth);
         expect(line('below')?.textContent).toBe(Object.values(text?.below ?? {}).join(''));
         expect(line('below')?.querySelector('b')?.textContent).toBe(text?.below.bold);
-        expect(chart?.say(index)).toBe(dayText(t, format, point).spoken);
+        const aloud = [chart?.say(index), dayText(t, format, point).spoken];
+        expect(new Set(aloud.map((words) => words?.replaceAll('\u00a0', ' '))).size).toBe(1);
         expect(chart?.day(index)).toBe(String(epochDay(date)));
       }
     }

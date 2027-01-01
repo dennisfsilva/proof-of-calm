@@ -404,8 +404,10 @@ test.describe('the samples on a hard day', () => {
         await choose(page, name);
         const [lists, pictures] = await spoken(page);
         expect(lists).toEqual([first, LANDING.strip(name), LANDING.six]);
-        // The first weeks have a calendar, which is a group.
-        expect(pictures).toEqual(name === names[0] ? [] : [LANDING.chart(name)]);
+        // The first weeks have a calendar, which is a group, and the script makes each chart a slider of the same name.
+        expect(pictures).toEqual([]);
+        await expect(page.getByRole('slider')).toHaveCount(name === names[0] ? 0 : 1);
+        if (name !== names[0]) await expect(page.getByRole('slider', { name: LANDING.chart(name) })).toBeVisible();
       }
     });
 

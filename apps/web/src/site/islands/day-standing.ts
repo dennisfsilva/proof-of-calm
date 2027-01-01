@@ -39,7 +39,6 @@ export type ChartDay = {
   readonly sold: number;
 };
 
-const NO_BREAK_SPACE = String.fromCharCode(0xa0);
 const MINUS = String.fromCharCode(0x2212);
 /** Cents as Intl takes an amount exactly: a decimal text. */
 export const euros = (cents: number) => String(cents).padStart(3, '0').replace(/..$/, '.$&') as `${number}`;
@@ -57,7 +56,7 @@ export function chartDayWords(locale: string | undefined) {
     return {
       say: `${kind} ${sold > 0 ? 'held' : held === 1 ? 'one' : 'over'}`,
       fill: {
-        day: days.format(day * 864e5).replaceAll(' ', NO_BREAK_SPACE),
+        day: days.format(day * 864e5),
         worth: money.format(euros(worth)),
         invested: money.format(euros(against)),
         difference: money.format(euros(difference)),
