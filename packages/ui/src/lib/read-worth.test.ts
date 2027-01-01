@@ -275,6 +275,37 @@ describe('a mouse', () => {
     expect(up()).toBeNull();
   });
 
+  it('is answered by Escape wherever the focus is, and its next move reads again', () => {
+    for (const id of [null, 'before', 'inside']) {
+      if (id === null) (document.activeElement as HTMLElement | null)?.blur();
+      else part(id).focus();
+      mouse(5);
+      show.mockClear();
+      for (const held of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) key('Escape', { [held]: true });
+      key('ArrowLeft');
+      expect([up(), show.mock.calls], `${id}`).toEqual([5, []]);
+      outside.mockClear();
+      const { defaultPrevented } = key('Escape');
+      expect([up(), show.mock.calls, defaultPrevented], `${id}`).toEqual([null, [[null]], false]);
+      // At rest there is nothing to tell.
+      key('Escape');
+      expect(show.mock.calls, `${id}`).toEqual([[null]]);
+      // The key is not the chart's there, so what lies around both hears it each time.
+      expect(outside, `${id}`).toHaveBeenCalledTimes(id === 'inside' ? 2 : 0);
+      mouse(6);
+      expect(up(), `${id}`).toBe(6);
+    }
+  });
+
+  it('is answered by an Escape that another part of the page keeps for itself', () => {
+    const kept = vi.fn((event: Event) => event.stopPropagation());
+    part('after').addEventListener('keydown', kept);
+    mouse(5);
+    part('after').focus();
+    key('Escape');
+    expect([up(), kept.mock.calls.length]).toEqual([null, 1]);
+  });
+
   it('is followed by a key from where it reads, and that is the point of the keys then', () => {
     input().focus();
     key('Home');
@@ -566,6 +597,7 @@ it('leaves no listener and no timer behind', () => {
   setByReader(9);
   pointer('pointerdown', 0, 'touch', { to: 'after' });
   part('after').focus();
+  key('Escape');
   expect(show).not.toHaveBeenCalled();
   expect(up()).toBeNull();
 });

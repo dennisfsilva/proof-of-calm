@@ -19,6 +19,9 @@ export type WorthReading = {
   show(index: number | null): void;
 };
 
+/** With a modifier a key is the browser's. */
+const isHeld = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+
 export function readWorth(root: HTMLElement, reading: WorthReading) {
   const end = new AbortController();
   const heard = { signal: end.signal };
@@ -130,11 +133,20 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     },
     heard,
   );
+  // What a mouse called up goes without moving it (WCAG 2.2, 1.4.13), so Escape is heard wherever the focus is, before
+  // another part can keep it. The slider answers it itself, and keeps it; here it goes on to whoever it was for.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !isHeld(event) && event.target !== input) rest();
+    },
+    { ...heard, capture: true },
+  );
 
   input?.addEventListener(
     'keydown',
     (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (isHeld(event)) return;
       if (event.key === 'Escape' && point !== null) {
         event.stopPropagation();
         return rest();
