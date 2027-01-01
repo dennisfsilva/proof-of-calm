@@ -133,7 +133,7 @@ function WorthChart({ shape, words, className = 'h-[12.875rem]', reading }: Wort
         // It takes every touch itself: a browser gives up the finger whose shape a redraw replaces (script-worth.ts).
         <div
           data-slot="worth-picture"
-          className="absolute inset-0 touch-pan-y select-none outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid [&>svg]:pointer-events-none"
+          className="absolute inset-0 touch-pan-y select-none outline-offset-1 [-webkit-touch-callout:none] not-print:has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus not-print:has-focus-visible:outline-solid [&>svg]:pointer-events-none"
         >
           {drawing}
           <Slider shape={shape} picture={picture} frame={frame} reading={reading} />
