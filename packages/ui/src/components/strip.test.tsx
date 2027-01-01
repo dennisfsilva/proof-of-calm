@@ -109,7 +109,7 @@ describe('Strip without a browser’s measures', () => {
     const { container } = render(strip('', false, { words: WORDS }));
     const said = [...container.querySelectorAll('text')].map((name) => name.textContent);
     expect(said).toEqual(['€50', '3 Jan', 'Ether', '€50', '3 Jan', 'Ether']);
-    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(container.querySelectorAll('svg:not([data-slot="strip-veil"])')).toHaveLength(1);
   });
 
   it('raises the words of the raised stripe, and no others', () => {

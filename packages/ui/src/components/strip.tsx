@@ -12,6 +12,7 @@ import {
   type StripeFace,
   SUM,
   stripPicture,
+  veilBar,
   YEARS,
   yearRow,
 } from '#lib/strip-shapes';
@@ -52,6 +53,8 @@ type StripProps = {
   raised?: string;
   /** The words in an empty strip. */
   hollow?: string;
+  /** How many of them had been bought by the day that a chart beside the strip reads: the others step back. */
+  bought?: number | null;
   /** No row for the years: the first visit, the forms. */
   bare?: boolean;
   /** For a page whose script comes later: no link and no button, only words, until `scriptStrip` makes buttons of them. */
@@ -100,7 +103,18 @@ function StripList({ stripes, label, plain, years, resting }: ListProps) {
   );
 }
 
-function Strip({ stripes, label, line, raised, hollow, bare = false, plain = false, onShow, className }: StripProps) {
+function Strip({
+  stripes,
+  label,
+  line,
+  raised,
+  bought = null,
+  hollow,
+  bare = false,
+  plain = false,
+  onShow,
+  className,
+}: StripProps) {
   const root = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(SERVER_FRAME);
   useLayoutEffect(() => {
@@ -170,6 +184,15 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, plain = fal
               })),
             )}
           </g>
+        </svg>
+        {/* Over the stripes, their words and the years, and under the list. Always there, for the script to lay. */}
+        <svg
+          data-slot="strip-veil"
+          width="100%"
+          aria-hidden="true"
+          className={cn('absolute inset-x-0 top-0 print:hidden', LIST_HEIGHTS[years.length > 0 ? 1 : 0])}
+        >
+          <rect {...veilBar(picture, bought, frame)} height="100%" opacity={0.76} className="fill-background" />
         </svg>
         {stripes.length === 0 && hollow !== undefined && (
           <p className="relative px-pad pt-6 pb-4 font-serif font-strong text-title min-[56.25rem]:text-head">

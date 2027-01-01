@@ -79,7 +79,7 @@ const box = (part: Element) => part.getBoundingClientRect();
 const px = (length: string) => Number(length.replace('px', ''));
 const yearsOf = (strip: Element) => strip.querySelector(':scope > svg');
 const stripesOf = (strip: Element) =>
-  [...slot(strip, 'picture').querySelectorAll<SVGRectElement>(':scope > svg > rect')].map(box);
+  [...slot(strip, 'picture').querySelectorAll<SVGRectElement>(':scope > svg:first-child > rect')].map(box);
 const drawn = (strip: Element) => {
   const { left, width } = box(strip);
   const last = stripesOf(strip).at(-1);

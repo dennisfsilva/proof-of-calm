@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Strip } from '../components/strip';
 import { scriptStrip } from './script-strip';
+import { LIST_HEIGHTS } from './strip-shapes';
 
 // Paper on a page without React. Firefox prints a copy of the page that is made after `beforeprint`, and no script runs
 // on it: what is drawn by then has to fit a sheet of any width, as the server's drawing does.
@@ -144,4 +145,52 @@ it('has nothing to put down before it is drawn', () => {
   const { page, server, start } = sent(null);
   start().rest();
   expect([page.innerHTML, show.mock.calls]).toEqual([server, []]);
+});
+
+it('veils what was not bought yet, at the width it has now, until its page lifts the veil', () => {
+  const { page, part, open, drawn, start } = sent(1280);
+  const { veil } = start();
+  const bar = () => {
+    const rect = part('veil').querySelector('rect');
+    return [Number(rect?.getAttribute('x')), Number(rect?.getAttribute('width'))] as const;
+  };
+  const [rest, names] = [page.innerHTML, part('list').innerHTML];
+  veil(2);
+  const [x, width] = bar();
+  expect([x > 0, x + width]).toEqual([true, 1280]);
+  // Only the veil's own bar is another one: no shade and no name.
+  const veiled = drawn();
+  expect(part('list').innerHTML).toBe(names);
+
+  open(390);
+  tell('afterprint');
+  const [narrow, over] = bar();
+  expect([narrow > 0, narrow < x, narrow + over]).toEqual([true, true, 390]);
+  // As high as the list: with the years, where the words leave them room, and else without.
+  for (const height of LIST_HEIGHTS)
+    expect(part('veil').classList.contains(height)).toBe(part('list').classList.contains(height));
+  open(1280);
+  tell('afterprint');
+  expect(drawn()).toEqual(veiled);
+
+  veil(3);
+  expect(bar()[0]).toBeGreaterThan(x);
+  veil(4);
+  expect(page.innerHTML).toBe(rest);
+  veil(1);
+  veil(null);
+  expect(page.innerHTML).toBe(rest);
+});
+
+it('lays a veil it was given before it had a width once it has one, and takes it along when it ends', () => {
+  const { page, part, server, open, start } = sent(null);
+  const { veil, destroy } = start();
+  veil(1);
+  expect(page.innerHTML).toBe(server);
+  open(390);
+  tell('afterprint');
+  const width = () => Number(part('veil').querySelector('rect')?.getAttribute('width'));
+  expect(width()).toBeGreaterThan(0);
+  destroy();
+  expect(width()).toBe(0);
 });

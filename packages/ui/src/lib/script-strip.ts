@@ -11,6 +11,7 @@ import {
   type StripFrame,
   type StripPicture,
   stripPicture,
+  veilBar,
   yearRow,
 } from './strip-shapes';
 
@@ -42,6 +43,12 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
   let frame: StripFrame;
   let picture: StripPicture;
   let reading: ReturnType<typeof readStrip> | null = null;
+  let bought: number | null = null;
+
+  function layVeil() {
+    for (const [name, value] of Object.entries(veilBar(picture, bought, frame)))
+      slot('veil')?.firstElementChild?.setAttribute(name, String(value));
+  }
 
   function draw(at: StripFrame) {
     frame = at;
@@ -56,8 +63,11 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
     slot('years')?.remove();
     slot('picture')?.after(svgOf(years));
     const [alone, withYears] = LIST_HEIGHTS;
-    slot('list')?.classList.toggle(alone, years.length === 0);
-    slot('list')?.classList.toggle(withYears, years.length > 0);
+    for (const over of [slot('list'), slot('veil')]) {
+      over?.classList.toggle(alone, years.length === 0);
+      over?.classList.toggle(withYears, years.length > 0);
+    }
+    layVeil();
   }
 
   function measure() {
@@ -76,12 +86,20 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
     reading.refresh();
   }
 
+  /** Veils all but the first `count` stripes, those bought by a day that is read beside the strip; null lifts it. */
+  function veil(count: number | null) {
+    bought = count;
+    if (reading) layVeil();
+  }
+
   measure();
   const unwatch = watchPrinted(root, measure, drawForPaper, slot('line') ?? root);
   return {
     /** Puts down what somebody reads, where the page lets another picture speak. */
     rest: () => reading?.rest(),
+    veil,
     destroy() {
+      veil(null);
       unwatch();
       reading?.destroy();
     },

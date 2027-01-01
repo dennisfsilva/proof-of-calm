@@ -236,6 +236,18 @@ export const yearRow = ({ years }: StripPicture): readonly Shape[] =>
         },
       ];
 
+/**
+ * Where the veil lies over the stripes not bought yet: from the middle of the gap before the first of them to the end.
+ * `bought` is how many had been, since a strip knows the order of its purchases and not their days; null veils nothing.
+ */
+export function veilBar({ layout: { cells } }: StripPicture, bought: number | null, frame: StripFrame) {
+  const at = bought ?? cells.length;
+  const next = cells[at];
+  if (next === undefined) return { x: 0, width: 0 };
+  const x = ((cells[at - 1]?.x1 ?? 0) + next.x0) / 2;
+  return span({ x, width: frame.box.width - x }, frame);
+}
+
 /** The two bars of the raised stripe, the ground's and its own; null when none is raised. */
 export function raisedShapes(
   { layout }: StripPicture,
