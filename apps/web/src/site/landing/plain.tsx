@@ -65,8 +65,10 @@ export function WhatItDoes({ language, data }: PartProps) {
     );
   return (
     <Part id="h-plain" title={t.rich('plain.title', { br: () => <br /> })}>
-      <div className="px-pad pt-4.5 min-[56.25rem]:@min-[49rem]/page:pt-6.5 min-[56.25rem]:@min-[49rem]/page:pr-[clamp(1.25rem,8cqi-3.25rem,3rem)]">
-        <p className="wrap-break-word text-ink-2 text-small">{siteTranslator('pricing', language)('sheet.sample')}</p>
+      <div className="px-pad pt-4.5 print:break-inside-avoid min-[56.25rem]:@min-[49rem]/page:pt-6.5 min-[56.25rem]:@min-[49rem]/page:pr-[clamp(1.25rem,8cqi-3.25rem,3rem)]">
+        <p id="plain-sample" className="wrap-break-word text-ink-2 text-small">
+          {siteTranslator('pricing', language)('sheet.sample')}
+        </p>
         <Ages language={language} today={data.today} />
       </div>
       <div

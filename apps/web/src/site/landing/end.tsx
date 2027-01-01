@@ -39,7 +39,9 @@ function Opening({ first, second }: { first: string; second: string }) {
 function Topic({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <div>
-      <h3 className="font-sans font-strong text-body tracking-normal print:break-after-avoid">{title}</h3>
+      <h3 className="font-sans font-strong text-body tracking-normal print:break-inside-avoid print:break-after-avoid">
+        {title}
+      </h3>
       <div className="mt-1 [&>p+p]:mt-2.5 [&>p]:text-pretty">{children}</div>
     </div>
   );
@@ -130,7 +132,10 @@ export function Ending({ language }: PartProps) {
           <p className="text-balance pt-5 pb-3.5 font-serif font-strong text-[length:min(1.375rem,(100cqi-2.5rem)/10)] leading-tight tracking-[-0.014em]">
             {t.rich('first.opens', { date: longDate(language)(APP_OPENS), nw: together })}
           </p>
-          <OpeningDay language={language} />
+          {/* A sheet of paper opens no calendar; the day itself is in the sentence above. */}
+          <div className="print:hidden">
+            <OpeningDay language={language} />
+          </div>
           <Works language={language} />
         </div>
       </div>

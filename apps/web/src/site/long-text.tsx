@@ -62,7 +62,7 @@ export const unbroken = (text: string, { linkBefore = false, linkAfter = false }
 export const Subheading = ({ id, title }: { id: string; title: string }) => (
   <h3
     id={id}
-    className="mt-3.5 -mb-1.5 max-w-[23em] scroll-mt-5 text-balance text-[length:min(1.1875rem,9vw)] leading-[1.28] tracking-[-0.01em] min-[56.25rem]:text-[length:min(1.3125rem,9vw)] print:break-after-avoid"
+    className="mt-3.5 -mb-1.5 max-w-[23em] scroll-mt-5 text-balance text-[length:min(1.1875rem,9vw)] leading-[1.28] tracking-[-0.01em] min-[56.25rem]:text-[length:min(1.3125rem,9vw)] print:break-inside-avoid print:break-after-avoid"
   >
     {unbroken(title)}
   </h3>
@@ -81,7 +81,10 @@ export function LongText({ before, sections }: LongTextProps) {
       {before && <div className="-mb-2 min-[56.25rem]:-mb-6">{before}</div>}
       {sections.map(({ id, title, body }) => (
         <section key={id} aria-labelledby={id}>
-          <h2 id={id} className="max-w-[23em] scroll-mt-5 text-balance text-chapter print:break-after-avoid">
+          <h2
+            id={id}
+            className="max-w-[23em] scroll-mt-5 text-balance text-chapter print:break-inside-avoid print:break-after-avoid"
+          >
             {unbroken(title)}
           </h2>
           <div className="mt-2 flex flex-col gap-3.5">{body}</div>

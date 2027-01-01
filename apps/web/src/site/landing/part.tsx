@@ -28,7 +28,7 @@ export function Part({ id, title, children }: PartProps) {
     >
       <h2
         id={id}
-        className={`${HEADING} wrap-break-word scroll-mt-6 text-balance px-pad font-serif font-strong text-[length:min(2.125rem,10vw)] leading-[1.08] tracking-[-0.026em] min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-after-avoid`}
+        className={`${HEADING} wrap-break-word scroll-mt-6 text-balance px-pad font-serif font-strong text-[length:min(2.125rem,10vw)] leading-[1.08] tracking-[-0.026em] min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-inside-avoid print:break-after-avoid`}
       >
         {title}
       </h2>
