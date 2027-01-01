@@ -92,25 +92,22 @@ describe('the answer, counted to the reader’s day', () => {
     }
   });
 
-  it('answers for another day, and for the day itself in words of its own, and goes back', () => {
-    for (const [language, first, today, longAgo] of [
+  it('answers for another day and goes back', () => {
+    for (const [language, first, longAgo] of [
       [
         'en',
         ['Held for', '3 years', 'Bought 3 January 2024'],
-        ['Bought', 'today', '3 January 2027'],
         ['Held for', '11 years, 1 month', 'Bought 30 November 2015'],
       ],
       [
         'pt-PT',
         ['Contigo há', '3 anos', 'Compra de 3 de janeiro de 2024'],
-        ['Compra de', 'hoje', '3 de janeiro de 2027'],
         ['Contigo há', '11 anos e 1 mês', 'Compra de 30 de novembro de 2015'],
       ],
     ] as const) {
       const say = open(language, '2024-01-03', '2027-01-03');
       const now = day('2027-01-03');
       for (const [date, said] of [
-        ['2027-01-03', today],
         ['2015-11-30', longAgo],
         ['2024-01-03', first],
       ] as const) {

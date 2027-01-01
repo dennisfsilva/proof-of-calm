@@ -16,7 +16,7 @@ import { answerLines } from './answer-lines';
 
 type AnswerProps = {
   language: PageLanguage;
-  /** The day of the purchase, not after `today`. */
+  /** The day of the purchase, before `today`. */
   date: CalendarDate;
   today: CalendarDate;
 };
@@ -25,15 +25,15 @@ export function Answer({ language, date, today }: AnswerProps) {
   const t = siteTranslator('landing', language);
   const worth = appTranslator('worth', language);
   const age = ageOn(date, today);
+  // Both lines are always here, the second `hidden` at need: islands/landing-answer.ts fills them for another day.
   const lines = answerLines(date, today, (held) => ageText(worth, held));
-  // Every place of the answer is here whatever the age, and `hidden` where it has nothing to say: a script fills them
-  // again for another day (islands/landing-answer.ts).
-  const first = (words: ReactNode) => (
+  const [first, second] = [lines.first.textContent, lines.second.textContent];
+  const big = (words: ReactNode) => (
     <span className={lines.first.className} data-answer="first">
       {words}
     </span>
   );
-  const second = (words: ReactNode) => (
+  const small = (words: ReactNode) => (
     <span
       className="mt-3.25 block whitespace-nowrap font-semibold text-[length:min(2.125rem,14cqi)] leading-[1.1] tracking-[-0.02em] min-[56.25rem]:text-[length:min(2.5rem,14cqi)]"
       data-answer="second"
@@ -43,12 +43,11 @@ export function Answer({ language, date, today }: AnswerProps) {
     </span>
   );
   // The two lines stand one under the other; what joins them in a sentence is for who hears them.
-  const joined = (words: ReactNode) => (
+  const heard = (words: ReactNode) => (
     <span className="sr-only" data-answer="joined" hidden={lines.joined.hidden}>
       {words}
     </span>
   );
-  const bought = t('date.bought', { day: '' });
   return (
     <div
       data-bought={date}
@@ -59,27 +58,10 @@ export function Answer({ language, date, today }: AnswerProps) {
       )}
     >
       <div className="@container flex-1 px-pad pt-5.5 min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5">
-        <p className="text-[length:1.125rem] leading-6.5">
-          <span data-answer="held" hidden={lines.held.hidden}>
-            {t('date.heldFor')}
-          </span>
-          <span data-answer="boughtOver" hidden={lines.boughtOver.hidden}>
-            {bought}
-          </span>
-        </p>
-        <p className="mt-0.5 font-serif">
-          {t.rich('date.age', {
-            first: lines.first.textContent,
-            second: lines.second.textContent,
-            big: first,
-            heard: joined,
-            small: second,
-          })}
-        </p>
+        <p className="text-[length:1.125rem] leading-6.5">{t('date.heldFor')}</p>
+        <p className="mt-0.5 font-serif">{t.rich('date.age', { first, second, big, heard, small })}</p>
         <p className={lines.foot.className} data-answer="foot">
-          <span data-answer="boughtUnder" hidden={lines.boughtUnder.hidden}>
-            {bought}
-          </span>
+          {t('date.bought', { day: '' })}
           <span data-answer="day">{unbroken(longDate(language)(date))}</span>
         </p>
       </div>
