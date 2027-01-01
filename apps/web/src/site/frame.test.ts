@@ -173,6 +173,17 @@ describe('the frame of the public site', () => {
     expect(name('pt-PT')?.href).toBe(pagePath('landing', 'pt-PT'));
   });
 
+  it('leaves the two tools out of the foot where the page has them just above it', () => {
+    buildAll();
+    const landing = renderToStaticMarkup(
+      createElement(SiteFrame, { page: 'landing', language: 'en', tools: false, children: 'between' }),
+    );
+    expect(labels(landing)).toEqual([
+      ['This site', ['Pricing', 'Help', 'Português']],
+      ['More pages', ['Pricing', 'Help', 'About', 'Risk', 'Contact', 'Privacy', 'Português']],
+    ]);
+  });
+
   it('ends with what the product is not, and the motto only where it is asked for', () => {
     const foot = (html: string) => html.slice(html.indexOf('<footer'));
     expect(foot(frame(null, 'en'))).toContain(
