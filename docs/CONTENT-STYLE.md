@@ -468,6 +468,7 @@ The German rows (decided 2026-11-23; the voice is §10):
   an order to buy beside its words is still refused. So are two sentences of Terms in Portuguese, on what the product is
   and on what it never does (`legal.terms.what.p1` and `p2`), each as a whole clause.
   The Portuguese title of What to keep is there too (`keep.title`), as a whole clause: it names papers and figures, not coins to hold.
+  So are the landing page's Portuguese title (`landing.title`) and the clause on a purchase's day and price under its strip (`landing.first.bought`, without its coin, so an order to buy beside it is still refused): `compra` is the noun in both.
 
 A negation does not lift a ban; say what the app does instead. `Sem alertas` is refused as `alertas de preço` is. There
 is one exception, the landing page's list of what the product leaves out, which names the things themselves (`Price

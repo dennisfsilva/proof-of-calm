@@ -1777,3 +1777,32 @@ describe('the Portuguese title of What to keep (style/banned.json)', () => {
     expect(findBanned(other).map(({ rule }) => rule)).toEqual(['imperative']);
   });
 });
+
+// The landing page's <title> (landing.title) is its headline after the product's name, and the line under its strip
+// (landing.first.bought) is a purchase by its day and its price: «compra» is the noun in both.
+describe("the landing page's title and bought line in Portuguese (style/banned.json)", () => {
+  it.each(['Proof of Calm: a tua cripto, compra a compra', '{coin}, compra de {day}, por {paid}.'])(
+    'passes %j',
+    (line) => {
+      expect(findBanned(line)).toEqual([]);
+    },
+  );
+
+  it.each([
+    'Bitcoin, compra já',
+    '{coin}, compra já',
+    '{coin}, compra de {day}',
+    '{coin}, compra de {day}, por {paid}: compra já',
+    '{coin}, compra de {day}, por {paid}, compra mais.',
+    'Compra já: {coin}, compra de {day}, por {paid}.',
+    'Compra {coin}, compra de {day}, por {paid}.',
+    'A tua cripto: compra agora',
+    'Proof of Calm: compra cripto',
+    'Proof of Calm: a tua cripto, compra já',
+    'Proof of Calm: a tua cripto, compra a comprar',
+    'Proof of Calm: toda a tua cripto, compra a compra',
+    'Proof of Calm: a tua cripto, compra a compra: compra cripto agora',
+  ])('still refuses %j', (other) => {
+    expect(findBanned(other).map(({ rule }) => rule)).toEqual(['imperative']);
+  });
+});
