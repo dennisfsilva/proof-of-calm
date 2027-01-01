@@ -154,8 +154,9 @@ function HowFarBack({ ranges, language }: Pick<SampleFigures, 'ranges'> & { lang
           label: (
             <>
               {t(`ranges.short.${range}`)}
-              {/* Begins with what is seen, so that it also answers to who says that aloud. */}
-              {range !== 'all' && <span className="sr-only">, {t(`ranges.long.${range}`)}</span>}
+              {/* Begins with what is seen, so that it also answers to who says that aloud. No comma parts the two: a
+                  browser puts a space before words that are hidden this way, and so before the comma. */}
+              {range !== 'all' && <span className="sr-only"> {t(`ranges.long.${range}`)}</span>}
             </>
           ),
         }))}
