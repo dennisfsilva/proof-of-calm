@@ -1,5 +1,6 @@
 import { type Age, addDays, ageOn, type CalendarDate, dateParts, parseCalendarDate } from '@proofofcalm/core';
 import { scriptStrip } from '@proofofcalm/ui/lib/script-strip';
+import type { CountTo } from './landing-today';
 import { fillPlaces, startReadout } from './readout';
 
 // The strips of the landing page (docs/UX.md §3 and §10): drawn again at their real width, and read by a finger, a mouse
@@ -57,42 +58,50 @@ export function readStripData(data: HTMLTemplateElement, page: CalendarDate, say
   return { raised, stripes, fill, say: sentence };
 }
 
-function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Age) => string) {
+function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Age) => string): CountTo {
   const root = data.previousElementSibling as HTMLElement | null;
   const place = data.parentElement?.querySelector<HTMLElement>('[data-readout]');
   if (!root || !place) throw new Error('the page has no strip for its data');
-  const read = readStripData(data, page, say);
   const readout = startReadout(place);
-  // A sample's names are on its own day already; the others age with the reader's.
-  if (!data.dataset.today)
-    root.querySelectorAll('li > *').forEach((name, index) => {
-      const { textContent } = read.say(index);
-      if (name.textContent !== textContent) name.textContent = textContent;
-    });
-  scriptStrip(root, {
-    stripes: read.stripes,
-    raised: read.raised,
-    bare: root.querySelector('[data-slot="strip-years"]') === null,
-    show(index) {
-      if (index === null) return readout(null);
-      const fill = read.fill(index);
-      // Shown, the day may break between its words: its box keeps it on a line that holds it.
-      readout({
-        sentence: read.say(index),
-        fill: { ...fill, day: fill.day?.replaceAll(NO_BREAK_SPACE, ' ') ?? '' },
+  let drawn: ReturnType<typeof scriptStrip> | undefined;
+  const count: CountTo = (today) => {
+    const read = readStripData(data, today, say);
+    // Puts a stripe that is being read to rest: what it says was true on the day before.
+    drawn?.destroy();
+    // A sample's names are on its own day already; the others age with the reader's.
+    if (!data.dataset.today)
+      root.querySelectorAll('li > *').forEach((name, index) => {
+        const { textContent } = read.say(index);
+        if (name.textContent !== textContent) name.textContent = textContent;
       });
-    },
-  });
+    drawn = scriptStrip(root, {
+      stripes: read.stripes,
+      raised: read.raised,
+      bare: root.querySelector('[data-slot="strip-years"]') === null,
+      show(index) {
+        if (index === null) return readout(null);
+        const fill = read.fill(index);
+        // Shown, the day may break between its words: its box keeps it on a line that holds it.
+        readout({
+          sentence: read.say(index),
+          fill: { ...fill, day: fill.day?.replaceAll(NO_BREAK_SPACE, ' ') ?? '' },
+        });
+      },
+    });
+  };
+  count(page);
+  return count;
 }
 
-/** Starts the first strip, which is on the page's day, and each sample, on its own day, in a task after it. */
-export function startStrips(today: CalendarDate, say: (age: Age) => string): void {
+/** Starts the first strip, which is on the page's day, and each sample, on its own day for good, in a task after it. */
+export function startStrips(today: CalendarDate, say: (age: Age) => string): CountTo {
   const [first, ...samples] = document.querySelectorAll<HTMLTemplateElement>('template[data-strip]');
-  if (first) startStrip(first, today, say);
+  const count = first && startStrip(first, today, say);
   for (const sample of samples) setTimeout(() => startStrip(sample, today, say));
   // A press anywhere else puts a strip to rest (docs/UX.md §10), and so does another sample, and a sheet of paper. The
   // field for one date, which changes at every digit, does not.
   const rest = () => document.dispatchEvent(new Event('pointerdown'));
   for (const choice of document.querySelectorAll('input[name="sample"]')) choice.addEventListener('change', rest);
   window.addEventListener('beforeprint', rest);
+  return (day) => count?.(day);
 }

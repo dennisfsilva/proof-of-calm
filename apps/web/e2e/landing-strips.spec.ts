@@ -452,4 +452,74 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
       await expect.poll(async () => (await sums.allTextContents()).map(plain), at).toEqual([...said]);
     }
   });
+
+  test(`${path}: a page left open counts to the reader’s new day, as a page opened on it`, async ({ page }) => {
+    test.slow();
+    const first = firstOf(page);
+    const noonOf = (day: string) => page.clock.setFixedTime(new Date(`${day}T12:00:00Z`));
+    const open = async (day: string) => {
+      await noonOf(day);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await taken(first);
+      await taken(sampleOf(page, 'threeYears'));
+      await expect(page.locator('#tried')).toBeVisible();
+    };
+    /** All that a day changes: every age, name and shade, the answer with its ruler, the rule and the field. */
+    const counted = () =>
+      page.evaluate(() => {
+        const texts = (selector: string) => [...document.querySelectorAll(selector)].map((one) => one.textContent);
+        const answer = document.querySelector('[data-bought]');
+        return {
+          ages: texts('[data-since]'),
+          names: texts('[data-slot="strip"] li'),
+          shades: [...document.querySelectorAll('[data-slot="strip-picture"]')].map((one) => one.innerHTML),
+          answer: [answer?.className, answer?.innerHTML.replace(/ aria-(live|atomic)="\w+"/g, '')],
+          rule: texts('[data-rule-line]:not([hidden])'),
+          max: document.querySelector<HTMLInputElement>('#tried')?.max,
+          none: texts('#tried-none'),
+        };
+      });
+    const [opened, next, later, given] = ['2035-06-01', '2035-06-02', '2036-03-13', '2036-03-15'];
+    const expected: Record<string, Awaited<ReturnType<typeof counted>>> = {};
+    for (const day of [opened, next, later]) {
+      await open(day);
+      expected[day] = await counted();
+    }
+    expect(expected[later]?.ages, 'an age changes').not.toEqual(expected[next]?.ages);
+    expect(expected[later]?.shades, 'and a shade').not.toEqual(expected[next]?.shades);
+
+    await open(opened);
+    expect(await counted()).toEqual(expected[opened]);
+    await first.strip.locator('li > button').nth(2).focus();
+    await reading(first, 'on the first day');
+    await noonOf(next);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await resting(first, 'on the next day');
+    expect(await counted(), 'the next day').toEqual(expected[next]);
+    await noonOf(later);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    expect(await counted(), 'a day on which ages change').toEqual(expected[later]);
+
+    // One press is one reading: each puts its age into the line once.
+    await page.evaluate(() => {
+      const shown: number[] = [];
+      Object.assign(window, { shown });
+      const age = document.querySelector('main > :has(h1) [data-said] [data-fill="age"]');
+      if (age) new MutationObserver((changes) => shown.push(changes.length)).observe(age, { childList: true });
+    });
+    await first.strip
+      .locator('li > button')
+      .nth(4)
+      .evaluate((button) => button.focus({ preventScroll: true }));
+    await reading(first, 'after the days');
+    expect(await page.evaluate(() => (window as unknown as { shown: number[] }).shown)).toEqual([1]);
+
+    // Past midnight on a page in view: the day that is given moves the page's own first.
+    await noonOf(given);
+    await page.locator('#tried').fill(given);
+    await expect(page.locator('#tried-none')).toBeEmpty();
+    await expect(page.locator('[data-answer="first"]')).toHaveText(/^(today|hoje)$/);
+    await expect(page.locator('#tried')).toHaveAttribute('max', given);
+    await resting(first, 'the strip is on the new day too');
+  });
 }

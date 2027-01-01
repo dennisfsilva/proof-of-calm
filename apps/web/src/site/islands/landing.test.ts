@@ -7,11 +7,11 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { AgeWords } from '../landing/age-words';
 import { DateSection } from '../landing/date';
 
-// The landing page's entry (docs/UX.md §3): what it starts, and when.
+// The landing page's entry (docs/UX.md §3): what it starts and when, and what it does on another day.
 
 afterEach(() => vi.useRealTimers());
 
-it('starts each part in a task of its own, all of them on the page’s one day', async () => {
+it('starts each part in a task of its own on the page’s one day, and moves them all to a new day at once', async () => {
   const profile = await loadProfile('PT');
   if (profile === null) throw new Error('no profile');
   vi.useFakeTimers({ now: new Date('2027-10-20T12:00:00Z') });
@@ -25,15 +25,59 @@ it('starts each part in a task of its own, all of them on the page’s one day',
     createElement(DateSection, { key: 'date', language: 'en', data }),
     createElement(AgeWords, { key: 'words', language: 'en' }),
   ])}`;
+  const field = document.querySelector<HTMLInputElement>('#tried');
+  const none = document.querySelector('#tried-none');
+  if (!field || !none) throw new Error('no field');
   const seen = () => [
     ...['[data-since]', '[data-answer="first"]', '[data-answer="second"]'].map(
       (place) => document.querySelector(place)?.textContent,
     ),
-    document.querySelector<HTMLInputElement>('#tried')?.max,
+    field.max,
   ];
   await import('./landing');
   expect(seen(), 'nothing runs with the entry itself').toEqual(['1 year', '2 years', '9 months', '2026-10-20']);
   expect(vi.getTimerCount()).toBeGreaterThan(0);
   vi.runAllTimers();
   expect(seen()).toEqual(['2 years', '3 years', '9 months', '2027-10-20']);
+
+  const comeBackOn = (day: string, target: EventTarget, event: string) => {
+    vi.setSystemTime(new Date(`${day}T12:00:00Z`));
+    target.dispatchEvent(new Event(event));
+  };
+  comeBackOn('2027-11-20', document, 'visibilitychange');
+  expect(seen(), 'seen again').toEqual(['2 years, 1 month', '3 years', '10 months', '2027-11-20']);
+  comeBackOn('2028-01-04', window, 'pageshow');
+  expect(seen(), 'back from the browser’s memory').toEqual(['2 years, 2 months', '4 years', '', '2028-01-04']);
+  comeBackOn('2027-12-01', document, 'visibilitychange');
+  expect(seen(), 'a clock put back').toEqual(['2 years, 2 months', '4 years', '', '2028-01-04']);
+
+  field.value = '2028-01-05';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(none.textContent).toBe('That day has not come yet.');
+  comeBackOn('2028-01-05', document, 'visibilitychange');
+  expect([none.textContent, ...seen()], 'the day has come').toEqual([
+    '',
+    '2 years, 2 months',
+    'today',
+    '',
+    '2028-01-05',
+  ]);
+  field.value = '2028-01-06';
+  comeBackOn('2028-01-06', field, 'input');
+  expect([none.textContent, ...seen()], 'given past midnight on a page in view').toEqual([
+    '',
+    '2 years, 2 months',
+    'today',
+    '',
+    '2028-01-06',
+  ]);
+
+  // A part that fails on the new day is reported and stops no other.
+  const failed = vi.fn((event: ErrorEvent) => event.preventDefault());
+  window.addEventListener('error', failed);
+  document.querySelector('[data-answer="foot"]')?.remove();
+  comeBackOn('2028-10-20', document, 'visibilitychange');
+  window.removeEventListener('error', failed);
+  expect(failed).toHaveBeenCalled();
+  expect([seen()[0], field.max]).toEqual(['3 years', '2028-10-20']);
 });

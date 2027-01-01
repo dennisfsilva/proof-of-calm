@@ -1,6 +1,7 @@
 import { type Age, ageOn, type CalendarDate, parseCalendarDate } from '@proofofcalm/core';
 import { scriptRuler } from '@proofofcalm/ui/lib/script-ruler';
 import { type AnswerPart, answerLines } from '../landing/answer-lines';
+import type { CountTo } from './landing-today';
 import { holdRoom } from './room';
 
 // The answer to one date on the landing page (docs/UX.md §3), and the sentence that stands in its place for a date that
@@ -50,8 +51,12 @@ export function showAnswer(date: CalendarDate, today: CalendarDate, say: (age: A
   field.dataset.bought = date;
 }
 
-/** Counts the answer of the page, which is for the example, to `today`. */
-export function startAnswer(today: CalendarDate, say: (age: Age) => string): void {
-  const date = parseCalendarDate(document.querySelector<HTMLElement>('[data-bought]')?.dataset.bought ?? '');
-  if (date !== null) showAnswer(date, today, say);
+/** Counts the answer of the page, the example's until the reader gives a date, to `today`. */
+export function startAnswer(today: CalendarDate, say: (age: Age) => string): CountTo {
+  const count: CountTo = (today) => {
+    const date = parseCalendarDate(document.querySelector<HTMLElement>('[data-bought]')?.dataset.bought ?? '');
+    if (date !== null) showAnswer(date, today, say);
+  };
+  count(today);
+  return count;
 }

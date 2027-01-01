@@ -1,6 +1,7 @@
 import { type Age, type CalendarDate, parseCalendarDate } from '@proofofcalm/core';
 import { found, inWords, roomOf, showAnswer } from './landing-answer';
 import { showRule } from './landing-rule';
+import type { CountTo } from './landing-today';
 
 // The field for the reader's own date on the landing page (docs/UX.md §3). What is given in it stays in it: nothing here
 // asks for anything, keeps anything or changes the address. Every word is the page's.
@@ -18,8 +19,9 @@ export function judge(value: string, min: CalendarDate, today: CalendarDate): Ju
   return date < min ? { kind: 'before' } : { kind: 'answer', date };
 }
 
-/** Shows the field and answers for each date given in it, `today` being the last one that has an answer. */
-export function startDate(today: CalendarDate, say: (age: Age) => string): void {
+/** Shows the field and answers for each date given in it, `page`, the page's day, being the last one that has an answer. */
+export function startDate(page: CalendarDate, say: (age: Age) => string): CountTo {
+  let today = page;
   const [input, box, none] = [found<HTMLInputElement>('#tried'), found('[data-tried]'), found('#tried-none')];
   const [words, answer] = [found('#tried-words'), found('[data-bought]')];
   const rule = document.querySelector<HTMLElement>('[data-rule]');
@@ -31,7 +33,11 @@ export function startDate(today: CalendarDate, say: (age: Age) => string): void 
   const mark = (name: string, value: string) => {
     if (input.getAttribute(name) !== value) input.setAttribute(name, value);
   };
-  const tell = (judged: Judged) => {
+  /** The value that is answered last, by its age or by a sentence. */
+  let told = input.value;
+  const tell = (value: string) => {
+    told = value;
+    const judged = judge(value, min, today);
     const right = judged.kind === 'answer';
     const hold = roomOf(found('[data-room]'));
     answer.hidden = !right;
@@ -53,11 +59,12 @@ export function startDate(today: CalendarDate, say: (age: Age) => string): void 
   let waiting: ReturnType<typeof setTimeout> | undefined;
   const read = (typing: boolean) => {
     clearTimeout(waiting);
-    const judged = judge(input.value, min, today);
-    words.textContent = judged.kind === 'empty' ? '' : inWords(input.value as CalendarDate);
-    box.toggleAttribute('data-own', input.value !== example);
-    if (typing && judged.kind === 'empty') waiting = setTimeout(tell, PAUSE, judged);
-    else tell(judged);
+    const { value } = input;
+    const { kind } = judge(value, min, today);
+    words.textContent = kind === 'empty' ? '' : inWords(value as CalendarDate);
+    box.toggleAttribute('data-own', value !== example);
+    if (typing && kind === 'empty') waiting = setTimeout(tell, PAUSE, value);
+    else tell(value);
   };
 
   input.max = today;
@@ -72,4 +79,10 @@ export function startDate(today: CalendarDate, say: (age: Age) => string): void 
   for (const event of ['input', 'change']) input.addEventListener(event, () => read(document.activeElement === input));
   input.addEventListener('blur', () => read(false));
   box.toggleAttribute('data-ready', true);
+  // What is answered is judged anew, and not a date that is half given.
+  return (day) => {
+    today = day;
+    input.max = day;
+    tell(told);
+  };
 }

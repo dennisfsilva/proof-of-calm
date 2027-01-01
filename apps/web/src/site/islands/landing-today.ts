@@ -32,12 +32,19 @@ export function readAgeWords(root: ParentNode): (age: Age) => string {
   };
 }
 
+/** Counts a part of the page that has started to another day. */
+export type CountTo = (today: CalendarDate) => void;
+
 /** Counts every age the page marks with its purchase's day to `today`; one that is right already is not touched. */
-export function startAges(today: CalendarDate, say: (age: Age) => string): void {
-  for (const place of document.querySelectorAll<HTMLElement>('[data-since]')) {
-    const date = parseCalendarDate(place.dataset.since ?? '');
-    if (date === null) continue;
-    const text = say(ageOn(date, today));
-    if (place.textContent !== text) place.textContent = text;
-  }
+export function startAges(today: CalendarDate, say: (age: Age) => string): CountTo {
+  const count: CountTo = (today) => {
+    for (const place of document.querySelectorAll<HTMLElement>('[data-since]')) {
+      const date = parseCalendarDate(place.dataset.since ?? '');
+      if (date === null) continue;
+      const text = say(ageOn(date, today));
+      if (place.textContent !== text) place.textContent = text;
+    }
+  };
+  count(today);
+  return count;
 }
