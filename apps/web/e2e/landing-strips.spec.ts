@@ -276,7 +276,10 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
       if (!line) throw new Error('no line for an age');
       const all = [...root.querySelectorAll('button')].map((button) => {
         button.focus({ preventScroll: true });
-        return { letters: line.textContent?.length ?? 0, size: Number.parseFloat(getComputedStyle(line).fontSize) };
+        return {
+          letters: line.textContent?.length ?? 0,
+          size: line.firstElementChild?.getBoundingClientRect().height ?? 0,
+        };
       });
       return all.toSorted((a, b) => a.letters - b.letters).map(({ size }) => size);
     });
