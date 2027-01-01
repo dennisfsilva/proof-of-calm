@@ -3,7 +3,7 @@ import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { SAMPLE_DAY, samplePurchases } from '@proofofcalm/app/lib/sample';
 import { stripeText, stripeWords } from '@proofofcalm/app/lib/worth';
-import { ageOn, type CalendarDate } from '@proofofcalm/core';
+import { addDays, ageOn, type CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import { readStripData } from '../islands/landing-strips';
 import { readAgeWords } from '../islands/landing-today';
 import { AgeWords } from './age-words';
-import { StripData, widestFills } from './strip-data';
+import { StripData, stripeFills, widestFills, yearOfFills } from './strip-data';
 
 // What the page gives its script about a strip (docs/UX.md §3): every purchase in one attribute and the app's sentences
 // around it. What the script says of a stripe is compared with what the app's own functions say.
@@ -112,6 +112,21 @@ describe('the words that hold the room', () => {
     const may = fill('Ether', '9 years', '28 May 2022', '€50.00');
     expect(widestFills([may, march, september])).toEqual([march, september]);
     expect(widestFills([september, may, march])).toEqual([september, march]);
+  });
+
+  // The reader's day comes after the build's, and the script counts the ages to it.
+  it('are chosen from every age of the year after the build, whatever day a month ends on', () => {
+    const fill = stripeFills('en');
+    const built = day('2027-08-31');
+    const { stripes } = samplePurchases('elevenYears', built).strip;
+    const year = new Set(yearOfFills(stripes, built, 'en').map(({ age, day }) => `${age}, ${day}`));
+    const left = Array.from({ length: 366 }, (_, after) => addDays(built, after)).flatMap((today) =>
+      stripes
+        .map((stripe) => fill(stripe, today))
+        .map(({ age, day }) => `${age}, ${day}`)
+        .filter((words) => !year.has(words)),
+    );
+    expect(left).toEqual([]);
   });
 
   it('are there once when several are as wide', () => {
