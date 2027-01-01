@@ -9,13 +9,16 @@ import {
 } from '@proofofcalm/app/lib/sample';
 import {
   ageLineText,
+  calendarWords,
   chartWords,
   creditText,
   keyText,
   standingText,
   stripeText,
   stripeWords,
+  weeksText,
 } from '@proofofcalm/app/lib/worth';
+import { FirstWeeks } from '@proofofcalm/ui/components/first-weeks';
 import { Strip } from '@proofofcalm/ui/components/strip';
 import { WorthChart } from '@proofofcalm/ui/components/worth-chart';
 import { Fragment } from 'react';
@@ -25,7 +28,7 @@ import { siteTranslator } from '../../../lib/site-messages';
 import { whole } from '../page';
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
-// worth over time. Nothing here answers a finger.
+// worth over time, or the calendar of a record in its first month. Nothing here answers a finger.
 
 type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleCloses };
 
@@ -101,7 +104,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           </div>
         }
       />
-      <OverTime figures={figures} language={language} />
+      <OverTime figures={figures} first={first} language={language} />
       <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
         {creditText(worth, figures.credit)}
       </p>
@@ -109,13 +112,26 @@ export function Sample({ name, language, closes }: SampleProps) {
   );
 }
 
-type OverTimeProps = { figures: SampleFigures; language: PageLanguage };
+type OverTimeProps = { figures: SampleFigures; first: SampleFigures['day']; language: PageLanguage };
 
-function OverTime({ figures: { day, weeks, ranges }, language }: OverTimeProps) {
+function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: OverTimeProps) {
   const worth = appTranslator('worth', language);
   const locales = localesFor(language, null);
   const format = createFormatters(locales.numbers, locales.ui);
-  if (weeks !== null) return null;
+  if (weeks !== null) {
+    const title = weeksText(worth, format, first, day);
+    const purchases = strip.stripes.flatMap(({ date, coin, paid }) =>
+      coin === null || paid === null ? [] : [{ date, coin, paid }],
+    );
+    return (
+      <div className="px-pad pt-4">
+        <h3 className="wrap-break-word font-serif font-strong text-[length:1.25rem] leading-tight tracking-[-0.01em]">
+          {dated(title)}
+        </h3>
+        <FirstWeeks label={title} {...calendarWords(worth, format, weeks, purchases)} className="mt-2" />
+      </div>
+    );
+  }
   const all = ranges.find(({ range }) => range === 'all');
   if (all === undefined) throw new Error(`no chart of the whole record on ${day}`);
   return (
