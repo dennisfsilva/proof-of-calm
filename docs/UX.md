@@ -91,16 +91,19 @@ It shows the thing before it asks for anything. In order:
 **Built since 1 January 2027**, at `/en` and `/pt`, in the words for the weeks before the app opens: every part above
 but the sign-up. No page leads there yet and search engines are kept from it. `/` is still the record page of M3, until the
 owner merges the change that puts the landing page in its place. The sentence over the first strip, the six purchases and the
-answer to one date count their ages to the reader's day, or to the day of the build where that is later. The bands
+answer to one date count their ages to the reader's day, or to the day of the build where that is later. The first strip is drawn on that day
+too, and a sample's strip on the sample's own. A page left open counts again when the reader comes back to it on another day. The bands
 of the six purchases stay as drawn on the day of the build; the shade and the ruler of the answer go with its age.
 
 "Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
-takes any day from 3 January 2009, Bitcoin's first, to today. The answer follows each whole date at once, and a purchase made today is "today". A date that is
+takes any day from 3 January 2009, Bitcoin's first, to today. The answer follows each whole date at once, and a purchase made today is "today". A day or a month
+typed alone waits as a missing date does, since the next digit may still change it. A date that is
 missing or half typed, after today or before Bitcoin has one sentence in place of its answer, and while somebody types, the
 sentence for a missing date waits 0.9 seconds, since a browser reports every digit. No part under the answer moves. Nothing
 typed leaves the page or is kept. Without scripts, and some seconds later where the page's script did not come, a sentence
 says that the answer is an example and what the field needs. Paper has no field: the example is called one there, and a date
-of the reader's own is printed with its answer alone.
+of the reader's own is printed with its answer alone. While the field holds no date with an answer, paper shows the last
+answer, with its day.
 
 A finger, a mouse or the keys read every strip (§10), and the purchase under them is named where the text over that strip
 stood: in the first strip by its last two sentences, in a sample by the coin, its age, the day it was bought and what was
@@ -384,7 +387,8 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   is mostly a day, a week or a month away, but nearer at the two ends and around a purchase, a sale or the highest day,
   so each step says its date. A long step is twelve days drawn. Escape goes back to the last day.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
-  past raises nothing. Under a mouse a stripe rises by itself and a click opens it.
+  past raises nothing; one that rests for a moment first (130 ms, `packages/ui/src/lib/read-finger.ts`) reads until the
+  page takes the touch to scroll. Under a mouse a stripe rises by itself and a click opens it.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
 - Whatever a finger can drag, a tap and the arrow keys can do.
 - At 320 px and with text at 200 % nothing scrolls sideways and nothing is cut.
