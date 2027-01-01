@@ -426,7 +426,7 @@
       "each": "Each stripe is one purchase, <piece>a shade deeper for every year held.</piece>",
       "age": "This one is <since>{age}</since> old.",
       "bought": "{coin}, bought {day} <piece>for {paid}.</piece>",
-      "foot": "A sample. Yours starts with one.",
+      "foot": "A sample. Your record starts with one\u00a0purchase.",
       "purchases": "The sample’s purchases, oldest first"
     },
     "hard": {
@@ -440,11 +440,11 @@
       "say": {
         "weeks": "{date}: three purchases in, and a third under.",
         "threeYears": "{date}: almost three years in, and 11% under.",
-        "elevenYears": "{date}, the same day as in Three years: almost eleven years in."
+        "elevenYears": "{date}, the same day as in Three years: almost eleven years in, and worth less than half of what it was at its highest."
       },
       "sayApproved": {
         "threeYears": "{date}: three years in, and a third under.",
-        "elevenYears": "{date}, the same day as in Three years: eleven years in."
+        "elevenYears": "{date}, the same day as in Three years: eleven years in, and worth less than half of what it was at its highest."
       },
       "purpose": "We chose a hard year for the sample on purpose.",
       "stripes": "The stripes know nothing of prices. On the worst day they look as they did on the best.",
@@ -453,7 +453,7 @@
     },
     "date": {
       "title": "Try it with one date",
-      "lead": "The day you bought is all it takes. This is how old that purchase is now.",
+      "lead": "The day you bought is all it takes to see how old that purchase is.",
       "leadRule": "In Portugal, the tax rule counts the days too.",
       "example": "This is an example: a purchase of {day}.",
       "needsScript": "To try a date of your own, this page needs JavaScript.",
@@ -494,7 +494,7 @@
     },
     "private": {
       "title": "It stays with you",
-      "p1": "When the app opens, your record stays in your browser and is not sent to us.",
+      "p1": "Your record will stay in your browser. <br></br>It will not be sent to us.",
       "p2": "The app will ask our server for the prices of your coins, and never say how much you have or when you bought.",
       "leaves": "What leaves this device",
       "asks": {
@@ -505,10 +505,11 @@
     "maker": {
       "title": "Who makes it",
       "p1": "Proof of Calm is made by one person.",
-      "p2": "No investors, no advertisers and no token, so nobody needs you to open it more often."
+      "p2": "No investors, no advertisers and no token, so nobody needs you to open it more often.",
+      "who": "Who that is"
     },
     "end": {
-      "say": "Yours starts <br></br>with one.",
+      "say": "Your record starts <br></br>with one purchase.",
       "works": "What already works",
       "keep": "The files and dates from each exchange, before you need them, as a list you can tick.",
       "guide": "How Portugal taxes crypto, with the sources."
@@ -543,7 +544,7 @@
   },
   "leaves": {
     "now": {
-      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.",
+      "about": "Your record will stay in your browser. It will not be sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.",
       "landing": "Nothing you type on this page is sent to us. As with any website, the company that hosts it sees your IP address."
     },
     "counts": "And we count how often some pages of the site are opened, without cookies and without knowing who you are.",

@@ -9,7 +9,8 @@ import { siteTranslator } from '../../lib/site-messages';
  */
 export function WhatLeaves({ page, language }: { page: 'about' | 'landing'; language: PageLanguage }): ReactNode {
   const t = siteTranslator('leaves', language);
-  const asked = pageLink('answer-yes', 'pt-PT') !== null;
+  // The landing page says "some pages" and links the full list, which names the question (docs/LEGAL.md §4).
+  const asked = page === 'about' && pageLink('answer-yes', 'pt-PT') !== null;
   // As on Privacy: the question stands on What to keep, and under the guide from the day the guide is built.
   const answers = pageLink('guide', 'pt-PT') === null ? 'answers' : 'answersOnBoth';
   return (

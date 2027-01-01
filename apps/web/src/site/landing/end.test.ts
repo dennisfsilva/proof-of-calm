@@ -37,16 +37,6 @@ const maker = (html: string) => said(/<section aria-labelledby="h-maker".*?<\/se
 /** What stands after both parts. */
 const last = (html: string) => said(html.slice(html.lastIndexOf('</section>')));
 
-const ANSWERS = {
-  en: [
-    'The answers to one question about shares and ETFs, at the end of a page in Portuguese, are counted in the same way.',
-    'The answers to one question about shares and ETFs, at the end of two pages in Portuguese, are counted in the same way.',
-  ],
-  'pt-PT': [
-    'As respostas a uma pergunta sobre ações e ETFs, no fim de uma página em português, são contadas da mesma maneira.',
-    'As respostas a uma pergunta sobre ações e ETFs, no fim de duas páginas em português, são contadas da mesma maneira.',
-  ],
-} as const;
 const COUNTED = {
   en: 'And we count how often some pages of the site are opened, without cookies and without knowing who you are.',
   'pt-PT': 'E contamos quantas vezes são abertas algumas páginas do site, sem cookies e sem saber quem és.',
@@ -56,20 +46,20 @@ describe('the end of the landing page', () => {
   it('says what stays, with what the app will ask for straight after it, then what leaves and what that asks of you', () => {
     expect(private_(ending('en'))).toEqual([
       ['It stays with you'],
-      ['When the app opens, your record stays in your browser and is not sent to us.'],
+      ['Your record will stay in your browser. It will not be sent to us.'],
       ['The app will ask our server for the prices of your coins, and never say how much you have or when you bought.'],
       ['What leaves this device'],
       [
         'Nothing you type on this page is sent to us. As with any website, the company that hosts it sees your IP address.',
       ],
-      [`${COUNTED.en} ${ANSWERS.en[1]}`],
+      [COUNTED.en],
       ['The privacy notice has the full list.', '/privacy'],
       ['What that will ask of you'],
       ['A backup now and then. We will have no copy, so we could never give yours back.'],
     ]);
     expect(private_(ending('pt-PT'))).toEqual([
       ['Fica contigo'],
-      ['Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado.'],
+      ['O teu registo vai ficar no teu navegador. Não nos vai ser enviado.'],
       [
         'A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.',
       ],
@@ -77,7 +67,7 @@ describe('the end of the landing page', () => {
       [
         'Nada do que escreves nesta página nos é enviado. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
       ],
-      [`${COUNTED['pt-PT']} ${ANSWERS['pt-PT'][1]}`],
+      [COUNTED['pt-PT']],
       ['O aviso de privacidade tem a lista completa.', '/pt/privacidade'],
       ['O que isso te vai pedir'],
       ['Uma cópia de segurança de vez em quando. Não vamos ter nenhuma, por isso nunca te poderíamos devolver a tua.'],
@@ -90,7 +80,7 @@ describe('the end of the landing page', () => {
       const [stays, makes] = ['h-private', 'h-maker'].map((id) => {
         const part = new RegExp(`<section aria-labelledby="${id}".*?</section>`, 's').exec(html)?.[0] ?? '';
         expect(part.match(/<p class="[^"]*\bfont-serif\b/g), `one large sentence under ${id}`).toHaveLength(1);
-        return /<\/h2><div[^>]*><div[^>]*><p class="([^"]*\bfont-serif\b[^"]*)">[^<]*<\/p><p class="([^"]*)">[^<]*<\/p>/
+        return /<\/h2><div[^>]*><div[^>]*><p class="([^"]*\bfont-serif\b[^"]*)">(?:(?!<\/p>).)*<\/p><p class="([^"]*)">[^<]*<\/p>/
           .exec(part)
           ?.slice(1);
       });
@@ -99,16 +89,35 @@ describe('the end of the landing page', () => {
     }
   });
 
-  it('speaks of two pages with the question, of one while the guide is not built, and of none without the question', () => {
-    for (const language of LANGUAGES) {
-      expect(private_(ending(language))).toContainEqual([`${COUNTED[language]} ${ANSWERS[language][1]}`]);
-      build('guide', []);
-      expect(private_(ending(language))).toContainEqual([`${COUNTED[language]} ${ANSWERS[language][0]}`]);
-      build('answer-yes', []);
-      expect(private_(ending(language))).toContainEqual([COUNTED[language]]);
-      build('guide', LANGUAGES);
-      build('answer-yes', ['pt-PT']);
-    }
+  // Counsel's condition for leaving the sentence on the question to About and Privacy (docs/LEGAL.md §4).
+  it('names no question that is counted, whatever is built, and links the full list straight after "some pages"', () => {
+    for (const language of LANGUAGES)
+      for (const guide of [[], LANGUAGES] as const)
+        for (const answers of [[], ['pt-PT']] as const) {
+          build('guide', guide);
+          build('answer-yes', answers);
+          const lines = private_(ending(language));
+          expect(lines).toContainEqual([COUNTED[language]]);
+          const after = lines.findIndex(([line]) => line === COUNTED[language]) + 1;
+          expect(lines[after]?.[1]).toBe(language === 'en' ? '/privacy' : '/pt/privacidade');
+          expect(words(ending(language))).not.toMatch(/ETF/);
+        }
+  });
+
+  it('breaks the promise between its two sentences, and the last line between its halves', () => {
+    for (const [language, promise, line] of [
+      [
+        'en',
+        ['Your record will stay in your browser. ', 'It will not be sent to us.'],
+        ['Your record starts ', 'with one purchase.'],
+      ],
+      [
+        'pt-PT',
+        ['O teu registo vai ficar no teu navegador. ', 'Não nos vai ser enviado.'],
+        ['O teu registo começa ', 'com uma compra.'],
+      ],
+    ] as const)
+      for (const halves of [promise, line]) expect(ending(language)).toContain(`>${halves.join('<br/>')}<`);
   });
 
   it('says who makes it, and leads to About', () => {
@@ -116,20 +125,20 @@ describe('the end of the landing page', () => {
       ['Who makes it'],
       ['Proof of Calm is made by one person.'],
       ['No investors, no advertisers and no token, so nobody needs you to open it more often.'],
-      ['About', '/en/about'],
+      ['Who that is', '/en/about'],
     ]);
     expect(maker(ending('pt-PT'))).toEqual([
       ['Quem o faz'],
       ['O Proof of Calm é feito por uma só pessoa.'],
       ['Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes.'],
-      ['Sobre', '/pt/sobre'],
+      ['Quem é essa pessoa', '/pt/sobre'],
     ]);
   });
 
   it('ends with the day the app opens, a button to keep it, and What to keep alone while the guide waits', () => {
     build('guide', []);
     expect(last(ending('en'))).toEqual([
-      ['Yours starts with one.'],
+      ['Your record starts with one purchase.'],
       ['The app opens on 1 April 2027.'],
       ['Add 1 April to a calendar', '/1-april-2027.ics'],
       [expect.stringMatching(/^A small file\./)],
@@ -138,7 +147,7 @@ describe('the end of the landing page', () => {
       ['The files and dates from each exchange, before you need them, as a list you can tick.'],
     ]);
     expect(last(ending('pt-PT'))).toEqual([
-      ['O teu começa com uma compra.'],
+      ['O teu registo começa com uma compra.'],
       ['A aplicação abre a 1 de abril de 2027.'],
       ['Pôr o 1 de abril no calendário', '/1-de-abril-de-2027.ics'],
       [expect.stringMatching(/^Um ficheiro pequeno\./)],
@@ -163,8 +172,9 @@ describe('the end of the landing page', () => {
     expect(ending('en')).not.toContain('The guide to tax in Portugal');
   });
 
-  it('says the last line as a paragraph on the first shade at 26 %, the field of a strip with no purchase', () => {
-    for (const language of LANGUAGES) expect(ending(language)).toMatch(/<div class="[^"]*\bbg-age-0\/26 [^"]*"><p /);
+  it('says the last line as a paragraph on the field, in the ink that is read on it', () => {
+    for (const language of LANGUAGES)
+      expect(ending(language)).toMatch(/<div class="(?=[^"]*\bbg-field )[^"]*\btext-on-age-0\b[^"]*"><p /);
   });
 
   it('winks at the day on no part but the first screen', () => {

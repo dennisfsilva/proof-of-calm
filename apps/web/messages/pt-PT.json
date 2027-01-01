@@ -416,7 +416,7 @@
       "each": "Cada risca é uma compra <piece>e escurece um tom a cada ano que passa.</piece>",
       "age": "Esta tem <since>{age}</since>.",
       "bought": "{coin}, {day}, <piece>por {paid}.</piece>",
-      "foot": "Um exemplo. O teu começa com uma compra.",
+      "foot": "Um exemplo. O teu registo começa com uma\u00a0compra.",
       "purchases": "As compras do exemplo, da mais antiga à mais recente"
     },
     "hard": {
@@ -430,11 +430,11 @@
       "say": {
         "weeks": "{date}: três compras, e já valem menos um terço do que custaram.",
         "threeYears": "{date}: quase três anos a comprar, e tudo vale menos 11% do que custou.",
-        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: quase onze anos a comprar."
+        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: quase onze anos a comprar, e tudo vale menos de metade do que valeu no máximo."
       },
       "sayApproved": {
         "threeYears": "{date}: três anos a comprar, e tudo vale menos um terço do que custou.",
-        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: onze anos a comprar."
+        "elevenYears": "{date}, o mesmo dia do exemplo de três anos: onze anos a comprar, e tudo vale menos de metade do que valeu no máximo."
       },
       "purpose": "Foi de propósito que escolhemos um ano difícil para o exemplo.",
       "stripes": "As riscas não querem saber de preços. No pior dia estão como no melhor.",
@@ -484,7 +484,7 @@
     },
     "private": {
       "title": "Fica contigo",
-      "p1": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado.",
+      "p1": "O teu registo vai ficar no teu navegador. <br></br>Não nos vai ser enviado.",
       "p2": "A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.",
       "leaves": "O que sai deste dispositivo",
       "asks": {
@@ -495,10 +495,11 @@
     "maker": {
       "title": "Quem o faz",
       "p1": "O Proof of Calm é feito por uma só pessoa.",
-      "p2": "Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes."
+      "p2": "Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes.",
+      "who": "Quem é essa pessoa"
     },
     "end": {
-      "say": "O teu começa <br></br>com uma compra.",
+      "say": "O teu registo começa <br></br>com uma compra.",
       "works": "O que já funciona",
       "keep": "Os ficheiros e as datas de cada corretora, antes que façam falta, numa lista para ires marcando.",
       "guide": "Como a cripto paga IRS em Portugal, com as fontes."
@@ -533,7 +534,7 @@
   },
   "leaves": {
     "now": {
-      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.",
+      "about": "O teu registo vai ficar no teu navegador. Não nos vai ser enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.",
       "landing": "Nada do que escreves nesta página nos é enviado. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
     },
     "counts": "E contamos quantas vezes são abertas algumas páginas do site, sem cookies e sem saber quem és.",
