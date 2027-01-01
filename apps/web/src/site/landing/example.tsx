@@ -4,8 +4,8 @@ import { siteTranslator } from '../../../lib/site-messages';
 import { longDate } from '../long-date';
 import { unbroken } from '../long-text';
 
-/** The purchase the page answers for before anybody gives a date, as drawn: in 2025 it was 365 days old a day early. */
-export const EXAMPLE = '2024-01-03' as CalendarDate;
+/** The purchase the page answers for before anybody gives a date: older than all of the sample above it, so of another shade. */
+export const EXAMPLE = '2021-05-05' as CalendarDate;
 
 /**
  * What the answer stands for and why no field is here, for who has no scripts, and after some seconds for who waits for

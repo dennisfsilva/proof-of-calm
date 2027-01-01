@@ -33,7 +33,7 @@ describe('the answer to a date', () => {
     ['the day before a year', '2025-10-21', '11 months', '11 meses', 'age-0', 0],
     ['a year', '2025-10-20', '1 year', '1 ano', 'age-1', 1],
     ['a year and a month', '2025-09-20', '1 year, 1 month', '1 ano e 1 mês', 'age-1', 1],
-    ['the example', '2024-01-03', '2 years, 9 months', '2 anos e 9 meses', 'age-2', 2],
+    ['the example', '2021-05-05', '5 years, 5 months', '5 anos e 5 meses', 'age-5', 5],
     ['eleven years', '2015-10-20', '11 years', '11 anos', 'age-11', 11],
     ['past the last shade', '2012-12-20', '13 years, 10 months', '13 anos e 10 meses', 'age-11', 13],
   ])('after %s', (_, date, en, pt, shade, notches) => {
@@ -51,17 +51,17 @@ describe('the answer to a date', () => {
   });
 
   it('says how long it has been held, in words of one form with every other purchase', () => {
-    expect(said(answer('2024-01-03'))).toEqual(['Held for', '2 years, 9 months', 'Bought 3 January 2024']);
-    expect(said(answer('2024-01-03', 'pt-PT'))).toEqual([
+    expect(said(answer('2021-05-05'))).toEqual(['Held for', '5 years, 5 months', 'Bought 5 May 2021']);
+    expect(said(answer('2021-05-05', 'pt-PT'))).toEqual([
       'Contigo há',
-      '2 anos e 9 meses',
-      'Compra de 3 de janeiro de 2024',
+      '5 anos e 5 meses',
+      'Compra de 5 de maio de 2021',
     ]);
   });
 
   it('sizes the large line by its letters, so that the longest takes no more of the field than the others', () => {
     const size = (date: string) => /text-\[length:min\(var\(--type-age\),([\d.]+)cqi\)\]/.exec(answer(date))?.[1];
-    const sizes = ['2026-10-19', '2025-10-20', '2024-01-03', '2015-10-20', '2025-10-21'].map(size).map(Number);
+    const sizes = ['2026-10-19', '2025-10-20', '2021-05-05', '2015-10-20', '2025-10-21'].map(size).map(Number);
     expect(sizes).toEqual([31.2, 26, 22.2, 19.5, 17.3]);
   });
 
