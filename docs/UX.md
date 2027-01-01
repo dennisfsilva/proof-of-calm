@@ -116,7 +116,9 @@ and wider gaps on a computer, and name each purchase in a list.
 
 The chart of a sample is read the same way, and its day stands in the same place: what the purchases were worth that day,
 how much more or less that was than what had been invested, and over how many purchases. That is the sentence of the app's
-chart (§7). Only one of the two pictures speaks: when the other is read, the first goes back to rest, and the text at
+chart (§7). A line stands on the day, with a dot on the value and one on what had been invested. What came after it turns
+pale, the name of the highest day is away meanwhile, and in the sample's strip the stripes not bought yet step back. Only
+one of the two pictures speaks: when the other is read, the first goes back to rest, and the text at
 rest comes back once nobody reads. Without the script the chart is a picture with a name, and on paper it always is one.
 
 **Not there yet**: the charts offer no range but the whole record. The day a purchase turns 365 days old, and the

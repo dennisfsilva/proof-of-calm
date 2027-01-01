@@ -547,12 +547,17 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `open`, a link with those words stands in place of the whole `line`, the oldest purchase's age too if given there; the
   room stays. With at most nine purchases and the `words` of each, a stripe says its amount, its day and its coin on
   three lines, and no years stand below. A `bare` strip never has the row of years, and an empty one shows its `hollow`
-  words. Not built: more than one stripe up at a time (a month, a transfer), and the pale stripe of an unsaved purchase.
+  words. `bought` is how many of the stripes had been bought by a day that a picture beside the strip reads, null while
+  none is read: a strip knows the order of its purchases and not their days. Not built: more than one stripe up at a time
+  (a month, a transfer), and the pale stripe of an unsaved purchase.
 
   The picture is `--strip-height` high with `--strip-rise` kept free above it, where a stripe goes that stands up; that
   one is at least 5 px wide and takes its words along. From below it holds the stripes in their shades, the seams
   (solid, at 60 % and at 17 % of the ground's colour) and the stripe that stands up, out of sight until one does. The
-  years stand in a row under it. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
+  years stand in a row under it. A veil lies over the stripes not bought yet, in the page's ground at 76 %, from the
+  middle of the gap before the first of them to the strip's right edge, over their words and the years too. It is there
+  and gone at once, no stripe moves or changes its shade, and it is for the eye alone: every stripe keeps its name, and
+  the list over the veil answers as before. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
   three lines stays without, and when that is half of them or more, none speaks and the years are back. While amounts
   are hidden a bar stands for each, the day and the coin stay, and nothing moves. An empty strip is the first shade at
   26 %, and it grows when its words wrap. The server draws for 320 px and writes places and widths as parts of the
@@ -577,7 +582,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   it answers (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is
   built, and can call `scriptStrip` of `script-strip.ts` on it. The function draws the same picture in px, again
   whenever the width or the type changes, and answers a finger, a mouse and the keys; out of sight it waits for a width,
-  `rest` puts down the stripe that is read, for a page where another picture speaks next, and `destroy` ends it. The
+  `rest` puts down the stripe that is read, for a page where another picture speaks next, `veil` takes the same count as
+  `bought`, and at null takes the veil away, and `destroy` ends it. The
   landing page calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
@@ -705,7 +711,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it,
   and while a day of the chart is read, that day, what the purchases were worth and how that compares with what had been
-  invested. That place, as the one on the first screen, holds the room of all these words from the start, but for the case in
+  invested, and the strip's veil lies over the purchases not made yet. That place, as the one on the first screen, holds the room of all these words from the start, but for the case in
   `docs/UX.md` §3 (`Readout`, `widestFills` and `widestStripes` in `strip-data.tsx`, `widestDays` in `chart-data.tsx`): unseen
   copies of every sentence that no other is as wide as in each of its words, by the widths of the typefaces' own digits and
   words (`letter-widths.ts`, which a browser test measures again). The age is smaller the longer it is, so that it stays on one line. The first
