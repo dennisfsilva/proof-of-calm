@@ -51,6 +51,8 @@
   --on-age-9: #ffffff;
   --on-age-10: #ffffff;
   --on-age-11: #ffffff;
+  /* A field that wears the youngest shade, its words in --on-age-0: by day the shade at 26 % on white. */
+  --field: #f5decc;
 
   /* The four stripes of the mark */
   --mark-1: #2e143c;
@@ -199,6 +201,7 @@
     --on-age-9: #ffffff;
     --on-age-10: #ffffff;
     --on-age-11: #ffffff;
+    --field: #fcc088;
 
     --mark-1: #835894;
     --mark-2: #bf77a2;
@@ -248,6 +251,7 @@
     --on-age-9: #ffffff;
     --on-age-10: #ffffff;
     --on-age-11: #ffffff;
+    --field: #fcc088;
 
     --mark-1: #835894;
     --mark-2: #bf77a2;
