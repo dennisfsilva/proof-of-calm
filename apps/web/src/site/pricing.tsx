@@ -87,8 +87,9 @@ const Offer = ({ title, price, often, items, children }: OfferProps) => (
     className={`wrap-break-word flex flex-col items-start gap-3.5 rounded-[0.75rem] border-[1.5px] px-[min(1.25rem,6vw)] pt-5.5 pb-6 min-[56.25rem]:px-8 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-8 print:break-inside-avoid ${often ? 'border-line-2' : 'border-ink'}`}
   >
     <h2 className="max-w-full text-[length:min(1.5rem,10vw)] leading-[1.2]">{title}</h2>
+    {/* One line from 1200 px: its track grows with it, so only at the usual size of text, and from 1440 px it has the room. */}
     <p
-      className={`max-w-full font-serif font-strong leading-none tracking-[-0.034em] min-[75rem]:whitespace-nowrap min-[37.5rem]:text-[length:min(2.875rem,10vw)] min-[56.25rem]:text-[length:min(3.875rem,4.85vw)] ${often ? 'max-[37.5rem]:text-[length:min(2.5rem,11vw)]' : 'max-[37.5rem]:text-hero'}`}
+      className={`max-w-full font-serif font-strong leading-none tracking-[-0.034em] min-[75rem]:max-[90rem]:@min-[66rem]/page:whitespace-nowrap min-[37.5rem]:text-[length:min(2.875rem,10vw)] min-[56.25rem]:text-[length:min(3.875rem,4.85vw)] ${often ? 'max-[37.5rem]:text-[length:min(2.5rem,11vw)]' : 'max-[37.5rem]:text-hero'}`}
     >
       {price}
       {often && (
@@ -128,7 +129,8 @@ export function PricingPage(): ReactNode {
         <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-7.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">
           {t('lead')}
         </p>
-        <div className="grid grid-cols-1 gap-3.5 pt-7.5 min-[56.25rem]:grid-cols-[1fr_1fr] min-[56.25rem]:gap-6 min-[56.25rem]:pt-10 print:block print:[&>*+*]:mt-3.5">
+        {/* Side by side as the other parts of the page are: from 900 px, while the page is 42rem wide in its own text size. */}
+        <div className="grid grid-cols-1 gap-3.5 pt-7.5 min-[56.25rem]:@min-[42rem]/page:grid-cols-[1fr_1fr] min-[56.25rem]:gap-6 min-[56.25rem]:pt-10 print:block print:[&>*+*]:mt-3.5">
           <Offer
             title={t('offer.free')}
             price={euros(decimal<Money>('0'))}
