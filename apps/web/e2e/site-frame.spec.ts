@@ -1408,6 +1408,19 @@ for (const path of Object.values(ABOUT))
     await expect(links.filter({ visible: true })).toHaveCount(0);
   });
 
+for (const path of [...Object.values(ABOUT), ...LANDING])
+  test(`${path}: on paper the way to the privacy notice takes the room of its line of text`, async ({ page }) => {
+    await page.goto(path);
+    const link = page.locator('main').getByRole('link', { name: /^(The privacy notice|O aviso de privacidade) / });
+    expect((await link.boundingBox())?.height, 'a target on the screen').toBeGreaterThanOrEqual(44);
+    await page.emulateMedia({ media: 'print' });
+    const [room, line] = await link.evaluate((each) => [
+      each.getBoundingClientRect().height,
+      Number.parseInt(getComputedStyle(each).lineHeight, 10),
+    ]);
+    expect(room).toBeLessThanOrEqual((line ?? 0) + 1);
+  });
+
 for (const path of Object.values(PRICING))
   test(`${path}: every line of a card is inside the sheet, and no sheet begins with the room over a part`, async ({
     page,
