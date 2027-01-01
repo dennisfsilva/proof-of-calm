@@ -20,7 +20,9 @@ export function WhatLeaves({ page, language }: { page: 'about' | 'landing'; lang
         {asked && ` ${t(answers)}`}
       </p>
       <p>
-        <TextLink href={legalPath('privacy', language)}>{t('privacy')}</TextLink>
+        <TextLink href={legalPath('privacy', language)} className="print:min-h-0">
+          {t('privacy')}
+        </TextLink>
       </p>
     </>
   );
