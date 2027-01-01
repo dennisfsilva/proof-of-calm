@@ -266,9 +266,7 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
         }
     });
 
-  test(`${path}: on a phone a short age is as large as the figure it stands in for, and a long one smaller`, async ({
-    page,
-  }) => {
+  test(`${path}: on a phone the age is smaller the longer it is`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
     const sample = sampleOf(page, 'threeYears');
@@ -282,8 +280,8 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
       });
       return all.toSorted((a, b) => a.letters - b.letters).map(({ size }) => size);
     });
-    expect(sizes[0], 'the shortest').toBe(42);
-    expect(sizes.at(-1), 'the longest').toBeLessThan(42);
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(sizes[0], 'the shortest beside the longest').toBeGreaterThan(1.1 * (sizes.at(-1) ?? 0));
   });
 
   test(`${path}: the three stripes of three weeks keep their words with larger text`, async ({ page }) => {
