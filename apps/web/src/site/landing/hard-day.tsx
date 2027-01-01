@@ -45,8 +45,7 @@ export function HardDay({ language, data: { closes } }: PartProps) {
           options={SAMPLES.map((value) => ({ value, label: t(`hard.names.${value}`) }))}
         />
       </div>
-      {/* Over as many rows as leave the heading's its own height: a grid shares out evenly what is taller than they are. */}
-      <div className="mt-1 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-[1/span_200] min-[56.25rem]:@min-[49rem]/page:mt-0 min-[56.25rem]:@min-[49rem]/page:mr-pad">
+      <div className="mt-1 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-span-2 min-[56.25rem]:@min-[49rem]/page:row-start-1 min-[56.25rem]:@min-[49rem]/page:mt-0">
         {SAMPLES.map((name) => (
           <div key={name} data-sample={name} className="min-[56.25rem]:@min-[49rem]/page:[--pad:0px]">
             <Sample name={name} language={language} closes={closes} />

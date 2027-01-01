@@ -130,6 +130,70 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
       }
   });
 
+  test(`${path}: every part stands in the same two columns, its heading whole and clear of the second`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await textAt(page, '100%');
+    await page.evaluate(() => document.fonts.ready);
+    // As drawn: five twelfths of the page without its right side, and the rest up to that side.
+    for (const { width, starts, ends } of [
+      { width: 900, starts: 351.7, ends: 844 },
+      { width: 1024, starts: 403.3, ends: 968 },
+      { width: 1280, starts: 510, ends: 1224 },
+      { width: 1920, starts: 776.7, ends: 1864 },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const parts = await page.locator('main > section[aria-labelledby]').evaluateAll((sections) =>
+        sections.map((section) => {
+          const [heading, beside] = [section.querySelector('h2'), section.lastElementChild];
+          if (!heading || !beside) throw new Error('a part without its heading or its second column');
+          const box = beside.getBoundingClientRect();
+          const { paddingLeft, paddingRight } = getComputedStyle(beside);
+          const words = () => {
+            const drawn = document.createRange();
+            drawn.selectNodeContents(heading);
+            const boxes = [...drawn.getClientRects()].filter(({ width }) => width > 0);
+            const middles = boxes.map(({ top, bottom }) => Math.round((top + bottom) / 2));
+            return { right: Math.max(...boxes.map(({ right }) => right)), lines: new Set(middles).size };
+          };
+          const { right, lines } = words();
+          // A line is 2 to 3 % wider where letters take whole pixels, so there has to be room for a little more.
+          heading.style.letterSpacing = `calc(${getComputedStyle(heading).letterSpacing} + 0.1px)`;
+          const wider = words().lines;
+          heading.style.letterSpacing = '';
+          return {
+            part: heading.id,
+            left: box.left,
+            right: box.right,
+            sides: `${paddingLeft} ${paddingRight}`,
+            under:
+              heading.nextElementSibling === beside
+                ? 0
+                : (heading.nextElementSibling?.getBoundingClientRect().top ?? 0) -
+                  heading.getBoundingClientRect().bottom,
+            top: box.top - heading.getBoundingClientRect().top,
+            clear: box.left - right,
+            lines: Math.max(lines, wider),
+          };
+        }),
+      );
+      expect(parts).toHaveLength(5);
+      for (const { part, left, right, sides, under, top, clear, lines } of parts) {
+        const at = `${part} at ${width} px`;
+        expect(Math.abs(left - starts), `the second column of ${at} starts at ${left}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(right - ends), `the second column of ${at} ends at ${right}`).toBeLessThanOrEqual(1);
+        expect(sides, `the page's side is the grid's alone, ${at}`).toBe('0px 0px');
+        expect(Math.abs(top), `it starts with its heading, ${at}`).toBeLessThanOrEqual(1);
+        // A tall second column leaves the heading's row as high as the heading.
+        expect(Math.abs(under), `what follows the heading of ${at} is straight under it`).toBeLessThanOrEqual(1);
+        // Built with 24 px or more; the rest is for letters that are wider elsewhere.
+        expect(clear, `air beside the heading of ${at}`).toBeGreaterThanOrEqual(16);
+        expect(lines, `the lines of the heading of ${at}`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
   test(`${path}: the strip appears and its purchase is spoken of for a reader with motion on, and never on paper`, async ({
     page,
   }) => {
@@ -425,9 +489,9 @@ test.describe('with one date', () => {
             if (width >= 900 && size === '100%') {
               expect(Math.abs(answer.top - heading.top), `beside its heading at ${at}`).toBeLessThanOrEqual(1);
               expect(answer.left, `and beside its text at ${at}`).toBeGreaterThanOrEqual(text.right);
-              const words = await title.locator('span').evaluate((span) => {
+              const words = await title.evaluate((heading) => {
                 const drawn = document.createRange();
-                drawn.selectNodeContents(span);
+                drawn.selectNodeContents(heading);
                 return drawn.getBoundingClientRect().right;
               });
               expect(answer.left - words, `clear of the heading at ${at}`).toBeGreaterThanOrEqual(6);

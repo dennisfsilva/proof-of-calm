@@ -70,7 +70,7 @@ export function WhatItDoes({ language, data }: PartProps) {
         <Ages language={language} today={data.today} />
       </div>
       <div
-        className={`${LINKS} wrap-break-word grid gap-6 px-pad pt-5 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-span-2 min-[56.25rem]:@min-[49rem]/page:row-start-1 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-x-12 min-[56.25rem]:@min-[49rem]/page:gap-y-9 min-[56.25rem]:@min-[49rem]/page:pt-2 min-[56.25rem]:@min-[49rem]/page:pl-0`}
+        className={`${LINKS} wrap-break-word grid gap-6 px-pad pt-5 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-span-2 min-[56.25rem]:@min-[49rem]/page:row-start-1 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-x-12 min-[56.25rem]:@min-[49rem]/page:gap-y-9 min-[56.25rem]:@min-[49rem]/page:px-0 min-[56.25rem]:@min-[49rem]/page:pt-2`}
       >
         {WILL.map((name) => (
           <div key={name} className="print:break-inside-avoid">
