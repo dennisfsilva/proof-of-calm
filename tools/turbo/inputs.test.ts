@@ -88,13 +88,21 @@ const messageSources = () =>
     /^packages\/app\/src\/(features|lib)\/[^/]+\/messages\/[^/]+\.json$/.test(path),
   );
 
+// A TypeScript file and the files it imports by a relative path, theirs included.
+const withLocalImports = (path: string): string[] => [
+  path,
+  ...[...readFileSync(join(root, path), 'utf8').matchAll(/(?:from|import) '(\.[^']+)'/g)].flatMap((match) =>
+    withLocalImports(`${posix.join(posix.dirname(path), match[1] ?? '').replace(/\.ts$/, '')}.ts`),
+  ),
+];
+
 describe('turbo inputs', () => {
   it('hash every file outside tools that the tools tests read', () => {
     const read = [
       ...messageSources(), // messages/merge.test.ts: the merged files are not stale
       ...filesUnder('packages/app/src/messages'),
       'apps/web/lighthouserc.json', // lighthouse/vercel.test.ts
-      'apps/web/playwright.config.ts', // lighthouse/workflows.test.ts: the projects the e2e-shard jobs divide
+      ...withLocalImports('apps/web/playwright.config.ts'), // lighthouse/workflows.test.ts loads the config
       'apps/web/vercel.json', // serve/vercel-local.test.ts: the committed routes
       '.github/workflows/lighthouse-vercel.yml', // lighthouse/vercel.test.ts: the resolve step's allow-list
       '.github/workflows/ci.yml', // lighthouse/workflows.test.ts: the two lighthouse jobs' steps
@@ -122,6 +130,7 @@ describe('turbo inputs', () => {
     ];
     expect(read).toContain('packages/app/src/features/today/messages/en.json');
     expect(read).toContain('apps/web/src/main.tsx');
+    expect(read).toContain('apps/web/e2e/support.ts');
     expect(read).toContain('packages/core/src/index.ts');
     expect(read).toContain('apps/web/public/.well-known/security.txt');
     expect(hashedFiles('@proofofcalm/tools', 'test')).toEqual(expect.arrayContaining(read));
