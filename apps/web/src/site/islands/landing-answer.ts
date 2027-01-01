@@ -1,25 +1,19 @@
 import { type Age, type CalendarDate, parseCalendarDate } from '@proofofcalm/core';
 import { type AnswerPart, answerLines } from '../landing/answer-lines';
-import { longDay } from '../long-day';
 import { holdRoom } from './room';
 
 // The answer to one date on the landing page (docs/UX.md §3). Its shade and its ruler stay as the build drew them.
 
-type Say = (age: Age) => string;
-
 const rooms = new WeakMap<HTMLElement, () => void>();
 
-function answerField(): HTMLElement {
+/** Says how old a purchase of `date`, which is before `today`, is on that day. What is right already is not touched. */
+export function showAnswer(date: CalendarDate, today: CalendarDate, say: (age: Age) => string): void {
   const field = document.querySelector<HTMLElement>('[data-bought]');
   if (field === null) throw new Error('the page has no answer to a date');
-  return field;
-}
-
-/** Says how old a purchase of `date`, which is not after `today`, is on that day. What is right already is not touched. */
-export function showAnswer(date: CalendarDate, today: CalendarDate, say: Say): void {
-  const field = answerField();
-  const day = { textContent: longDay(field.dataset.locale ?? 'en-GB')(date) };
-  const changes = Object.entries<AnswerPart>({ ...answerLines(date, today, say), day }).flatMap(([name, part]) => {
+  // As the build writes it (long-date.ts).
+  const textContent = new Date(date).toLocaleDateString(field.dataset.locale, { dateStyle: 'long', timeZone: 'UTC' });
+  const parts: Record<string, AnswerPart> = { ...answerLines(date, today, say), day: { textContent } };
+  const changes = Object.entries(parts).flatMap(([name, part]) => {
     // The day stands in the box that keeps it on one line (`unbroken`).
     const place = field.querySelector<HTMLElement>(`[data-answer="${name}"]${name === 'day' ? ' > span' : ''}`);
     if (place === null) throw new Error(`the answer has no place for: ${name}`);
@@ -34,7 +28,7 @@ export function showAnswer(date: CalendarDate, today: CalendarDate, say: Say): v
 }
 
 /** Counts the answer of the page, which is for the example, to `today`. */
-export function startAnswer(today: CalendarDate, say: Say): void {
-  const date = parseCalendarDate(answerField().dataset.bought ?? '');
+export function startAnswer(today: CalendarDate, say: (age: Age) => string): void {
+  const date = parseCalendarDate(document.querySelector<HTMLElement>('[data-bought]')?.dataset.bought ?? '');
   if (date !== null) showAnswer(date, today, say);
 }

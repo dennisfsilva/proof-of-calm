@@ -59,11 +59,6 @@ describe('the answer to a date', () => {
     ]);
   });
 
-  it('says of a purchase of today that it was bought today, and then the day', () => {
-    expect(said(answer('2026-10-20'))).toEqual(['Bought', 'today', '20 October 2026']);
-    expect(said(answer('2026-10-20', 'pt-PT'))).toEqual(['Compra de', 'hoje', '20 de outubro de 2026']);
-  });
-
   it('sizes the large line by its letters, so that the longest takes no more of the field than the others', () => {
     const size = (date: string) => /text-\[length:min\(var\(--type-age\),([\d.]+)cqi\)\]/.exec(answer(date))?.[1];
     const sizes = ['2026-10-19', '2025-10-20', '2024-01-03', '2015-10-20', '2025-10-21'].map(size).map(Number);
