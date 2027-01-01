@@ -687,7 +687,7 @@ test.describe('the landing page’s plain parts and its end', () => {
         }
     });
 
-    test(`${path}: the end keeps its two lines with room to spare, and no sentence is larger than its heading`, async ({
+    test(`${path}: the end keeps its two lines with room to spare, and no sentence is larger than its heading or smaller than the text`, async ({
       page,
     }) => {
       // Every width at every size of text, each laid out anew and read in a dozen places.
@@ -697,6 +697,21 @@ test.describe('the landing page’s plain parts and its end', () => {
       const field = end(page).locator('> :first-child');
       const say = field.locator('p');
       const when = end(page).locator('> :last-child > p').first();
+      const fontSize = (element: Element) => Number(getComputedStyle(element).fontSize.replace('px', ''));
+      /** The lines that end in a word of one letter, as «a», or hold nothing else. */
+      const dangling = (element: Element) => {
+        const lines = new Map<number, string>();
+        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = text.nextNode(); node; node = text.nextNode())
+          for (const [at, letter] of [...(node.textContent ?? '')].entries()) {
+            const range = document.createRange();
+            range.setStart(node, at);
+            range.setEnd(node, at + 1);
+            const top = Math.round([...range.getClientRects()].at(-1)?.top ?? Number.NaN);
+            lines.set(top, (lines.get(top) ?? '') + letter);
+          }
+        return [...lines.values()].map((line) => line.trim()).filter((line) => /(?:^|\s)\p{L}$/u.test(line));
+      };
       // Last, the page is only just wide enough for two columns: a heading is smallest there beside its first sentence,
       // and the button of the day is wider than its column unless it gives way.
       for (const { widths, sizes } of [...WIDTHS, { widths: [980, 1000], sizes: ['125%'] }])
@@ -713,9 +728,16 @@ test.describe('the landing page’s plain parts and its end', () => {
                 column.getBoundingClientRect().right - Number(getComputedStyle(column).paddingRight.replace('px', ''))
               );
             });
-            expect(taken, `two lines at ${at}`).toBe(2);
-            // Its break is written in, so a line that grows with its letters has nowhere to go.
-            expect(edge - right, `room at the end of a line at ${at}`).toBeGreaterThanOrEqual(6);
+            const text = await page.locator('main').evaluate(fontSize);
+            const sizeOf = { say: await say.evaluate(fontSize), when: await when.evaluate(fontSize) };
+            expect(sizeOf.say, `the sentence is no smaller than the text at ${at}`).toBeGreaterThanOrEqual(text);
+            expect(sizeOf.when, `the day is no smaller than the text at ${at}`).toBeGreaterThanOrEqual(text);
+            // At the size of the text itself a small phone has no room for a whole half of the sentence.
+            if (sizeOf.say > text) expect(taken, `two lines at ${at}`).toBe(2);
+            else expect(taken, `at most four lines at ${at}`).toBeLessThanOrEqual(4);
+            // Its break is written in, so a line that grows with its letters has nowhere to go, but for the one that wraps.
+            const least = sizeOf.say > text ? 6 : 0;
+            expect(edge - right, `room at the end of a line at ${at}`).toBeGreaterThanOrEqual(least);
             // The sentence with the day breaks by itself, a word earlier or later: two lines hold it, and wider letters too.
             for (const wider of [0.5, 0]) {
               await when.evaluate((p: HTMLElement, by) => {
@@ -723,11 +745,15 @@ test.describe('the landing page’s plain parts and its end', () => {
                 p.style.letterSpacing = `calc(${getComputedStyle(p).letterSpacing} + ${by}px)`;
               }, wider);
               const { lines } = await when.evaluate(words);
-              expect(lines, `at most two lines at ${at}, letters ${wider} px wider`).toBeLessThanOrEqual(2);
+              const most = sizeOf.when > text ? 2 : 4;
+              expect(lines, `at most ${most} lines at ${at}, letters ${wider} px wider`).toBeLessThanOrEqual(most);
+              expect(
+                await when.evaluate(dangling),
+                `no line ends in a lone letter at ${at}, ${wider} px wider`,
+              ).toEqual([]);
             }
             const box = await field.boundingBox();
             expect(box?.x, `the field starts at the page's edge at ${at}`).toBe(0);
-            const fontSize = (element: Element) => Number(getComputedStyle(element).fontSize.replace('px', ''));
             const spaces: number[][] = [];
             for (const part of ['h-private', 'h-maker']) {
               const section = page.locator(`section[aria-labelledby="${part}"]`);
