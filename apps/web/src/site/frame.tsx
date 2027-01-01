@@ -28,6 +28,20 @@ const OTHER = {
 
 /** Said in English on every page (docs/BRAND.md). A line breaks after a sentence, and inside one only where it holds none. */
 const MOTTO = ['Proof of work.', 'Proof of stake.', 'Proof of calm.'];
+
+export function Motto({ className }: { className: string }) {
+  return (
+    <p lang="en" className={`font-serif font-strong ${className}`}>
+      {MOTTO.map((sentence, index) => (
+        <Fragment key={sentence}>
+          {index > 0 && ' '}
+          {whole(sentence)}
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
 /** The page being read, in the header alone; in the foot its link looks like the others. */
 const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
 /**
@@ -59,10 +73,12 @@ type SiteFrameProps = {
   language: PageLanguage;
   /** The motto over the foot's sentence: the landing page, Pricing and About alone (docs/UX.md §3). */
   motto?: boolean;
+  /** False where the page has the two tools just above its foot, as the landing page does until the app opens. */
+  tools?: boolean;
   children: ReactNode;
 };
 
-export function SiteFrame({ page, language, motto = false, children }: SiteFrameProps) {
+export function SiteFrame({ page, language, motto = false, tools = true, children }: SiteFrameProps) {
   const t = siteTranslator('site', language);
   const legal = siteTranslator('legal', language);
   const built = (name: PageName, label: string, className = ''): FrameLink[] => {
@@ -76,7 +92,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
     current: name === page,
   });
   const pricing = built('pricing', t('frame.pricing'));
-  const tools = [...built('keep', t('frame.keep')), ...built('guide', t('frame.guide'))];
+  const forTax = tools ? [...built('keep', t('frame.keep')), ...built('guide', t('frame.guide'))] : [];
   const more = [
     ...pricing,
     ...built('help', t('frame.help')),
@@ -127,22 +143,13 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
         {/* From 900 px one row, until larger text leaves the longest sentence of the motto less than its width: then the links go under it as a whole. */}
         <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-center">
           <div className="min-w-0 min-[56.25rem]:flex-[1_1_11.75rem]">
-            {motto && (
-              <p lang="en" className="font-serif font-strong text-title min-[56.25rem]:text-head">
-                {MOTTO.map((sentence, index) => (
-                  <Fragment key={sentence}>
-                    {index > 0 && ' '}
-                    {whole(sentence)}
-                  </Fragment>
-                ))}
-              </p>
-            )}
+            {motto && <Motto className="text-title min-[56.25rem]:text-head" />}
             <p className="text-balance text-ink-2 text-small">{t('frame.foot')}</p>
           </div>
           <div className="grid min-w-0 gap-0.5 min-[56.25rem]:ml-auto min-[56.25rem]:justify-items-end">
-            {tools.length > 0 && (
+            {forTax.length > 0 && (
               <nav aria-label={t('frame.tools')} className="flex flex-wrap gap-x-5.5">
-                <Links quiet={false} links={tools} />
+                <Links quiet={false} links={forTax} />
               </nav>
             )}
             <nav aria-label={t('frame.more')} className="flex flex-wrap gap-x-5.5 min-[56.25rem]:justify-end">
