@@ -49,7 +49,10 @@ const PRINT = `${actionClasses({ variant: 'plain' })} invisible data-ready:visib
 
 const AFTER_STEPS = 'mt-2.75 max-w-[36em] text-pretty print:mt-1 print:max-w-none';
 
-/** Where each exchange keeps the file, under the first row and outside its label, so a press here ticks nothing. */
+/**
+ * Where each exchange keeps the file, under the first row and outside its label, so a press here ticks nothing. From
+ * 900 px its name stands beside that, while the page is 42rem wide in its own text size; larger text puts it above.
+ */
 function FileSteps({ language }: { language: PageLanguage }) {
   const t = siteTranslator('keep', language);
   // The names each company shows in English are marked for a screen reader on the Portuguese page (CONTENT-STYLE §9).
@@ -64,7 +67,7 @@ function FileSteps({ language }: { language: PageLanguage }) {
         {STEPS.map(({ name, key }) => (
           <div
             key={key}
-            className="flex flex-col gap-0.5 border-line border-t pt-2.75 pb-3 min-[56.25rem]:grid min-[56.25rem]:grid-cols-[10rem_minmax(0,1fr)] print:grid print:grid-cols-[110px_minmax(0,1fr)] print:py-0.75"
+            className="flex flex-col gap-0.5 border-line border-t pt-2.75 pb-3 min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:grid-cols-[10rem_minmax(0,1fr)] print:grid print:grid-cols-[110px_minmax(0,1fr)] print:py-0.75"
           >
             <dt className="font-strong text-ink">{name}</dt>
             <dd>{t.rich(`steps.${key}`, marks)}</dd>

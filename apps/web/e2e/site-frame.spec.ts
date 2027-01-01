@@ -942,6 +942,23 @@ for (const path of [PRICING.en, PRICING.pt])
     expect(seen.size, 'both ways are seen').toBe(2);
   });
 
+for (const path of [KEEP.en, KEEP.pt])
+  test(`${path}: with larger text where each exchange keeps its file has room beside its name or stands under it`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const where = page.locator('main dd');
+    for (const size of ['125%', '150%', '200%'])
+      for (const width of [900, 980, 1024, 1280]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 800 });
+        // A word with a hyphen of its own, as «Livro-razão», may break there.
+        const broken = (await where.evaluateAll(brokenWords)).filter((word) => !word.includes('-'));
+        expect.soft(broken, `${width} px with the text at ${size}`).toEqual([]);
+      }
+  });
+
 // A word with a soft hyphen is a box of its own, and an underline does not reach into one.
 for (const { path, line } of [
   { path: PRICING.pt, line: 'summary' },
