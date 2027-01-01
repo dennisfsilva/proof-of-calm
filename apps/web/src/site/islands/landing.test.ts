@@ -9,6 +9,7 @@ import { sampleCloses } from '../../../scripts/sample-closes';
 import { AgeWords } from '../landing/age-words';
 import { DateSection } from '../landing/date';
 import { Sample } from '../landing/sample';
+import { inWords } from './landing-answer';
 
 // The landing page's entry (docs/UX.md §3): what it starts and when, and what it does on another day.
 
@@ -29,10 +30,12 @@ it('starts each part in a task of its own on the page’s one day, and moves the
   });
   const [date, today] = ['2025-10-20' as CalendarDate, '2026-10-20' as CalendarDate];
   const data = { portugal: { en: profile, 'pt-PT': profile }, today };
-  document.body.innerHTML = `<span data-since="${date}">1 year</span>${renderToStaticMarkup([
-    createElement(DateSection, { key: 'date', language: 'en', data }),
-    createElement(AgeWords, { key: 'words', language: 'en' }),
-  ])}`;
+  document.body.innerHTML = `<i data-page-day>20 October 2026</i><span data-since="${date}">1 year</span>${renderToStaticMarkup(
+    [
+      createElement(DateSection, { key: 'date', language: 'en', data }),
+      createElement(AgeWords, { key: 'words', language: 'en' }),
+    ],
+  )}`;
   const field = document.querySelector<HTMLInputElement>('#tried');
   const none = document.querySelector('#tried-none');
   if (!field || !none) throw new Error('no field');
@@ -42,12 +45,15 @@ it('starts each part in a task of its own on the page’s one day, and moves the
     ),
     field.max,
   ];
+  const onPaper = () => document.querySelector('[data-page-day]')?.textContent;
   await import('./landing');
   expect(seen(), 'nothing runs with the entry itself').toEqual(['1 year', '2 years', '9 months', '2026-10-20']);
   expect(vi.getTimerCount()).toBeGreaterThan(0);
+  expect(onPaper()).toBe('20 October 2026');
   vi.runAllTimers();
   expect(seen()).toEqual(['2 years', '3 years', '9 months', '2027-10-20']);
 
+  expect(onPaper()).toBe('20 October 2027');
   const comeBackOn = (day: string, target: EventTarget, event: string) => {
     vi.setSystemTime(new Date(`${day}T12:00:00Z`));
     target.dispatchEvent(new Event(event));
@@ -79,6 +85,12 @@ it('starts each part in a task of its own on the page’s one day, and moves the
     '',
     '2028-01-06',
   ]);
+
+  // The day on paper has gone along. A print brings no new one: the strips are being drawn for the sheet then, and the
+  // ages on it are still counted to the day before.
+  const last = field.max as CalendarDate;
+  comeBackOn('2028-10-19', window, 'beforeprint');
+  expect([onPaper(), field.max], 'printed past midnight on a page in view').toEqual([inWords(last), last]);
 
   // A part that fails on the new day is reported and stops no other.
   const failed = vi.fn((event: ErrorEvent) => event.preventDefault());

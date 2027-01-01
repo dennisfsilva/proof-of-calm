@@ -1,3 +1,4 @@
+import type { CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -230,5 +231,17 @@ describe('the frame of the public site', () => {
     expect(line('pricing', 'pt-PT', true)).toBe('proofofcalm.com/pt/preco');
     // The owner approved the sheets of What to keep and of the legal pages without it.
     for (const page of ['keep', 'privacy', null] as const) expect(line(page, 'en')).toBeUndefined();
+  });
+
+  it('says after the address which day the page counts to, where the page gives one, marked for its script', () => {
+    const line = (language: PageLanguage) => {
+      const day = '2027-01-01' as CalendarDate;
+      const props = { page: 'landing', language, source: true, day, children: 'between' } as const;
+      const [header = ''] = renderToStaticMarkup(createElement(SiteFrame, props)).split('</header>');
+      return /<div class="hidden [^"]*\bprint:block\b[^"]*">(.*?)<\/div>/.exec(header)?.[1]?.replaceAll('\u{a0}', ' ');
+    };
+    const marked = (day: string) => `<span data-page-day="" class="whitespace-nowrap">${day}</span>`;
+    expect(line('en')).toBe(`proofofcalm.com/en · ${marked('1 January 2027')}`);
+    expect(line('pt-PT')).toBe(`proofofcalm.com/pt · ${marked('1 de janeiro de 2027')}`);
   });
 });

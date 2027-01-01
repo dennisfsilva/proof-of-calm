@@ -95,8 +95,9 @@ but the sign-up. No page leads there yet and search engines are kept from it. `/
 owner merges the change that puts the landing page in its place. The sentence over the first strip, the six purchases and the
 answer to one date count their ages to the reader's day, or to the day of the build where that is later. The first strip
 is drawn for that day too, and a sample's strip for the sample's own. A page left open moves on to the new day when the
-reader comes back to it, or gives it a date after midnight. The bands of the six purchases stay as drawn on the day of
-the build; the shade and the ruler of the answer go with its age.
+reader comes back to it, or gives it a date after midnight; on paper that day stands beside the page's address.
+The bands of the six purchases stay as drawn on the day of the build; the shade and the ruler of the answer go with its
+age.
 
 "Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
 takes any day from 3 January 2009, Bitcoin's first, to today. A date that is chosen, or stepped to with an arrow key, is

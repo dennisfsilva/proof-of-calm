@@ -110,6 +110,18 @@ describe('the landing page before the app opens', () => {
     expect(page('pt-PT')).toContain('Esta tem <span data-since="2020-03-13">6 anos e 7 meses</span>.');
   });
 
+  it('says on paper which day it counts to, in the row of its address, and nowhere else', () => {
+    for (const [language, today, day] of [
+      ['en', LATER, '2 April 2027'],
+      ['pt-PT', LATER, '2 de abril de 2027'],
+      ['pt-PT', EARLY, '20 de outubro de 2026'],
+    ] as const) {
+      const [header = '', rest = ''] = page(language, today).split('</header>');
+      expect(words(header)).toMatch(new RegExp(`proofofcalm\\.com/(en|pt) · ${day}$`));
+      expect(rest).not.toContain('data-page-day');
+    }
+  });
+
   it('boots the landing island once the build gives it, and no script without it', () => {
     const entry = '/assets/islands/landing-ABCDEFGH.js';
     const entries = { 'holding-date': '', record: '', landing: entry };

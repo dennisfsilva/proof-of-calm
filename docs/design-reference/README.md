@@ -287,6 +287,7 @@ on the pages and in the drawing; where a table of this file dated before that da
 | Its dates | "17 Jan 2025" «17/01/2025» | "2025-01-17" in both languages | People write a day so on paper |
 | Its second column, in English only | "Type" | "Entry" | The column says whether it was bought or sold; the Portuguese was «Tipo» already |
 | Its foot | "Page 1 of 2" «Página 1 de 2» | "1 / 2" | A loose sheet says that there is another one |
+| The landing page, the top of its first sheet on paper | The day the page counts to, after its address: "proofofcalm.com/en · 1 January 2027" «proofofcalm.com/pt · 1 de janeiro de 2027» | The address alone | Every age on the sheet is counted to that day, and a sheet is read on later ones |
 | The sheet by night | A shade lighter than the page. The drawing keeps the page's own ground | The page's own ground | By night only a thin line said where the sheet ends |
 
 ## Drawn on 28 December 2026, for the site

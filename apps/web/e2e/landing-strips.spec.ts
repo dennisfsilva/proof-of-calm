@@ -413,6 +413,28 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     }
   });
 
+  test(`${path}: printed past midnight on a page in view, the first strip is drawn for the sheet, on the day it says`, async ({
+    page,
+  }) => {
+    const first = firstOf(page);
+    const day = page.locator('[data-page-day]');
+    const ages = () => first.strip.getByRole('listitem').allTextContents();
+    await page.clock.setFixedTime(new Date('2035-03-12T12:00:00Z'));
+    await page.goto(path);
+    await taken(first);
+    const [counted, said] = [await ages(), await day.textContent()];
+    expect(said).toMatch(/^12 (March|de março de) 2035$/);
+    // Nothing but the print comes: the page stayed in view, and nobody wrote in its field. An age turns on this day.
+    await page.clock.setFixedTime(new Date('2035-03-13T12:00:00Z'));
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const places = await first.strip
+      .locator('[data-slot="strip-picture"] > svg > rect')
+      .evaluateAll((all) => all.flatMap((one) => [one.getAttribute('x') ?? '0', one.getAttribute('width') ?? '']));
+    expect(places.length).toBeGreaterThan(0);
+    expect(places.filter((place) => place !== '0' && !place.endsWith('%'))).toEqual([]);
+    expect([await ages(), await day.textContent()]).toEqual([counted, said]);
+  });
+
   test(`${path}: on a phone the age is smaller the longer it is`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);

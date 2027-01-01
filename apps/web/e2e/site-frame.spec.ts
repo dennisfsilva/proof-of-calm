@@ -1355,19 +1355,22 @@ for (const path of LEGAL_PAGES)
 /** The pages whose sheets say at the top where they come from. */
 const SOURCES = [...LANDING, ...GUIDE, ...[HELP, ABOUT, PRICING].flatMap((page) => Object.values(page))];
 
+/** The line of the address, which on the landing page says the day it counts to as well. */
+const sourceOn = (page: Page, address: string) => page.locator('body header > div').filter({ hasText: address });
+
 for (const path of SOURCES) {
   const address = `proofofcalm.com${path}`;
   test(`${path}: paper has the page's address at the right of the site's name, which no screen reader meets`, async ({
     page,
   }) => {
     await page.goto(path);
-    const source = page.getByText(address, { exact: true });
+    const source = sourceOn(page, address);
     await expect(source).toHaveCount(1);
     await expect(source, 'on the screen').toBeHidden();
     expect(await page.locator('body').ariaSnapshot()).not.toContain(address);
     await page.emulateMedia({ media: 'print' });
     await expect(source).toBeVisible();
-    const row = page.locator('body header').filter({ has: source });
+    const row = source.locator('..');
     const placed = async (width: number, size: string, letters = '') => {
       await page.setViewportSize({ width, height: 1123 });
       await textAt(page, size);
@@ -1445,7 +1448,7 @@ for (const path of SOURCES) {
       return counts;
     };
     const whole = await sheets();
-    await page.getByText(address, { exact: true }).evaluate((source) => source.remove());
+    await sourceOn(page, address).evaluate((source) => source.remove());
     const without = await sheets();
     for (const [at, count] of Object.entries(whole)) {
       // On an upright A5 in this size the address stands under the name, as the guide's in English does there in the usual
@@ -1454,6 +1457,34 @@ for (const path of SOURCES) {
       const line = at.startsWith('A5, ') && at.endsWith('150%') ? 1 : 0;
       expect(count, at).toBeLessThanOrEqual((without[at] ?? 0) + line);
     }
+  });
+}
+
+for (const path of LANDING) {
+  test(`${path}: on paper the address is followed by the day the page counts to, the next one once the page reads the clock`, async ({
+    page,
+  }) => {
+    const row = sourceOn(page, `proofofcalm.com${path}`);
+    const printedOn = async (day: string) => {
+      const long = new Date(day).toLocaleDateString(path === '/pt' ? 'pt-PT' : 'en-GB', {
+        dateStyle: 'long',
+        timeZone: 'UTC',
+      });
+      await expect(row).toHaveText(`proofofcalm.com${path} · ${long}`);
+    };
+    await page.clock.setFixedTime(new Date('2035-06-01T12:00:00Z'));
+    await page.goto(path);
+    await expect(row, 'on the screen').toBeHidden();
+    await page.emulateMedia({ media: 'print' });
+    await expect(row).toBeVisible();
+    await printedOn('2035-06-01');
+    await page.clock.setFixedTime(new Date('2035-06-02T12:00:00Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await printedOn('2035-06-02');
+    // On a sheet too narrow for both, the day goes to the next line as a whole.
+    await page.setViewportSize({ width: 300, height: 800 });
+    await textAt(page, '150%');
+    expect(await row.locator('[data-page-day]').evaluate((day) => day.getClientRects().length)).toBe(1);
   });
 }
 

@@ -1,4 +1,5 @@
 import { BRAND } from '@proofofcalm/app/lib/brand';
+import type { CalendarDate } from '@proofofcalm/core';
 import { Mark } from '@proofofcalm/ui/components/mark';
 import { TextLink } from '@proofofcalm/ui/components/text-link';
 import { Fragment, type ReactNode } from 'react';
@@ -12,6 +13,7 @@ import {
   pagePath,
 } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
+import { longDate } from './long-date';
 import { whole } from './page';
 
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
@@ -78,11 +80,13 @@ type SiteFrameProps = {
   tools?: boolean;
   /** The page's address in the header, on paper alone: where the sheets come from. */
   source?: boolean;
+  /** The day the page counts to, after that address: the build's, and the reader's once the page's script has run. */
+  day?: CalendarDate;
   children: ReactNode;
 };
 
 export function SiteFrame(props: SiteFrameProps) {
-  const { page, language, motto = false, tools = true, source = false, children } = props;
+  const { page, language, motto = false, tools = true, source = false, day, children } = props;
   const t = siteTranslator('site', language);
   const legal = siteTranslator('legal', language);
   const built = (name: PageName, label: string, className = ''): FrameLink[] => {
@@ -144,7 +148,17 @@ export function SiteFrame(props: SiteFrameProps) {
         )}
         {/* Not displayed on a screen, so no screen reader meets it there. Where the row has no room for both, it goes under the name. */}
         {address !== null && (
-          <div className="hidden text-small leading-none print:block">{new URL(BRAND.origin).host + address}</div>
+          <div className="hidden text-small leading-none print:block">
+            {new URL(BRAND.origin).host + address}
+            {day && (
+              <>
+                {'\u{a0}· '}
+                <span data-page-day="" className="whitespace-nowrap">
+                  {longDate(language)(day)}
+                </span>
+              </>
+            )}
+          </div>
         )}
       </header>
       {children}
