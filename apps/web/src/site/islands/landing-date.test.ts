@@ -165,6 +165,36 @@ describe('the field on the page', () => {
     expect(told()).toBe(SAID.en.empty);
   });
 
+  it('puts a sentence in once, and the state of the field with it, whatever the browser sends after', () => {
+    open();
+    const seen = new MutationObserver(() => {});
+    seen.observe(at('#tried-none'), { childList: true, characterData: true, subtree: true });
+    seen.observe(input(), { attributeFilter: ['aria-invalid', 'aria-describedby'] });
+    const changes = () => seen.takeRecords().map(({ attributeName }) => attributeName ?? 'sentence');
+    const visit = () => {
+      input().focus();
+      input().blur();
+    };
+    const all = ['aria-describedby', 'aria-invalid', 'sentence'];
+    visit();
+    expect(changes(), 'a visit to the example').toEqual([]);
+    for (const date of ['2027-01-01', '2009-01-02', '']) {
+      input().focus();
+      give('2015-11-30');
+      changes();
+      give(date);
+      // No date waits for the next digit, or for who leaves.
+      input().blur();
+      expect(changes().toSorted(), `"${date}": input, change and blur`).toEqual(all);
+      visit();
+      give(date);
+      expect(changes(), `"${date}": a visit, and the same again`).toEqual([]);
+    }
+    give('2015-11-30');
+    visit();
+    expect(changes().toSorted(), 'a date with an answer').toEqual(all);
+  });
+
   it('says it at once to who leaves the field', () => {
     open();
     input().focus();

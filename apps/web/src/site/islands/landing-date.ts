@@ -28,16 +28,21 @@ export function startDate(today: CalendarDate, say: (age: Age) => string): void 
   if (min === null) throw new Error('the field has no first day');
   const [example, described] = [input.defaultValue, input.getAttribute('aria-describedby') ?? ''];
 
+  const mark = (name: string, value: string) => {
+    if (input.getAttribute(name) !== value) input.setAttribute(name, value);
+  };
   const tell = (judged: Judged) => {
     const right = judged.kind === 'answer';
     const hold = roomOf(found('[data-room]'));
     answer.hidden = !right;
     // Unseen and unread, and its room stays.
     if (rule) rule.style.visibility = right ? '' : 'hidden';
-    none.textContent = right ? '' : found(`[data-none="${judged.kind}"]`, sentences).textContent;
-    input.toggleAttribute('aria-invalid', false);
-    if (!right) input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', right ? described : `${described} ${none.id}`);
+    // A browser sends several events for one date, and a screen reader may read what is put in again, again.
+    const sentence = right ? '' : found(`[data-none="${judged.kind}"]`, sentences).textContent;
+    if (none.textContent !== sentence) none.textContent = sentence;
+    if (right) input.removeAttribute('aria-invalid');
+    else mark('aria-invalid', 'true');
+    mark('aria-describedby', right ? described : `${described} ${none.id}`);
     if (right) {
       showAnswer(judged.date, today, say);
       showRule(judged.date, today);
