@@ -169,20 +169,21 @@ to take. The question about shares and ETFs, whose answers are counted (ADR-0070
 January 2027, and that is complete while four things hold: the landing page says "some pages of the site" and links
 the privacy notice straight after; the notice names the question, both addresses and the count; the words beside the
 question say that yes and no are counted; and an answer is counted only as the opening of its page, one number a day.
-If more than that is ever counted, the landing page names the question again. The other sentence comes when the email
-list opens (§9): the address somebody types, and who keeps it.
+If more than that is ever counted, the landing page names the question again. And it says "some pages" for good, also
+where the table has "the main pages of the site", because the two pages behind the answers are no main pages. The other
+sentence comes when the email list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
-too). Until that day both say "Your record will stay in your browser. It will not be sent to us." «O teu registo vai ficar
-no teu navegador. Não nos vai ser enviado.» for the sentence on what does not leave, and "Tax" stands in the future
-tense ("The record will count the days and show the rule."), and the
-table above has the words from the opening on. Two more sentences hold only for now. "For now, this site still has an
+too), and the table above has the words from the opening on. Until that day both pages say "Your record will stay in your
+browser. It will not be sent to us." «O teu registo vai ficar no teu navegador. Não nos vai ser enviado.» in place of
+"Your record stays in this browser and is never sent to us." On About, "Tax" stands in the future tense ("The record will
+count the days and show the rule."). Two more sentences hold only for now. "For now, this site still has an
 older page for recording purchases, and it asks for prices in the same way." stands on About in the place of "Nothing you type on
 this site is sent to us.", which may return only when the old record page at `/` and the planner at `/today` are both
 gone, because the planner asks for prices and for a country's tax rules as well, and only until the app opens: from that
 day the app asks for prices on this same site, and the table's words stand. The landing page says "Nothing you type on this
-page is sent to us." there, which is true of that page. And "some pages of the site" stands for "the
-main pages of the site" until the front page is counted. Whoever does either puts the drawn words back
+page is sent to us." there, which is true of that page. And on About "some pages of the site" stands for "the
+main pages of the site" until the front page is counted. Whoever does either puts the drawn words back there
 (`docs/design-reference/README.md`, Built differently).
 
 **Where a date or a figure rests on a rule**: the rule in one plain sentence, and one tap away its conditions, its
