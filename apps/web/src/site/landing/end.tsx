@@ -127,8 +127,7 @@ export function Ending({ language }: PartProps) {
             {t.rich('end.say', { br: () => <br /> })}
           </p>
         </div>
-        {/* Where the column is narrower than the button of the day would be, the button takes the column. */}
-        <div className="px-pad min-[56.25rem]:@min-[49rem]/page:[&>div>a]:min-w-[min(17.5rem,100%)] min-[56.25rem]:@min-[49rem]/page:self-end min-[56.25rem]:@min-[49rem]/page:pb-6.5 min-[56.25rem]:@min-[49rem]/page:pl-12">
+        <div className="px-pad min-[56.25rem]:@min-[49rem]/page:self-end min-[56.25rem]:@min-[49rem]/page:pb-6.5 min-[56.25rem]:@min-[49rem]/page:pl-12">
           <p className="text-balance pt-5 pb-3.5 font-serif font-strong text-[length:min(1.375rem,(100cqi-2.5rem)/10)] leading-tight tracking-[-0.014em]">
             {t.rich('first.opens', { date: longDate(language)(APP_OPENS), nw: together })}
           </p>
