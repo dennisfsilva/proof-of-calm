@@ -90,8 +90,9 @@ export function startStrips(today: CalendarDate, say: (age: Age) => string): voi
   const [first, ...samples] = document.querySelectorAll<HTMLTemplateElement>('template[data-strip]');
   if (first) startStrip(first, today, say);
   for (const sample of samples) setTimeout(() => startStrip(sample, today, say));
-  // A press anywhere else puts a strip to rest (docs/UX.md §10), and so does another sample, and a sheet of paper.
+  // A press anywhere else puts a strip to rest (docs/UX.md §10), and so does another sample, and a sheet of paper. The
+  // field for one date, which changes at every digit, does not.
   const rest = () => document.dispatchEvent(new Event('pointerdown'));
-  document.addEventListener('change', rest);
+  for (const choice of document.querySelectorAll('input[name="sample"]')) choice.addEventListener('change', rest);
   window.addEventListener('beforeprint', rest);
 }

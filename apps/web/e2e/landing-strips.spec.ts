@@ -142,6 +142,12 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
       spoken.add(name);
     }
     expect(spoken.size).toBe(3);
+    // The field for one date sends this at every digit, while the mouse may lie on a strip.
+    await page.locator('#tried').evaluate((field: HTMLInputElement) => {
+      field.value = '2020-02-03';
+      for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
+    });
+    await reading(first, 'while a date is typed');
     await page.mouse.move(x + width / 2, 1);
     await resting(first, 'once the mouse has left');
     expect(await rest(first).innerHTML()).toBe(was);
