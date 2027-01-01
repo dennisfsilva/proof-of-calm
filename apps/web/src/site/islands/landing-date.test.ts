@@ -74,9 +74,10 @@ const told = () => {
   expect(unanswered, 'the answer or a sentence, never both').toBe(none.textContent !== '');
   return none.textContent || answer.dataset.bought;
 };
+const press = (key: string) => input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 /** One step in the browser's field: the key, where one was pressed, the value it has then, and its two events. */
 function give(value: string, key?: string) {
-  if (key !== undefined) input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  if (key !== undefined) press(key);
   input().value = value;
   for (const event of ['input', 'change']) input().dispatchEvent(new Event(event, { bubbles: true }));
 }
@@ -146,87 +147,141 @@ describe('the field on the page', () => {
       expect(input().getAttribute('aria-describedby')).toBe('tried-error');
     });
 
-  it('waits for who is typing, and says nothing of a date between two digits', () => {
-    open();
+  /** What is answered after each step, 250 ms apart: a key, and the value the field has then where it sends its events. */
+  const typed = (steps: readonly (readonly [key: string, value?: string])[]) => {
     input().focus();
-    for (const value of ['', '0002-01-03', '0020-01-03', '0202-01-03']) {
-      give(value);
-      vi.advanceTimersByTime(899);
-      expect(told(), `after ${value}`).toBe('2024-01-03');
-    }
-    give('2021-01-03');
-    expect(told(), 'at once').toBe('2021-01-03');
-    vi.advanceTimersByTime(5000);
-    expect(told()).toBe('2021-01-03');
-  });
+    return steps.map(([key, value]) => {
+      if (value === undefined) press(key);
+      else give(value, key);
+      vi.advanceTimersByTime(250);
+      return told();
+    });
+  };
+  const EXAMPLE = '2024-01-03';
 
-  it('answers a date typed over another once, with the last digit of its year', () => {
+  it.each([
+    [
+      'over another, in Chromium',
+      '2021-03-15',
+      [
+        ['0', EXAMPLE],
+        ['3', '2024-03-03'],
+        ['1', '2024-03-01'],
+        ['5', '2024-03-15'],
+        ['2', '0002-03-15'],
+        ['0', '0020-03-15'],
+        ['2', '0202-03-15'],
+        ['1', '2021-03-15'],
+      ],
+    ],
+    [
+      'with a day of one digit in Firefox, which sends it with the Tab and the year with its last digit',
+      '2021-03-02',
+      [['3', '2024-03-03'], ['2'], ['Tab', '2024-03-02'], ['2'], ['0'], ['2'], ['1', '2021-03-02']],
+    ],
+    [
+      'over one that does not exist',
+      '2021-11-30',
+      [
+        ['1'],
+        ['1', '2024-11-03'],
+        ['3'],
+        ['1', ''],
+        ['2'],
+        ['0'],
+        ['2'],
+        ['1', ''],
+        ['ArrowLeft'],
+        ['3', '2021-11-03'],
+      ].concat([['0', '2021-11-30']]),
+    ],
+    [
+      'where the year comes first',
+      '2021-03-15',
+      [
+        ['2', '0002-01-03'],
+        ['0', '0020-01-03'],
+        ['2', '0202-01-03'],
+        ['1', '2021-01-03'],
+        ['0', '2021-01-03'],
+        ['3', '2021-03-03'],
+        ['1', '2021-03-01'],
+        ['5', '2021-03-15'],
+      ],
+    ],
+    ['as a day alone', '2024-01-05', [['ArrowRight'], ['0', ''], ['5', '2024-01-05']]],
+    ['as a part that is cleared', '', [['Backspace', '']]],
+    ['as a part that is cleared forwards', '', [['Delete', '']]],
+    [
+      'after the old one was cleared',
+      '2021-03-15',
+      [
+        ['Backspace', ''],
+        ['0'],
+        ['3', '2024-03-03'],
+        ['1', '2024-03-01'],
+        ['5', '2024-03-15'],
+        ['2', '0002-03-15'],
+        ['0', '0020-03-15'],
+        ['2', '0202-03-15'],
+        ['1', '2021-03-15'],
+      ],
+    ],
+  ] as [string, string, [string, string?][]][])('answers once a date typed %s', (_, last, steps) => {
     open();
-    input().focus();
-    const answered: (string | undefined)[] = [];
-    for (const [key, value] of [
-      ['0', '2024-01-03'],
-      ['3', '2024-03-03'],
-      ['1', '2024-03-01'],
-      ['5', '2024-03-15'],
-      ['2', '0002-03-15'],
-      ['0', '0020-03-15'],
-      ['2', '0202-03-15'],
-      ['1', '2021-03-15'],
-    ] as const) {
-      give(value, key);
-      vi.advanceTimersByTime(899);
-      answered.push(told());
-    }
-    expect(answered).toEqual([...Array(7).fill('2024-01-03'), '2021-03-15']);
-    vi.advanceTimersByTime(5000);
-    expect(told()).toBe('2021-03-15');
-  });
-
-  it('answers a day or a month typed alone once 900 ms have passed, or who types has left', () => {
-    open();
-    input().focus();
-    // Between two parts of the date Chromium's `change` finds the field without the focus, and no `blur` was sent.
-    const elsewhere = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(document.body);
-    give('2024-03-03', '3');
-    elsewhere.mockRestore();
-    expect(at('#tried-words').textContent, 'the day in words follows at once').toBe('3 March 2024');
-    vi.advanceTimersByTime(899);
-    expect(told()).toBe('2024-01-03');
+    expect(new Set(typed(steps))).toEqual(new Set([EXAMPLE]));
+    vi.advanceTimersByTime(649);
+    expect(told(), '899 ms after the last key').toBe(EXAMPLE);
     vi.advanceTimersByTime(1);
-    expect(told()).toBe('2024-03-03');
-    give('', '0');
-    give('2024-03-05', '5');
-    expect(told(), 'the year is the one before the day went').toBe('2024-03-03');
+    expect(told()).toBe(last || SAID.en.empty);
+  });
+
+  it('follows at once with the day in words, and with the answer when who types leaves', () => {
+    open();
+    typed([['3', '2024-03-03']]);
+    expect(at('#tried-words').textContent).toBe('3 March 2024');
+    expect(told()).toBe(EXAMPLE);
     input().blur();
-    expect(told()).toBe('2024-03-05');
+    expect(told()).toBe('2024-03-03');
   });
 
-  it('answers at once the same year typed again, a step of an arrow, and a day chosen after a digit', () => {
+  it('answers at once what is not typed: a step with a key, the picker, a wheel, and a paste', () => {
     open();
     input().focus();
-    give('0002-01-03', '2');
-    give('2024-01-04', '4');
-    expect(told(), 'the year again').toBe('2024-01-04');
-    give('2024-01-05', 'ArrowUp');
-    expect(told(), 'an arrow').toBe('2024-01-05');
-    give('2024-01-06', '6');
-    expect(told(), 'a digit waits').toBe('2024-01-05');
+    for (const [index, key] of ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].entries()) {
+      give('2024-04-04', '4');
+      give(`2024-05-0${index + 1}`, key);
+      expect(told(), `${key} after a digit`).toBe(`2024-05-0${index + 1}`);
+    }
+    for (const [index, key] of [' ', 'Enter', 'F4'].entries()) {
+      give('2024-04-04', '4');
+      press(key);
+      give(`2024-06-0${index + 1}`);
+      expect(told(), `a day chosen after "${key}"`).toBe(`2024-06-0${index + 1}`);
+    }
+    give('2024-04-04', '4');
     input().dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    give('2024-02-09');
-    expect(told(), 'the picker').toBe('2024-02-09');
+    give('2024-07-01');
+    expect(told(), 'the picker under a pointer').toBe('2024-07-01');
     vi.advanceTimersByTime(5000);
-    expect(told(), 'and the digit’s own wait is over').toBe('2024-02-09');
+    expect(told(), 'and the digit’s own wait is over').toBe('2024-07-01');
+    give('2024-07-02');
+    expect(told(), 'a wheel').toBe('2024-07-02');
+    press('Control');
+    give('2024-07-03', 'v');
+    expect(told(), 'a paste').toBe('2024-07-03');
+    give('');
+    expect(told(), 'the picker’s own "Clear"').toBe(SAID.en.empty);
   });
 
-  it('says that no date is there once 900 ms have passed without a digit', () => {
+  it('still counts as typing over the keys that only move', () => {
     open();
     input().focus();
-    give('');
-    vi.advanceTimersByTime(899);
-    expect(told()).toBe('2024-01-03');
-    vi.advanceTimersByTime(1);
-    expect(told()).toBe(SAID.en.empty);
+    for (const key of ['Tab', 'Shift', 'ArrowLeft', 'ArrowRight', '/', '.', '-']) {
+      give('2024-03-03', '3');
+      give('2024-03-02', key);
+      expect(told(), key).toBe(EXAMPLE);
+    }
   });
 
   it('puts a sentence in once, and the state of the field with it, whatever the browser sends after', () => {
@@ -262,7 +317,7 @@ describe('the field on the page', () => {
   it('says it at once to who leaves the field', () => {
     open();
     input().focus();
-    give('0202-01-03');
+    give('0202-01-03', '2');
     expect(told()).toBe('2024-01-03');
     input().blur();
     expect(told()).toBe(SAID.en.empty);
