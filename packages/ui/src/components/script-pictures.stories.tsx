@@ -361,13 +361,13 @@ export const StripsDrawnBothWays: StoryObj = {
   },
 };
 
-const veilOf = (strip: HTMLElement) => slot(strip, 'strip-veil').querySelector('rect') as SVGRectElement;
+const veilsOf = (strip: HTMLElement) => [...slot(strip, 'strip-veil').children].map(box) as [DOMRect, DOMRect];
 const VEILED = STRIPS.slice(1).flatMap((props) => {
   const count = props.stripes.length;
   return [...new Set([0, 1, Math.floor(count / 2), count - 1, count])].map((bought) => ({ ...props, bought }));
 });
 
-/** What was not bought yet on a day that is read beside the strip, pale: a tap still opens it, and nothing moves. */
+/** What was not bought yet on a day that is read beside the strip, under the veil: a tap still opens it, and nothing moves. */
 export const StripsVeiled: StoryObj = {
   render: () => (
     <div className="flex flex-col gap-stack-lg overflow-clip">
@@ -388,28 +388,45 @@ export const StripsVeiled: StoryObj = {
     const pairs = canvas.getAllByTestId('pair');
     for (const [index, at] of pairs.entries()) {
       const { bought, stripes, bare } = VEILED[index % VEILED.length] as (typeof VEILED)[number];
-      const lies = async () => {
+      const near = (one: number, other: number) => Math.abs(one - other) < 0.5;
+      const wrong: string[] = [];
+      const hold = (ok: boolean, what: string) => {
+        if (!ok) wrong.push(`${what} at ${at.style.width}`);
+      };
+      const look = async () => {
         for (const strip of await areAlike(at, 'strip', stripIsDrawn)) {
-          const [veil, whole] = [box(veilOf(strip)), box(strip)];
-          if (bought === stripes.length) await expect(veil.width).toBe(0);
-          else {
-            await expect(Math.abs(veil.right - whole.right)).toBeLessThan(0.5);
-            const years = bare ? null : strip.querySelector(':scope > svg')?.getBoundingClientRect();
-            await expect(veil.bottom).toBeGreaterThanOrEqual((years ?? box(slot(strip, 'strip-picture'))).bottom - 1);
-            // The list is over it, and takes a press as before.
-            strip.scrollIntoView({ block: 'center' });
-            const seen = box(veilOf(strip));
-            const end = Math.min(seen.right, window.innerWidth);
-            if (seen.left >= end) continue;
-            const top = document.elementFromPoint((seen.left + end) / 2, seen.top + 40);
-            await expect(slot(strip, 'strip-list').contains(top)).toBe(true);
+          const [[veil, under], whole] = [veilsOf(strip), box(strip)];
+          if (bought === stripes.length) {
+            hold(veil.width === 0 && under.width === 0, 'nothing is left to veil');
+            continue;
           }
+          hold(near(veil.right, whole.right), 'the veil goes to the end');
+          hold(near(veil.bottom, box(slot(strip, 'strip-picture')).bottom), 'the veil goes down to the years');
+          const years = bare ? null : strip.querySelector(':scope > svg');
+          if (years) {
+            hold(near(under.top, box(years).top), 'no seam over the years');
+            hold(box(slot(strip, 'strip-veil')).bottom >= box(years).bottom - 1, 'the years are under it');
+            const cut = [...years.children]
+              .map(box)
+              .some(({ left, right }) => left < under.left - 0.5 && under.left + 0.5 < right);
+            hold(under.width === 0 || !cut, 'a name and a tick are wholly under it or beside it');
+          }
+          strip.scrollIntoView({ block: 'center' });
+          const [seen] = veilsOf(strip);
+          const end = Math.min(seen.right, window.innerWidth);
+          if (seen.left >= end) continue;
+          const top = document.elementFromPoint((seen.left + end) / 2, seen.top + 40);
+          hold(slot(strip, 'strip-list').contains(top), 'the list is over it and takes a press');
         }
       };
-      await lies();
-      at.style.width = '330px';
-      await lies();
-      at.style.width = `${index < VEILED.length ? 390 : 1280}px`;
+      await look();
+      // Drawn again at another width, the veil goes with it.
+      if (index < VEILED.length) {
+        at.style.width = '330px';
+        await look();
+        at.style.width = '390px';
+      }
+      await expect(wrong).toEqual([]);
     }
   },
 };

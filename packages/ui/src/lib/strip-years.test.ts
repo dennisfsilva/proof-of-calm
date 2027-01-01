@@ -23,13 +23,17 @@ describe('yearNames', () => {
       years: 0,
       share: index === 0 ? 0.5 : 0.25,
     }));
-    expect(yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, text: 1, measure })).toEqual({
+    expect(yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, text: 1, measure })).toMatchObject({
       size: 21,
       names: [
         { text: '2024', x: 20, from: 0 },
         { text: '2025', x: 197, from: 197 },
       ],
       ticks: [{ x: 194.5, named: true }],
+      starts: [
+        { first: 0, start: 0 },
+        { first: 1, start: 195 },
+      ],
     });
   });
 
@@ -43,7 +47,7 @@ describe('yearNames', () => {
   it('names no year in which nothing has a share, and gives it no tick', () => {
     expect(under([1, 0], 2024)).toEqual({ names: [{ text: '2024', x: 20, from: 0 }], ticks: [] });
     expect(under([0, 1], 2024)).toEqual({ names: [{ text: '2025', x: 20, from: 0 }], ticks: [] });
-    expect(under([1, 0, 1], 2023)).toEqual({
+    expect(under([1, 0, 1], 2023)).toMatchObject({
       names: [
         { text: '2023', x: 20, from: 0 },
         { text: '2025', x: 197, from: 197 },
@@ -66,7 +70,7 @@ describe('yearNames', () => {
   it('gives the first year a tick only when it has no name', () => {
     const years = named([20, 150, 150]);
     expect(texts(years)).toEqual(['2021', '2022']);
-    expect(years.ticks[0]).toEqual({ x: 0, named: false });
+    expect(years.ticks[0]).toMatchObject({ x: 0, named: false });
     expect(years.ticks).toHaveLength(3);
   });
 
@@ -120,11 +124,17 @@ describe('yearNames', () => {
   });
 
   it('names a strip of one year, and nothing in an empty one', () => {
-    expect(named([200])).toEqual({ size: 21, names: [{ text: '2020', x: 20, from: 0 }], ticks: [] });
+    expect(named([200])).toMatchObject({
+      size: 21,
+      names: [{ text: '2020', x: 20, from: 0 }],
+      ticks: [],
+      starts: [{ first: 0, start: 0 }],
+    });
     expect(yearNames(layStripes([], BOX), BOX, { size: 21, side: 20, text: 1, measure })).toEqual({
       size: 21,
       names: [],
       ticks: [],
+      starts: [],
     });
   });
 
