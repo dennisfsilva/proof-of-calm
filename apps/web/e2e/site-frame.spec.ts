@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { frontPage, pageLink } from '../lib/site/pages';
+import { printed } from './sheets';
 import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
@@ -1285,4 +1286,70 @@ for (const path of LEGAL_PAGES)
     await page.emulateMedia({ media: 'print' });
     await expect(index.filter({ visible: true })).toHaveCount(0);
     await expect(seen).toHaveCount(0);
+  });
+
+/** What the last line of these pages says on paper: where the sheets come from, and the sentence of the foot. */
+const FOOT = {
+  en: 'Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.',
+  pt: 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.',
+};
+const SOURCES = [...LANDING, ...Object.values(HELP), ...Object.values(ABOUT), ...Object.values(PRICING)];
+const A4 = { format: 'A4' };
+/** The sentence once on paper: after the address of the page at the end of it, or nowhere. */
+const footOnPaper = (page: Page, path: string) =>
+  page.getByText(path.startsWith('/pt') ? FOOT.pt : FOOT.en).filter({ visible: true });
+
+for (const path of SOURCES) {
+  const line = `proofofcalm.com${path} · ${path.startsWith('/pt') ? FOOT.pt : FOOT.en}`;
+  test(`${path}: paper ends with the page's address and the sentence of the foot, which no screen reader meets`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const source = page.getByText(line, { exact: true });
+    await expect(source).toHaveCount(1);
+    await expect(source, 'on the screen').toBeHidden();
+    expect(await page.locator('body').ariaSnapshot()).not.toContain(`proofofcalm.com${path}`);
+    await page.emulateMedia({ media: 'print' });
+    await expect(source).toBeVisible();
+    await expect(footOnPaper(page, path)).toHaveCount(1);
+    const last = await page.evaluate(
+      () => [...document.querySelectorAll('p')].filter((each) => each.checkVisibility()).at(-1)?.textContent,
+    );
+    expect(last, 'the last paragraph on paper').toBe(line);
+    // The address stays on one line of any sheet that holds it, in larger text as well.
+    await textAt(page, '150%');
+    for (let width = 400; width <= 800; width += 25) {
+      await page.setViewportSize({ width, height: 1123 });
+      const lines = await source.evaluate((whole, length) => {
+        const range = document.createRange();
+        const words = whole.firstChild;
+        if (!words) throw new Error('the line holds no words');
+        range.setStart(words, 0);
+        range.setEnd(words, length);
+        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+      }, `proofofcalm.com${path}`.length);
+      expect(lines, `the address at ${width} px`).toBe(1);
+    }
+  });
+
+  test(`${path}: the file ends with that line, whole on the last sheet`, async ({ page }, testInfo) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip, not a disabled test
+    test.skip(testInfo.project.name !== 'desktop', 'only Chromium prints to a file, on a sheet of its own size');
+    await page.goto(path);
+    const whole = await printed(page, A4, '0.4in');
+    const sheets = Math.max(...whole.flatMap((part) => part.sheets));
+    expect(whole.at(-1)).toEqual({ kind: 'P', sheets: [sheets] });
+    // Without it the file holds one paragraph fewer, and the rest in the same order.
+    await page.getByText(line, { exact: true }).evaluate((source) => source.remove());
+    const rest = await printed(page, A4, '0.4in');
+    expect(whole.map(({ kind }) => kind)).toEqual([...rest.map(({ kind }) => kind), 'P']);
+  });
+}
+
+for (const path of PAGES.filter((each) => !SOURCES.includes(each)))
+  test(`${path}: paper ends as it did, without the page's address`, async ({ page }) => {
+    await page.goto(path);
+    await page.emulateMedia({ media: 'print' });
+    await expect(footOnPaper(page, path)).toHaveCount(0);
+    await expect(page.getByText(`proofofcalm.com${path} ·`)).toHaveCount(0);
   });

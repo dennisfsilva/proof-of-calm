@@ -37,7 +37,7 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
   const values = legalValues(owner ?? ownerValues(language));
   const [before, after] = t('title').split(BRAND.name);
   return (
-    <SiteFrame page="about" language={language} motto>
+    <SiteFrame page="about" language={language} motto source>
       <PageMain
         title={
           <>
