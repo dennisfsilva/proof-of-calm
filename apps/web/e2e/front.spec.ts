@@ -13,16 +13,21 @@ const LANGUAGES = [
     list: 'The sample’s purchases, oldest first',
     // Where the first screen ends at 320, 360 and 390 px: with the window where it fits, under it where it does not.
     ends: [843, 780, 844],
+    description:
+      'A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it. The record is kept on your own device, with no account.',
   },
   {
     language: 'pt-PT',
     title: 'Proof of Calm: a tua cripto, compra a compra',
     list: 'As compras do exemplo, da mais antiga à mais recente',
     ends: [873, 820, 844],
+    description:
+      'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens. O registo fica no teu dispositivo, sem conta.',
   },
 ] as const satisfies readonly {
   language: PageLanguage;
   title: string;
+  description: string;
   list: string;
   ends: readonly number[];
 }[];
@@ -53,7 +58,7 @@ const BOUGHT = 'p > b + span';
 const PAID = `${BOUGHT} > span:last-child`;
 const picture = (page: Page) => page.locator('[data-slot="strip-picture"]');
 
-for (const { path, language, title, list, ends } of FRONTS) {
+for (const { path, language, title, description, list, ends } of FRONTS) {
   test(`${path} answers with the landing page, noindex, its strip named and no script`, async ({ page }) => {
     await page.addInitScript(recordCspViolations);
     const response = await page.goto(path);
@@ -61,6 +66,7 @@ for (const { path, language, title, list, ends } of FRONTS) {
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
     const purchases = page.getByRole('list', { name: list, exact: true });
     await expect(purchases).toHaveCount(1);
