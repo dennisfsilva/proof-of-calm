@@ -122,6 +122,8 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
   });
 
   test(`${path}: with larger text nothing goes sideways and no heading breaks a word`, async ({ page }) => {
+    // Twenty settings of the page, each laid out twice: WebKit needs more than the usual time while other tests run.
+    test.slow();
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const headings = page.locator('main :is(h1, h2)');
