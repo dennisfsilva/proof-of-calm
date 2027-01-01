@@ -136,7 +136,7 @@ export function Ending({ language }: PartProps) {
       <Maker language={language} />
       <div className="wrap-break-word mt-18 min-[56.25rem]:mt-28 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] print:mt-10 print:break-inside-avoid">
         {/* The field of a strip with no purchase in it: the first shade, as pale. */}
-        <div className="flex min-h-44 items-end bg-age-0/26 px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0">
+        <div className="flex min-h-44 items-end bg-age-0/26 px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0 print:px-5">
           <p className="text-balance font-serif font-strong text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/9.4))] leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/9.4)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/9.4)] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]">
             {t.rich('end.say', { br: () => <br /> })}
           </p>
