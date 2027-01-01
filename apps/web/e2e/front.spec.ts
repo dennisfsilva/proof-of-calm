@@ -491,7 +491,8 @@ test.describe('the landing page’s plain parts and its end', () => {
 
   /** What is seen between the large sentence, the one under it and the first line after both. */
   const spacesBetween = (column: Element) => {
-    const [large, under, after] = [...column.children].map((part) => {
+    const [sentences, ...rest] = column.children;
+    const [large, under, after] = [...(sentences?.children ?? []), ...rest].map((part) => {
       const drawn = document.createRange();
       drawn.selectNodeContents(part.querySelector('h3, a') ?? part);
       const boxes = [...drawn.getClientRects()];
@@ -671,6 +672,12 @@ test.describe('the landing page’s plain parts and its end', () => {
         .getByRole('listitem')
         .evaluateAll((rows) => rows.map((row) => getComputedStyle(row).breakInside));
       expect(cuts).toEqual(Array(6).fill('avoid'));
+      // «Is not sent to us» stands only with what does leave, in the sentence under it (docs/LEGAL.md §4).
+      for (const part of ['h-private', 'h-maker']) {
+        const opening = page.locator(`section[aria-labelledby="${part}"] p`).first().locator('..');
+        await expect(opening, `the sentences under ${part} are not parted`).toHaveCSS('break-inside', 'avoid');
+        await expect(opening.locator('> p')).toHaveCount(2);
+      }
     });
   }
 });

@@ -90,7 +90,7 @@ describe('the end of the landing page', () => {
       const [stays, makes] = ['h-private', 'h-maker'].map((id) => {
         const part = new RegExp(`<section aria-labelledby="${id}".*?</section>`, 's').exec(html)?.[0] ?? '';
         expect(part.match(/<p class="[^"]*\bfont-serif\b/g), `one large sentence under ${id}`).toHaveLength(1);
-        return /<\/h2><div[^>]*><p class="([^"]*\bfont-serif\b[^"]*)">[^<]*<\/p><p class="([^"]*)">[^<]*<\/p>/
+        return /<\/h2><div[^>]*><div[^>]*><p class="([^"]*\bfont-serif\b[^"]*)">[^<]*<\/p><p class="([^"]*)">[^<]*<\/p>/
           .exec(part)
           ?.slice(1);
       });
