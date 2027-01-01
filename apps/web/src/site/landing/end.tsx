@@ -15,7 +15,7 @@ import { Part } from './part';
 
 /** What a part holds beside its heading. */
 const BESIDE =
-  'wrap-break-word px-pad pt-3.5 min-[56.25rem]:@min-[49rem]/page:pt-1.5 min-[56.25rem]:@min-[49rem]/page:pl-0';
+  'wrap-break-word px-pad pt-3.5 min-[56.25rem]:@min-[49rem]/page:px-0 min-[56.25rem]:@min-[49rem]/page:pt-1.5';
 /** The first sentence of a part: what somebody takes from it who reads no further. */
 const LARGE =
   'text-pretty font-serif text-[length:min(1.3125rem,10vw)] leading-[1.38] tracking-[-0.014em] min-[56.25rem]:text-[length:min(1.6875rem,10vw)] min-[56.25rem]:leading-[1.32]';
