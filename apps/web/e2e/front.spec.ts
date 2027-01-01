@@ -673,18 +673,24 @@ test.describe('the landing page’s plain parts and its end', () => {
             const at = `${width} px with the text at ${size}`;
             await textAt(page, size);
             expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
-            for (const line of [say, when]) {
-              const { right, lines: taken } = await line.evaluate(words);
-              const edge = await line.evaluate((p) => {
-                const column = p.parentElement as HTMLElement;
-                return (
-                  column.getBoundingClientRect().right - Number(getComputedStyle(column).paddingRight.replace('px', ''))
-                );
-              });
-              // The day on one line may take a second where letters are wider; a line of two has nowhere to go.
-              if (taken > 1) expect(edge - right, `room at the end of a line at ${at}`).toBeGreaterThanOrEqual(6);
-              if (line === say) expect(taken, `two lines at ${at}`).toBe(2);
-              else expect(taken, `at most two lines at ${at}`).toBeLessThanOrEqual(2);
+            const { right, lines: taken } = await say.evaluate(words);
+            const edge = await say.evaluate((p) => {
+              const column = p.parentElement as HTMLElement;
+              return (
+                column.getBoundingClientRect().right - Number(getComputedStyle(column).paddingRight.replace('px', ''))
+              );
+            });
+            expect(taken, `two lines at ${at}`).toBe(2);
+            // Its break is written in, so a line that grows with its letters has nowhere to go.
+            expect(edge - right, `room at the end of a line at ${at}`).toBeGreaterThanOrEqual(6);
+            // The sentence with the day breaks by itself, a word earlier or later: two lines hold it, and wider letters too.
+            for (const wider of [0.5, 0]) {
+              await when.evaluate((p: HTMLElement, by) => {
+                p.style.letterSpacing = '';
+                p.style.letterSpacing = `calc(${getComputedStyle(p).letterSpacing} + ${by}px)`;
+              }, wider);
+              const { lines } = await when.evaluate(words);
+              expect(lines, `at most two lines at ${at}, letters ${wider} px wider`).toBeLessThanOrEqual(2);
             }
             const box = await field.boundingBox();
             expect(box?.x, `the field starts at the page's edge at ${at}`).toBe(0);
