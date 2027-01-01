@@ -12,7 +12,7 @@ import {
   type StripeFace,
   SUM,
   stripPicture,
-  veilBar,
+  veilBars,
   YEARS,
   yearRow,
 } from '#lib/strip-shapes';
@@ -131,6 +131,7 @@ function Strip({
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());
   const years = bare ? [] : yearRow(picture);
+  const [veil, yearsVeil] = veilBars(picture, bought, frame);
   const resting = stripes.findIndex(({ id }) => id === raised);
   // Drawn once, for the server: from then on the script raises, and React must not take it back.
   const [first] = useState(() => ({ up: resting, bars: raisedShapes(picture, resting, frame) }));
@@ -189,10 +190,16 @@ function Strip({
         <svg
           data-slot="strip-veil"
           width="100%"
+          opacity={0.76}
           aria-hidden="true"
-          className={cn('absolute inset-x-0 top-0 print:hidden', LIST_HEIGHTS[years.length > 0 ? 1 : 0])}
+          className={cn(
+            'absolute inset-x-0 top-0 fill-background print:hidden',
+            LIST_HEIGHTS[years.length > 0 ? 1 : 0],
+          )}
         >
-          <rect {...veilBar(picture, bought, frame)} height="100%" opacity={0.76} className="fill-background" />
+          <rect {...veil} className="h-[calc(var(--strip-height)+var(--strip-rise))]" />
+          {/* The years have their own, which cuts no name. */}
+          <rect {...yearsVeil} height="100%" className="[y:calc(var(--strip-height)+var(--strip-rise))]" />
         </svg>
         {stripes.length === 0 && hollow !== undefined && (
           <p className="relative px-pad pt-6 pb-4 font-serif font-strong text-title min-[56.25rem]:text-head">

@@ -1,6 +1,6 @@
 // Draws and reads a strip that a server sent, on a page without React (docs/DESIGN.md §8). The markup is the one of
 // components/strip.tsx, and that stays its only owner.
-import { drawBefore, svgOf } from './draw-svg';
+import { drawBefore, redraw, svgOf } from './draw-svg';
 import { watchPrinted } from './picture-measure';
 import { readStrip } from './read-strip';
 import { measureStrip } from './strip-measure';
@@ -11,7 +11,7 @@ import {
   type StripFrame,
   type StripPicture,
   stripPicture,
-  veilBar,
+  veilBars,
   yearRow,
 } from './strip-shapes';
 
@@ -46,8 +46,7 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
   let bought: number | null = null;
 
   function layVeil() {
-    for (const [name, value] of Object.entries(veilBar(picture, bought, frame)))
-      slot('veil')?.firstElementChild?.setAttribute(name, String(value));
+    redraw(slot('veil'), veilBars(picture, bought, frame));
   }
 
   function draw(at: StripFrame) {

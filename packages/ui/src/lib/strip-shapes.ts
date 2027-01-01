@@ -13,7 +13,7 @@ import {
   type StripLayout,
 } from './strip-layout';
 import { type SpokenWords, type StripeWords, stripeWords } from './strip-words';
-import { keptApart, type Measure, yearNames } from './strip-years';
+import { keptApart, type Measure, type YearNames, yearNames } from './strip-years';
 
 /** A stripe, with what it says of its purchase. Up to nine speak, and only when each has words. */
 export type StripeFace = StripeShape & { readonly words?: StripeWords };
@@ -41,6 +41,8 @@ export type StripPicture = {
   /** A group for each stripe that speaks; none when the years stand below. */
   readonly words: readonly Shape[];
   readonly years: readonly Shape[];
+  /** Where each year's part of the row below begins. */
+  readonly starts: YearNames['starts'];
 };
 
 /** The token `--strip-rise` in px: the room above every strip, which a raised stripe fills. */
@@ -175,14 +177,14 @@ function wordShapes(
   });
 }
 
-function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
+function yearShapes(layout: StripLayout, frame: StripFrame): Pick<StripPicture, 'years' | 'starts'> {
   const { box, side, year, text, measured, measure } = frame;
-  const { size, names, ticks } = yearNames(layout, box, { size: year, side, text, measure: measure.year });
+  const { size, names, ticks, starts } = yearNames(layout, box, { size: year, side, text, measure: measure.year });
   // The page's side is a token that grows with the text, as the first name does.
   const larger = names.map((name) => (name.x === side && name.from === 0 ? { ...name, x: 2 * side } : name));
   const kept = new Set(keptApart(larger, 2 * size, box.width, measure.year));
   const snap = (x: number) => (measured ? Math.round(x * box.dots) / box.dots : x);
-  return [
+  const years = [
     ...ticks.map(
       ({ x, named }): Shape => ({
         tag: 'rect',
@@ -204,6 +206,7 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
       };
     }),
   ];
+  return { years, starts };
 }
 
 /** While `hidden`, a bar stands for each amount, and no shape holds the figure. */
@@ -215,7 +218,7 @@ export function stripPicture(stripes: readonly StripeFace[], frame: StripFrame, 
     layout,
     stripes: stripeShapes(layout, frame),
     words,
-    years: words.length > 0 ? [] : yearShapes(layout, frame),
+    ...(words.length > 0 ? { years: [], starts: [] } : yearShapes(layout, frame)),
   };
 }
 
@@ -237,15 +240,23 @@ export const yearRow = ({ years }: StripPicture): readonly Shape[] =>
       ];
 
 /**
- * Where the veil lies over the stripes not bought yet: from the middle of the gap before the first of them to the end.
+ * Where the veil lies over what was not bought yet: over the stripes from the middle of the gap before the first of
+ * them, over the row of years from the first year that has none yet, so that no name is cut, and both to the end.
  * `bought` is how many had been, since a strip knows the order of its purchases and not their days; null veils nothing.
  */
-export function veilBar({ layout: { cells } }: StripPicture, bought: number | null, frame: StripFrame) {
+export function veilBars({ layout: { cells }, starts }: StripPicture, bought: number | null, frame: StripFrame) {
   const at = bought ?? cells.length;
-  const next = cells[at];
-  if (next === undefined) return { x: 0, width: 0 };
-  const x = ((cells[at - 1]?.x1 ?? 0) + next.x0) / 2;
-  return span({ x, width: frame.box.width - x }, frame);
+  const { width } = frame.box;
+  // Where nothing is left to veil it has no width, at the strip's edge.
+  const from = (start: number) => {
+    const x = Math.min(start, width);
+    return span({ x, width: width - x }, frame);
+  };
+  return [
+    from(((cells[at - 1]?.x1 ?? 0) + (cells[at]?.x0 ?? Number.POSITIVE_INFINITY)) / 2),
+    // The last name may start before the tick of a year that has no name, so the furthest to the left counts.
+    from(Math.min(...starts.map(({ first, start }) => (first >= at ? start : Number.POSITIVE_INFINITY)))),
+  ] as const;
 }
 
 /** The two bars of the raised stripe, the ground's and its own; null when none is raised. */

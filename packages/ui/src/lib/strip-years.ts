@@ -11,18 +11,20 @@ export type YearNames = {
   /** `from`: where the name's own year starts. */
   readonly names: readonly { readonly text: string; readonly x: number; readonly from: number }[];
   readonly ticks: readonly { readonly x: number; readonly named: boolean }[];
+  /** Of every year its first stripe, and where its own part of the row begins, before its tick and its name. */
+  readonly starts: readonly { readonly first: number; readonly start: number }[];
 };
 
-type Year = { readonly year: number; readonly x0: number; x1: number };
+type Year = { readonly year: number; readonly first: number; readonly x0: number; x1: number };
 
 /** The years in which something has a share: the others have no place in the strip. */
 function yearsOf(cells: readonly Cell[]): Year[] {
   const years: Year[] = [];
-  for (const { year, share, x0, x1 } of cells) {
+  for (const [first, { year, share, x0, x1 }] of cells.entries()) {
     if (share <= 0) continue;
     const last = years.at(-1);
     if (last?.year === year) last.x1 = x1;
-    else years.push({ year, x0, x1 });
+    else years.push({ year, first, x0, x1 });
   }
   return years;
 }
@@ -97,14 +99,20 @@ export function yearNames(
     [String, short].flatMap((name) => sizes.map((at) => way(name, at))),
   );
   const best = ways.reduce((most, next) => (next.names.length > most.names.length ? next : most));
-  const ticks = years.map((year, index) => ({
-    x: index === 0 ? 0 : year.x0 - layout.gap / 2 - 0.75,
-    named: best.names.some((name) => name.year === year),
-  }));
+  let used = 0;
+  const row = years.map((year, index) => {
+    const name = best.names.find((one) => one.year === year);
+    const x = index && year.x0 - layout.gap / 2 - 0.75;
+    // The last name may start before its tick, and a name may reach over a year that has none.
+    const start = Math.max(used, Math.min(Math.round(x * box.dots) / box.dots, name?.x ?? x));
+    if (name) used = name.x + measure(name.text, best.size);
+    return { x, named: name !== undefined, first: year.first, start };
+  });
   return {
     size: best.size,
     names: best.names.map(({ text, x, year }) => ({ text, x, from: year.x0 })),
     // The first year has no gap before it, so it has a tick only in place of a name.
-    ticks: ticks.filter((tick, index) => index > 0 || !tick.named),
+    ticks: row.filter((tick, index) => index > 0 || !tick.named),
+    starts: row,
   };
 }

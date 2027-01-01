@@ -53,7 +53,7 @@ const partsOf = (page: Page, name: SampleName) => {
     stripe: sample.locator('[data-said="stripe"]'),
     strip: sample.locator('[data-slot="strip-list"]'),
     buttons: sample.locator('[data-slot="strip"] li > button'),
-    veil: sample.locator('[data-slot="strip-veil"] > rect'),
+    veil: sample.locator('[data-slot="strip-veil"] > rect').first(),
     chart: sample.locator('[data-slot="worth-chart"]'),
     picture: sample.locator('[data-slot="worth-picture"]'),
     hand: sample.locator('[data-slot="worth-hand"]'),
@@ -405,6 +405,44 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
       await tell(page, 'afterprint');
       await speaks(parts, 'rest', 'after a print');
     }
+  });
+
+  test(`${path}: a day in the middle of a year leaves the year's name whole`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, path);
+    await choose(page, names.elevenYears);
+    const { slider } = partsOf(page, 'elevenYears');
+    await expect(slider).toBeVisible();
+    const { across, wrong } = await slider.evaluate((input: HTMLInputElement) => {
+      const strip = input.closest('[data-sample]')?.querySelector('[data-slot="strip"]');
+      const [over, under] = strip?.querySelectorAll('[data-slot="strip-veil"] > rect') ?? [];
+      const row = strip?.querySelector('[data-slot="strip-years"]');
+      if (!over || !under || !row) throw new Error('no veil or no years');
+      const marks = [...row.children];
+      const across = new Set<string | null>();
+      const wrong = new Set<string>();
+      for (let at = 0; at <= Number(input.max); at++) {
+        input.value = String(at);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const [edge, years] = [over, under].map((one) => one.getBoundingClientRect());
+        if (!edge?.width || !years?.width) continue;
+        for (const mark of marks) {
+          const { left, right } = mark.getBoundingClientRect();
+          const isCut = (x: number) => left + 0.5 < x && x < right - 0.5;
+          const said = `${mark.textContent || 'a tick'} at ${left} on day ${at}`;
+          if (isCut(years.left)) wrong.add(`${said} is cut`);
+          // The day lies in the year of this name. Only the last name may start before its own year, off the edge.
+          if (mark.textContent && mark !== marks.at(-1) && isCut(edge.left)) {
+            across.add(mark.textContent);
+            if (years.left < right - 0.5) wrong.add(`${said} is veiled`);
+          }
+        }
+      }
+      return { across: [...across], wrong: [...wrong] };
+    });
+    expect(wrong).toEqual([]);
+    // 31 May 2021 is such a day.
+    expect(across).toContain('’21');
   });
 
   test(`${path}: no day moves what stands under it`, async ({ page }) => {

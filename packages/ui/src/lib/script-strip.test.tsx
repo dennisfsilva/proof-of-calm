@@ -150,14 +150,23 @@ it('has nothing to put down before it is drawn', () => {
 it('veils what was not bought yet, at the width it has now, until its page lifts the veil', () => {
   const { page, part, open, drawn, start } = sent(1280);
   const { veil } = start();
-  const bar = () => {
-    const rect = part('veil').querySelector('rect');
+  const bar = (at = 0) => {
+    const rect = part('veil').children[at];
     return [Number(rect?.getAttribute('x')), Number(rect?.getAttribute('width'))] as const;
   };
   const [rest, names] = [page.innerHTML, part('list').innerHTML];
   veil(2);
   const [x, width] = bar();
   expect([x > 0, x + width]).toEqual([true, 1280]);
+  // In the middle of 2024: its name stays as it is, and the one after it does not.
+  const [under, wide] = bar(1);
+  const [name2024, name2026] = [...page.querySelectorAll('[data-slot="strip-years"] text')]
+    .slice(1)
+    .map((name) => Number(name.getAttribute('x')));
+  expect([name2024 ?? NaN, x, under, name2026 ?? NaN]).toEqual(
+    [name2024, x, under, name2026].sort((a = 0, b = 0) => a - b),
+  );
+  expect([under > x, under + wide]).toEqual([true, 1280]);
   // Only the veil's own bar is another one: no shade and no name.
   const veiled = drawn();
   expect(part('list').innerHTML).toBe(names);

@@ -7,7 +7,7 @@ import {
   SERVER_FRAME,
   type StripeFace,
   type StripFrame,
-  veilBar,
+  veilBars,
 } from './strip-shapes';
 import type { Measure } from './strip-years';
 
@@ -367,14 +367,15 @@ describe('the server’s picture', () => {
   });
 });
 
-describe('veilBar', () => {
+describe('veilBars, over the stripes', () => {
   const at = frame(400);
+  const over = (...given: Parameters<typeof veilBars>) => veilBars(...given)[0];
   const four = stripPicture(stripes([{ year: 2024 }, { year: 2024 }, { year: 2025 }, {}]), at);
   const cells = four.layout.cells;
 
   it('begins in the middle of the gap before the first stripe not bought yet, and ends at the edge', () => {
     for (const bought of [1, 2, 3]) {
-      const { x, width } = veilBar(four, bought, at);
+      const { x, width } = over(four, bought, at);
       const [last, next] = [cells[bought - 1], cells[bought]];
       expect(Number(x) - (last?.x1 ?? NaN)).toBeCloseTo((next?.x0 ?? NaN) - Number(x));
       expect(Number(x) + Number(width)).toBe(400);
@@ -382,21 +383,81 @@ describe('veilBar', () => {
   });
 
   it('lies over the whole strip before the first purchase', () => {
-    expect(veilBar(four, 0, at)).toEqual({ x: 0, width: 400 });
+    expect(over(four, 0, at)).toEqual({ x: 0, width: 400 });
   });
 
   it('is nowhere once all had been bought, while no day is read, and on a strip without a stripe', () => {
-    const none = { x: 0, width: 0 };
-    expect(veilBar(four, 4, at)).toEqual(none);
-    expect(veilBar(four, null, at)).toEqual(none);
-    expect(veilBar(stripPicture(stripes([{}]), at), 1, at)).toEqual(none);
-    expect(veilBar(stripPicture([], at), 0, at)).toEqual(none);
+    const none = { x: 400, width: 0 };
+    expect(over(four, 4, at)).toEqual(none);
+    expect(over(four, null, at)).toEqual(none);
+    expect(over(stripPicture(stripes([{}]), at), 1, at)).toEqual(none);
+    expect(over(stripPicture([], at), 0, at)).toEqual(none);
   });
 
   it('is in parts of the width on the server and on paper', () => {
-    const { x, width } = veilBar(stripPicture(TWO_YEARS, SERVER_FRAME), 1, SERVER_FRAME);
+    const { x, width } = over(stripPicture(TWO_YEARS, SERVER_FRAME), 1, SERVER_FRAME);
     expect([x, width]).toEqual([expect.stringMatching(/%$/), expect.stringMatching(/%$/)]);
     expect(px(x, 100) + px(width, 100)).toBeCloseTo(100);
+  });
+});
+
+describe('veilBars, over the years', () => {
+  const at = frame(400);
+  const under = (...given: Parameters<typeof veilBars>) => veilBars(...given)[1];
+  const none = { x: 400, width: 0 };
+  // Two stripes of 2024, three of 2025 and one of 2026.
+  const six = stripPicture(stripes([2024, 2024, 2025, 2025, 2025, 2026].map((year) => ({ year }))), at);
+  const [tick2025, tick2026] = six.years.filter(({ tag }) => tag === 'rect').map(({ attrs }) => Number(attrs.x));
+
+  it('leaves a year’s name and its tick whole from the first stripe of that year on', () => {
+    expect(texts(six.years)).toEqual(['2024', '2025', '2026']);
+    // In the middle of 2024, and on its last stripe: 2025 has none yet.
+    for (const bought of [1, 2]) expect(under(six, bought, at)).toEqual({ x: tick2025, width: 400 - Number(tick2025) });
+    // From the first stripe of 2025 to its last: nothing of 2026 yet.
+    for (const bought of [3, 4, 5])
+      expect(under(six, bought, at)).toEqual({ x: tick2026, width: 400 - Number(tick2026) });
+  });
+
+  it('lies over every year before the first purchase, and over none in the last year', () => {
+    expect(under(six, 0, at)).toEqual({ x: 0, width: 400 });
+    const lately = stripPicture(stripes([{ year: 2025 }, {}, {}]), at);
+    expect(under(lately, 2, at)).toEqual(none);
+    for (const bought of [6, null]) expect(under(six, bought, at)).toEqual(none);
+  });
+
+  it('is nowhere on a strip without a row of years', () => {
+    const spoken = stripPicture(
+      stripes([2024, 2025].map((year) => ({ year, words: { sum: '€50', day: '3 Jan', coin: 'BTC' } }))),
+      frame(1000),
+    );
+    expect(spoken.years).toEqual([]);
+    expect(under(spoken, 1, frame(1000))).toEqual({ x: 1000, width: 0 });
+  });
+
+  it('shows a name wholly once its year has a stripe, and else veils it wholly, whatever the strip and its text', () => {
+    const wrong: string[] = [];
+    for (const { list } of randomStrips(60))
+      for (const [width, text] of [
+        [320, 1],
+        [390, 2],
+        [1280, 1],
+      ] as const) {
+        const here = frame(width, { text, year: 21 * text });
+        const picture = stripPicture(list, here);
+        const names = picture.years.filter(({ tag }) => tag === 'text');
+        const begins = list.map((_, bought) => {
+          const { x, width: veiled } = under(picture, bought, here);
+          return veiled === 0 ? width : Number(x);
+        });
+        for (const name of names) {
+          const [from, said] = [Number(name.attrs.x), String(name.inside)];
+          const first = list.findIndex(({ year, share }) => share > 0 && String(year).endsWith(said.slice(-2)));
+          const end = from + half(said, em(name) * here.year);
+          for (const [bought, x] of begins.entries())
+            if (bought > first ? x < end : x > from) wrong.push(`${said} at ${from}, ${bought} bought, veil at ${x}`);
+        }
+      }
+    expect(wrong).toEqual([]);
   });
 });
 
