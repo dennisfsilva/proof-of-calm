@@ -1353,3 +1353,12 @@ for (const path of PAGES.filter((each) => !SOURCES.includes(each)))
     await expect(footOnPaper(page, path)).toHaveCount(0);
     await expect(page.getByText(`proofofcalm.com${path} ·`)).toHaveCount(0);
   });
+
+for (const path of Object.values(ABOUT))
+  test(`${path}: paper has no link to Terms or Risk`, async ({ page }) => {
+    await page.goto(path);
+    const links = page.locator('main').getByRole('link', { name: /^(Terms|Risk|Termos|Risco)$/ });
+    await expect(links.filter({ visible: true })).toHaveCount(2);
+    await page.emulateMedia({ media: 'print' });
+    await expect(links.filter({ visible: true })).toHaveCount(0);
+  });

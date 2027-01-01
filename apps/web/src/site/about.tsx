@@ -48,7 +48,7 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
         }
         lead={unbroken(t('lead', { date: longDate(language)(APP_OPENS) }))}
         aside={
-          <div className={`${AIR} wrap-break-word mt-11`}>
+          <div className={`${AIR} wrap-break-word mt-11 print:mt-5`}>
             <section aria-labelledby="maker">
               <h2 id="maker" className={HEADING}>
                 {t('maker.title')}
@@ -61,7 +61,7 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
                 </Mail>
               </p>
             </section>
-            <div className="mt-3.5 flex flex-wrap gap-x-6 gap-y-1">
+            <div className="mt-3.5 flex flex-wrap gap-x-6 gap-y-1 print:hidden">
               {(['terms', 'risk'] as const).map((name) => (
                 // Room at the sides makes a short word a target of 44 px in both directions.
                 <TextLink key={name} href={legalPath(name, language)} className="-mx-2 px-2">
@@ -73,7 +73,7 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
         }
       >
         {/* Two columns from 900 px, and only where each is 12rem wide in the page's own text size. */}
-        <div className="wrap-break-word flex flex-col gap-6.5 min-[56.25rem]:block min-[56.25rem]:columns-[2_12rem] min-[56.25rem]:gap-x-12">
+        <div className="wrap-break-word flex flex-col gap-6.5 min-[56.25rem]:block min-[56.25rem]:columns-[2_12rem] min-[56.25rem]:gap-x-12 print:gap-y-4">
           <Part id="not" title={t('not.title')}>
             <p>{t('not.p1')}</p>
           </Part>
