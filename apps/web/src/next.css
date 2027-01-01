@@ -2,7 +2,8 @@
  * The new app's stylesheet (ADR-0071), which the site's pages in the approved look load as well: the shared sheet of
  * packages/ui without the parts that the planner alone draws with, the approved look's faces and its document as a
  * Tailwind source. Of this package Tailwind reads all of Vite's root; tests are left out, since no page draws with
- * them. stylesheets.test.ts holds every class of those pages to the files that are read.
+ * them. stylesheets.test.ts holds every class of those pages to the files that are read, and every file with classes
+ * that next.ts loads, a lazy screen's too.
  */
 @import "@proofofcalm/ui/globals.css";
 @import "@proofofcalm/ui/styles/approved-sources.css";

@@ -130,7 +130,9 @@ Rules:
   off that list in the same pull request; `apps/web/src/stylesheets.test.ts` fails until it does.
   The approved look's, `apps/web/src/next.css`, goes the other way round: it reads both folders, new files included, and
   leaves out the tests, the stories and the parts that the planner alone draws with
-  (`packages/ui/src/styles/approved-sources.css`). A part that the approved look takes over comes off that list.
+  (`packages/ui/src/styles/approved-sources.css`). A part that the approved look takes over comes off that list, and a
+  folder of `packages/app` that the new app draws with gets an `@source` in `next.css`; `apps/web/src/stylesheets.test.ts`
+  fails while a file with classes that `apps/web/src/next.ts` loads, a lazy screen's too, is not read.
 
 ## 4. Coin colours and the chart palette
 
