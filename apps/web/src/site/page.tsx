@@ -15,9 +15,19 @@ const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,12vw)))]';
 /** Both columns of the page from 900 px, for an element that lays out its own parts in them. */
 export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25rem]:grid-cols-subgrid';
 
-/** The heading of a part of a page: no wider than a tenth of the window, as the page's title is, so large text never leaves it larger than that. */
+/**
+ * The air at the right of what stands in the page's left column from 900 px. That column is five twelfths of the page,
+ * `100cqi/2.4`: large text leaves it 12 of its own rem, and the air is what is over, from 0.75rem to 4rem.
+ */
+export const AIR = 'min-[56.25rem]:pr-[clamp(0.75rem,100cqi/2.4-12rem,4rem)]';
+
+/**
+ * The heading of a part of a page: no wider than a tenth of the window, as the page's title is, so large text never
+ * leaves it larger than that. Beside a column a tenth is too much: the longest word there, «transferência», takes 6.9
+ * times the size of its text, so from 900 px it is no larger than the left column without its least air, divided by 7.2.
+ */
 export const HEADING =
-  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw)] print:break-inside-avoid print:break-after-avoid';
+  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw,(100cqi/2.4-0.75rem)/7.2)] print:break-inside-avoid print:break-after-avoid';
 
 /** What a page says at its end: a step under the lead, and no larger than it in large text. */
 export const CLOSING =

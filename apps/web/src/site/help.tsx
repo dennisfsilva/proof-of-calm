@@ -9,7 +9,7 @@ import { ownerValues } from './legal';
 import { longDate } from './long-date';
 import { LINKS, unbroken } from './long-text';
 import { Mail } from './mail';
-import { HEADING, PageMain } from './page';
+import { AIR, HEADING, PageMain } from './page';
 
 // Help before the app opens (docs/UX.md §3): nine questions, each closed over its answer, and where to write. The
 // questions and answers are the app's own (`packages/app/src/features/help`); the title and the day are the site's.
@@ -42,7 +42,7 @@ export function HelpPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) 
         lead={unbroken(site('lead', { date: longDate(language)(APP_OPENS) }))}
         asideLast
         aside={
-          <section aria-labelledby="more" className="mt-11 min-[56.25rem]:mr-16">
+          <section aria-labelledby="more" className={`${AIR} mt-11`}>
             <h2 id="more" className={HEADING}>
               {t('more.title')}
             </h2>
