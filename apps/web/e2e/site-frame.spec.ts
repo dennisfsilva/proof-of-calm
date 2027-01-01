@@ -1052,6 +1052,24 @@ for (const path of [HELP.en, HELP.pt, PRICING.en, PRICING.pt])
     expect(alone).toEqual([]);
   });
 
+// Read from the styles: which of these headings takes two lines depends on the sheet. The landing page's is printed
+// (front.spec.ts).
+for (const path of PAGES.filter((each) => !LANDING.includes(each) && !WRONG.includes(each)))
+  test(`${path}: no sheet of paper ends between two lines of a heading`, async ({ page }) => {
+    await page.goto(path);
+    await page.emulateMedia({ media: 'print' });
+    const cut = await page.locator('main :is(h1, h2, h3):visible').evaluateAll((headings) =>
+      headings
+        .filter((heading) => {
+          let holder: Element | null = heading;
+          while (holder && getComputedStyle(holder).breakInside !== 'avoid') holder = holder.parentElement;
+          return holder === null;
+        })
+        .map((heading) => heading.textContent),
+    );
+    expect(cut).toEqual([]);
+  });
+
 for (const path of [PRICING.en, PRICING.pt])
   test(`${path}: paper has the two offers under each other, in whole cards with the space between them`, async ({
     page,

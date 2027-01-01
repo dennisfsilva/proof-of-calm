@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { type PageLanguage, pageLink } from '../lib/site/pages';
+import { onManySheets, tornHeadings } from './sheets';
 import { brokenWords, cspViolations, recordCspViolations, test } from './support';
 
 // The landing page (docs/UX.md §3), in each language the table of pages has it built in. Here: what a visit asks for,
@@ -787,6 +788,53 @@ test.describe('the landing page’s plain parts and its end', () => {
         await expect(opening, `the sentences under ${part} are not parted`).toHaveCSS('break-inside', 'avoid');
         await expect(opening.locator('> p')).toHaveCount(2);
       }
+      const headings = await page
+        .locator('main > section[aria-labelledby] > h2')
+        .evaluateAll((all) => all.map((heading) => getComputedStyle(heading).breakInside));
+      expect(headings, 'no sheet ends inside a heading').toEqual(Array(5).fill('avoid'));
+      const purchases = plain(page).getByRole('list').locator('..');
+      await expect(purchases, 'the six purchases and the line over them').toHaveCSS('break-inside', 'avoid');
+      await expect(purchases.locator('> p')).toHaveCount(1);
+    });
+
+    test(`${path}: on sheets of any height every heading is whole, and the six purchases stand under theirs`, async ({
+      page,
+      browserName,
+    }) => {
+      // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
+      test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
+      // Twenty-eight files.
+      test.slow();
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const torn: string[] = [];
+      await onManySheets(page, (parts, at) => {
+        torn.push(...tornHeadings(parts).map((heading) => `${heading}, ${at}`));
+        const list = parts.findIndex(
+          ({ kind }, index) => kind === 'L' && parts.slice(index + 1, index + 7).every((part) => part.kind === 'LI'),
+        );
+        const six = parts.slice(list - 2, list + 7);
+        expect(six.map(({ kind }) => kind)).toEqual(['H2', 'P', 'L', ...Array(6).fill('LI')]);
+        const sheets = [...new Set(six.flatMap((part) => part.sheets))];
+        if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
+      });
+      expect(torn).toEqual([]);
+    });
+
+    test(`${path}: paper says when the app opens, and has no button for a calendar`, async ({ page }) => {
+      await page.goto(path);
+      const day = end(page).locator('a[href$=".ics"]');
+      const under = day.locator('+ p');
+      await expect(day).toBeVisible();
+      await expect(under).toBeVisible();
+      await page.emulateMedia({ media: 'print' });
+      await expect(day).toBeHidden();
+      await expect(under).toBeHidden();
+      // The sentence stays, and what already works comes straight after it.
+      const opens = await end(page).locator('> :last-child > p').boundingBox();
+      const works = await end(page).getByRole('heading', { level: 2 }).boundingBox();
+      if (!opens || !works) throw new Error('the day or what already works is not printed');
+      expect(works.y - opens.y - opens.height).toBeLessThanOrEqual(40);
     });
   }
 });

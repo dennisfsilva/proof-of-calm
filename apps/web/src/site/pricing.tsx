@@ -25,7 +25,7 @@ const QUESTIONS = ['free', 'never', 'subscription', 'devices'] as const;
 
 /** As the title of every page (`page.tsx`), a size larger: at most 11.4 % of the window until the reader's own text is large. */
 const TITLE =
-  'wrap-break-word -ml-[0.03em] text-balance text-[length:min(3.25rem,max(11.4vw,min(1.9rem,12vw)))] leading-[1.02] tracking-[-0.034em] min-[56.25rem]:text-[length:min(4.875rem,11.4vw)] print:break-after-avoid print:text-[26pt]';
+  'wrap-break-word -ml-[0.03em] text-balance text-[length:min(3.25rem,max(11.4vw,min(1.9rem,12vw)))] leading-[1.02] tracking-[-0.034em] min-[56.25rem]:text-[length:min(4.875rem,11.4vw)] print:break-inside-avoid print:break-after-avoid print:text-[26pt]';
 
 /** A part of the page under its large heading. */
 const Part = ({
@@ -45,7 +45,7 @@ const Part = ({
   >
     <h2
       id={id}
-      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-after-avoid"
+      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-inside-avoid print:break-after-avoid"
     >
       {title}
     </h2>
