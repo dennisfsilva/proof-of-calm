@@ -174,8 +174,8 @@ describe('the samples on a hard day', () => {
   });
 
   it.each([
-    ['en', 'How far back', ['All', '5Y, 5 years', '3Y, 3 years', '1Y, 1 year', '6M, 6 months', '1M, 1 month']],
-    ['pt-PT', 'Período', ['Tudo', '5A, 5 anos', '3A, 3 anos', '1A, 1 ano', '6M, 6 meses', '1M, 1 mês']],
+    ['en', 'How far back', ['All', '5Y 5 years', '3Y 3 years', '1Y 1 year', '6M 6 months', '1M 1 month']],
+    ['pt-PT', 'Período', ['Tudo', '5A 5 anos', '3A 3 anos', '1A 1 ano', '6M 6 meses', '1M 1 mês']],
   ] as const)('offers how far back a chart goes, as far as its record does, in %s', (language, label, every) => {
     const html = part(language);
     for (const [name, spoken] of [
