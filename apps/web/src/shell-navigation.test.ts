@@ -14,7 +14,7 @@ describe('the worker’s shell navigations', () => {
   });
 
   it('never answers a public page under /en/ or /pt/ from the shell', () => {
-    for (const path of ['/en/', '/en/learn', '/en/learn/risk-honestly', '/en/learn?x=1', '/en/today']) {
+    for (const path of ['/en', '/pt', '/en/', '/en/learn', '/en/learn/risk-honestly', '/en/learn?x=1', '/en/today']) {
       expect(fromShell(path), path).toBe(false);
     }
     for (const path of ['/pt/record', '/pt/keep', '/pt/keep?x=1']) expect(PUBLIC_PAGES.test(path), path).toBe(true);
@@ -38,11 +38,13 @@ describe('the new app’s paths', () => {
   });
 });
 
-// The counted doors, the old price page, Pricing and the two answers about shares and ETFs
+// The landing page, the counted doors, the old price page, Pricing and the two answers about shares and ETFs
 // (docs/research/measurement-2026-12.md §2): the worker never answers them from a cache, so every visit reaches the
 // middleware that counts it; offline they get the offline page.
 describe('the counted pages', () => {
-  it('are the door and price paths and Pricing in both languages and the two answers in Portuguese, and nothing else', () => {
+  it('are the landing page, the door and price paths and Pricing in both languages and the two answers in Portuguese, and nothing else', () => {
+    for (const path of ['/en', '/pt', '/en/', '/pt/']) expect(COUNTED_PAGES.test(path), path).toBe(true);
+    for (const path of ['/english', '/ptx', '/en/x', '/de', '/']) expect(COUNTED_PAGES.test(path), path).toBe(false);
     for (const path of ['/en/price', '/pt/price', '/en/price/once', '/pt/door/bitpanda', '/en/door/other-assets'])
       expect(COUNTED_PAGES.test(path), path).toBe(true);
     for (const path of ['/en/pricing', '/pt/preco']) expect(COUNTED_PAGES.test(path), path).toBe(true);

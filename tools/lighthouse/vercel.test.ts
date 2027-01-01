@@ -100,7 +100,7 @@ describe('vercelConfig', () => {
     const counted = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
     const isCounted = (path: string) => counted.some((pattern) => pattern.test(path));
     const local = rc.ci.collect.url.map((url) => new URL(url).pathname);
-    expect(local.filter(isCounted)).toEqual(['/en/keep', '/en/what-to-keep']);
+    expect(local.filter(isCounted)).toEqual(['/en', '/en/keep', '/en/what-to-keep']);
     // An address for each entry of the table, so a page that starts to be counted is tried here by itself.
     const examples = counted.map((pattern) => {
       const path = pattern.source
@@ -187,7 +187,8 @@ describe('vercelConfig', () => {
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
     });
-    // A legal page has no script to hold to a budget.
+    // The landing page and a legal page have no script to hold to a budget.
+    expect(assertionsOf('/en$')).toEqual(assertionsOf('/risk$'));
     expect(assertionsOf('/risk$')).toEqual({
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],
@@ -272,6 +273,7 @@ describe('vercelConfig', () => {
       ['/log$', undefined],
       ['/plan$', undefined],
       ['://[^/]+/$', ['error', { maxLength: 0 }]],
+      ['/en$', undefined],
       ['/en/learn/risk-honestly$', undefined],
       ['/en/countries/pt$', undefined],
       ['/en/holding-date$', undefined],
@@ -289,6 +291,7 @@ describe('vercelConfig', () => {
       ['/log$', ['error', { maxLength: 0 }]],
       ['/plan$', ['error', { maxLength: 0 }]],
       ['://[^/]+/$', ['error', { maxLength: 0 }]],
+      ['/en$', ['error', { maxLength: 0 }]],
       ['/en/learn/risk-honestly$', ['error', { maxLength: 0 }]],
       ['/en/countries/pt$', ['error', { maxLength: 0 }]],
       ['/en/holding-date$', ['error', { maxLength: 0 }]],

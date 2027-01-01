@@ -222,6 +222,7 @@
         "title": "O que é contado",
         "p1": "O {product} conta quantas vezes estas páginas são abertas:",
         "pages": {
+          "landing": "a nova página inicial, /en e /pt, contada em separado em cada língua",
           "pricing": "a página «Preço», /en/pricing e /pt/preco, contada em separado em cada língua",
           "keep": "a página «O que guardar», /en/what-to-keep e /pt/o-que-guardar-para-o-irs, contada em separado em cada língua",
           "guide": "o guia do IRS, /en/crypto-tax-portugal e /pt/irs-cripto, contado em separado em cada língua"

@@ -1,8 +1,8 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { guideFiles } from '../../scripts/guide-files';
+import { wholeSiteData } from '../../scripts/whole-site-data';
 import { longDate } from './long-date';
-import { loadSiteData, renderSitePage, sitePages } from './render';
+import { renderSitePage, sitePages } from './render';
 
 const NBSP = String.fromCharCode(0xa0);
 
@@ -30,6 +30,13 @@ describe('longDate', () => {
 /** The days of a text that keep their no-break spaces, so that no line can break inside them. */
 const joinedDays = (html: string) =>
   html.match(new RegExp(`\\d${NBSP}(?:de${NBSP})?\\p{L}+[.]?${NBSP}(?:de${NBSP})?\\d{4}`, 'gu')) ?? [];
+/**
+ * The landing page's days that are no running text: the names in its strips, the labels of its chart, the rows of its purchases, and
+ * the opening day, kept on one line on purpose. That each fits with the text at twice its size: e2e/front.spec.ts and
+ * e2e/site-frame.spec.ts.
+ */
+const LANDING_LABELS =
+  /<text.*?<\/text>|<button.*?<\/button>|<li data-slot="row".*?<\/li>|<span class="whitespace-nowrap">.*?<\/span>/gs;
 /** The text without its links and the words that touch one: those keep their no-break spaces (`unbroken`, long-text.tsx). */
 const awayFromLinks = (html: string) => html.replaceAll(/[^ <>]*<a [^>]*>.*?<\/a>[^ <>]*/gs, '');
 
@@ -49,13 +56,14 @@ describe('a day in the running text of a page', () => {
   });
 
   it('may break between its words where large text leaves no line for it, so none keeps its no-break spaces', async () => {
-    const data = await loadSiteData('2026-12-31' as CalendarDate, undefined, undefined, guideFiles());
+    const data = await wholeSiteData('2026-12-31' as CalendarDate);
     const pages = sitePages(data)
       .map((name) => ({ name, html: renderSitePage(name, { planner: [], site: [] }, data) }))
       .filter(({ html }) => html.includes('@container/page'));
     expect(pages.map(({ name }) => name)).toEqual(expect.arrayContaining(['risk', 'pt/risco', 'pt/ajuda']));
     for (const { name, html } of pages) {
-      const [main = ''] = /<main.*<\/main>/s.exec(html) ?? [];
+      const [whole = ''] = /<main.*<\/main>/s.exec(html) ?? [];
+      const main = name === 'en' || name === 'pt' ? whole.replaceAll(LANDING_LABELS, '') : whole;
       expect(joinedDays(awayFromLinks(main.replaceAll(/<table.*?<\/table>/gs, ''))), name).toEqual([]);
     }
   });

@@ -2,8 +2,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { type PageLanguage, pageLink } from '../lib/site/pages';
 import { brokenWords, cspViolations, recordCspViolations, test } from './support';
 
-// The landing page (docs/UX.md §3), in each language the table of pages has it built in, so this file holds no test
-// until then. Here: how its first screen fills the window, and its headings. Its words: src/site/landing/landing.test.ts;
+// The landing page (docs/UX.md §3), in each language the table of pages has it built in. Here: what a visit asks for,
+// that it is out of search, how its first screen fills the window, and its headings. Its words: src/site/landing/landing.test.ts;
 // how the frame is laid out around it: site-frame.spec.ts.
 
 const LANGUAGES = [
@@ -61,9 +61,30 @@ const picture = (page: Page) => firstScreen(page).locator('[data-slot="strip-pic
 for (const { path, language, title, description, list, ends } of FRONTS) {
   test(`${path} answers with the landing page, noindex, its strip named and no script`, async ({ page }) => {
     await page.addInitScript(recordCspViolations);
-    const response = await page.goto(path);
+    const asked: { url: string; kind: string }[] = [];
+    page.on('request', (request) => asked.push({ url: request.url(), kind: request.resourceType() }));
+    const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    for (const [lang, other] of [
+      ['en', '/en'],
+      ['pt', '/pt'],
+    ] as const)
+      await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute(
+        'href',
+        `https://proofofcalm.com${other}`,
+      );
+    // No sitemap is written while no page is open (lib/site/indexing.ts), and then the answer is the 404 page.
+    for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
+      expect(await (await page.request.get(map)).text(), map).not.toContain(`proofofcalm.com${path}<`);
+    // A visit asks this site alone, for the document, its sheet, its fonts and its icons.
+    const { origin } = new URL(page.url());
+    expect(asked.filter(({ url }) => new URL(url).origin !== origin)).toEqual([]);
+    expect(asked.filter(({ kind }) => !['document', 'stylesheet', 'font', 'image', 'other'].includes(kind))).toEqual(
+      [],
+    );
+    expect(asked.filter(({ kind }) => kind === 'document')).toHaveLength(1);
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await expect(page).toHaveTitle(title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);

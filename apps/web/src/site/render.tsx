@@ -264,10 +264,9 @@ const answered = (answer: 'yes' | 'no'): Rendered => {
 type Look = (language: PageLanguage, data?: SiteData) => Rendered;
 /**
  * The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. The
- * landing page, the guide and the two answers may have a row here without being built, so that they come and leave by the
- * table alone.
+ * guide and the two answers may have a row here without being built, so that they come and leave by the table alone.
  */
-const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'landing' | 'guide' | 'answer-yes' | 'answer-no', Look>> = {
+const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes' | 'answer-no', Look>> = {
   landing: (language, data) => {
     if (data === undefined) throw new Error('the landing page renders from the loaded site data');
     const t = siteTranslator('landing', language);

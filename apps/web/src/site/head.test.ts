@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { PAGES, type PageName, pageLink } from '../../lib/site/pages';
-import { guideFiles } from '../../scripts/guide-files';
+import { wholeSiteData } from '../../scripts/whole-site-data';
 import { siteDocument } from './document';
 import { headAssets, pageHead, pageTitle } from './head';
-import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
+import { isPublic, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
 
 const PRELOAD =
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">';
@@ -19,7 +19,7 @@ const UK_PAGES = ['not-available', 'pt/not-available'] as const;
 const isUkPage = (name: string) => (UK_PAGES as readonly string[]).includes(name);
 const THEME_SCRIPT = `<script>${THEME_BEFORE_PAINT}</script>`;
 // The day the pages are rendered at, before every module's review date, as the e2e builds pin it.
-const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
+const data = await wholeSiteData('2026-10-20' as CalendarDate);
 const SITE_PRELOAD =
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-text-latin-Bq1.woff2">';
 const SITE_STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/next-D4f.css">';
@@ -115,9 +115,10 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes twenty-six pages: the home page, Pricing, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
+  it('writes twenty-eight pages: the home page, the landing page, Pricing, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
+      'en',
       'en/pricing',
       'en/what-to-keep',
       'en/help',
@@ -127,6 +128,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'risk',
       'cookies',
       'contact',
+      'pt',
       'pt/preco',
       'pt/o-que-guardar-para-o-irs',
       'pt/acoes-e-etfs/sim',
@@ -193,7 +195,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     it(`${name} is a whole document with ${scripts}`, () => {
       const html = renderSitePage(name, assets, data);
       // A page under /pt/ takes pt-PT from its prefix (record-pt.test.ts).
-      const lang = name.startsWith('pt/') ? 'pt-PT' : 'en';
+      const lang = /^pt(?:\/|$)/.test(name) ? 'pt-PT' : 'en';
       expect(html.startsWith(`<!doctype html>\n<html lang="${lang}"`)).toBe(true);
       // The offline page replaces the app for a session that may have chosen a theme (ADR-0045, the
       // deviation of 2026-10-19); every other site page follows the system theme and carries no script.
@@ -284,6 +286,16 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       expect(contact).toContain('<link rel="alternate" hreflang="pt" href="https://proofofcalm.com/pt/contacto">');
       expect(contact).toContain(SITE_STYLESHEET);
       expect(contact).not.toContain(STYLESHEET);
+    }
+  });
+
+  it('puts the landing page out of search, and names each language’s on both', () => {
+    for (const name of ['en', 'pt'] as const) {
+      const landing = renderSitePage(name, assets, data);
+      expect(landing, name).toContain('<meta name="robots" content="noindex, nofollow">');
+      expect(landing, name).toContain(`<link rel="canonical" href="https://proofofcalm.com/${name}">`);
+      expect(landing, name).toContain('<link rel="alternate" hreflang="en" href="https://proofofcalm.com/en">');
+      expect(landing, name).toContain('<link rel="alternate" hreflang="pt" href="https://proofofcalm.com/pt">');
     }
   });
 
@@ -462,6 +474,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       expect.arrayContaining([
         '404',
         'pt/404',
+        'en',
+        'pt',
         'en/pricing',
         'pt/preco',
         'en/what-to-keep',

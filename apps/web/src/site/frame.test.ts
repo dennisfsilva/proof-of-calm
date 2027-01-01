@@ -1,16 +1,26 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PAGES, type PageLanguage, type PageName, type PageRow, pagePath } from '../../lib/site/pages';
 import { SiteFrame } from './frame';
 
 // The header and the foot of the public site (docs/UX.md §3): what they link, and what they leave out.
 
+/** Whether the landing page is the front page of its language (lib/site/pages.ts): off today, and turned on by a case. */
+const front = vi.hoisted(() => ({ isLanding: false }));
+vi.mock('../../lib/site/pages', async (original) => {
+  const pages = await original<typeof import('../../lib/site/pages')>();
+  return { ...pages, frontPage: (language: string) => pages.frontPage(language, front.isLanding) };
+});
+
 const WAS = new Map(PAGES.map((page) => [page.name, page.built]));
 const build = (built: (page: PageRow) => readonly PageLanguage[]) => {
   for (const page of PAGES) (page as { built: readonly PageLanguage[] }).built = built(page);
 };
-afterEach(() => build((page) => WAS.get(page.name) ?? []));
+afterEach(() => {
+  front.isLanding = false;
+  build((page) => WAS.get(page.name) ?? []);
+});
 /** The table as it stands, the guide aside: these cases hold before the guide is built and after. */
 const buildAllButTheGuide = () => build((page) => (page.name === 'guide' ? [] : (WAS.get(page.name) ?? [])));
 /** Every page in each language it has an address in, as the site is once it is whole. */
@@ -125,6 +135,9 @@ describe('the frame of the public site', () => {
     expect(marked('pricing', 'en')).toEqual(['Pricing', 'Pricing']);
     expect(marked('guide', 'pt-PT')).toEqual(['O guia do IRS']);
     expect(marked('contact', 'pt-PT')).toEqual(['Contacto']);
+    // The name leads to the record page, so the landing page marks it only from the day it is the front page itself.
+    expect(marked('landing', 'en')).toEqual([]);
+    front.isLanding = true;
     expect(marked('landing', 'en')).toEqual(['Proof of Calm']);
     expect(marked(null, 'en')).toEqual([]);
   });
@@ -169,6 +182,8 @@ describe('the frame of the public site', () => {
     expect(name('en')).toMatchObject({ href: '/', label: 'Proof of Calm' });
     expect(name('pt-PT')).toMatchObject({ href: '/pt/record', label: 'Proof of Calm' });
     buildAll();
+    expect(name('en')?.href).toBe('/');
+    front.isLanding = true;
     expect(name('en')?.href).toBe(pagePath('landing', 'en'));
     expect(name('pt-PT')?.href).toBe(pagePath('landing', 'pt-PT'));
   });

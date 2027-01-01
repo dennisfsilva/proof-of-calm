@@ -76,7 +76,7 @@ const serwist: Serwist = new Serwist({
       }),
     },
     {
-      // The counted doors, the price page and the two answers about shares and ETFs: always the network, so every open
+      // The landing page, the counted doors, the price pages and the two answers about shares and ETFs: always the network, so every open
       // reaches the middleware that counts it, and the offline page when it is away; never a kept copy (docs/research/measurement-2026-12.md §2).
       matcher: ({ sameOrigin, url }) => sameOrigin && COUNTED_PAGES.test(url.pathname),
       handler: new NetworkOnly(),

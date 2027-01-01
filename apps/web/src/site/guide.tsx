@@ -1,7 +1,7 @@
 import { CHECKED_DAY, type Guide, type GuideBlock, type GuidePart, type GuideText } from '@proofofcalm/content/guides';
 import type { CalendarDate } from '@proofofcalm/core';
 import { Fragment, type ReactNode } from 'react';
-import { PAGES, type PageLanguage } from '../../lib/site/pages';
+import { FRONT_IS_LANDING, PAGES, type PageLanguage } from '../../lib/site/pages';
 import { FactsTable } from './facts-table';
 import { SiteFrame } from './frame';
 import { longDate } from './long-date';
@@ -21,13 +21,17 @@ const OPEN_SECTION = '#g-open';
 /** A list of sources, and what is said after it: smaller and quieter than the text it stands behind. */
 const SOURCES = 'text-pretty text-ink-2 text-small [&_a]:text-inherit';
 
-/** Whether an address of ours has its page, in the language the address is in. One the table does not know is a mistake. */
+/**
+ * Whether an address of ours has its page, in the language the address is in. One the table does not know is a mistake.
+ * The guide calls the landing page the front page, so it leads there only from the day it is.
+ */
 function hasPage(href: string): boolean {
   if (!href.startsWith('/')) return true;
   const [address] = href.split('#');
-  for (const { path, built } of PAGES) {
+  for (const { name, path, built } of PAGES) {
     const language = (['en', 'pt-PT'] as const).find((each) => (path as Record<string, string>)[each] === address);
-    if (language !== undefined) return (built as readonly PageLanguage[]).includes(language);
+    if (language === undefined) continue;
+    return (name !== 'landing' || FRONT_IS_LANDING) && (built as readonly PageLanguage[]).includes(language);
   }
   throw new Error(`the guide links ${href}, which is no page of this site (lib/site/pages.ts)`);
 }

@@ -122,7 +122,7 @@ export function SiteFrame({ page, language, motto = false, tools = true, childre
       <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:px-0 print:pt-0 print:pb-3.5">
         <a
           href={frontPage(language)}
-          aria-current={page === 'landing' ? 'page' : undefined}
+          aria-current={page !== null && pageLink(page, language) === frontPage(language) ? 'page' : undefined}
           className="inline-flex min-h-target items-center gap-2.5 font-serif font-strong text-lead tracking-heading no-underline max-[372px]:gap-1.5 max-[372px]:text-body print:min-h-0"
         >
           <Mark size={30} />

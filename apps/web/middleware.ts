@@ -27,6 +27,8 @@ export const config = {
     '/pt/keep',
     '/en/price',
     '/pt/price',
+    '/en',
+    '/pt',
     '/en/pricing',
     '/pt/preco',
     '/en/what-to-keep',

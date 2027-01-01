@@ -1,7 +1,17 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { loadSiteData, SITE_PAGES, sitePages } from '../../src/site/render';
-import { builtPaths, frontPage, openPaths, PAGES, type PageLanguage, type PageRow, pageLink, pagePath } from './pages';
+import {
+  builtPaths,
+  FRONT_IS_LANDING,
+  frontPage,
+  openPaths,
+  PAGES,
+  type PageLanguage,
+  type PageRow,
+  pageLink,
+  pagePath,
+} from './pages';
 
 // The one table of public pages (docs/GROWTH.md §2.6; ADR-0045 Deviations of 2026-12-30): each page's address in each
 // language, where it is built, and whether search engines may see it.
@@ -28,7 +38,7 @@ describe('the table of pages', () => {
     for (const page of PAGES) for (const language of page.built) expect(page.path[language], page.name).toBeDefined();
   });
 
-  it('a page that is not built has no link', () => {
+  it('a page is linked only in a language it is built in', () => {
     for (const page of PAGES) {
       for (const language of LANGUAGES) {
         const address = page.path[language] ?? null;
@@ -40,19 +50,23 @@ describe('the table of pages', () => {
     }
     expect(pagePath('risk', 'pt-PT')).toBe('/pt/risco');
     expect(pageLink('risk', 'pt-PT')).toBe('/pt/risco');
-    expect(pageLink('landing', 'pt-PT')).toBeNull();
+    expect(pageLink('landing', 'pt-PT')).toBe('/pt');
     expect(pagePath('answer-yes', 'en')).toBeNull();
   });
 
   // A language with neither, German, has the English one.
-  it('the front page of a language is its landing page, and until that is built its record page', () => {
-    expect(['en', 'pt-PT', 'de'].map(frontPage)).toEqual(['/', '/pt/record', '/']);
+  it('the front page of a language is its record page, beside a landing page that is built, until the owner says so', () => {
+    const fronts = (isLanding?: boolean) => ['en', 'pt-PT', 'de'].map((language) => frontPage(language, isLanding));
+    expect(FRONT_IS_LANDING).toBe(false);
+    expect(fronts()).toEqual(['/', '/pt/record', '/']);
+    expect(fronts(true)).toEqual(['/en', '/pt', '/en']);
     const landing = row('landing') as { built: readonly PageLanguage[] };
+    const was = landing.built;
     try {
       landing.built = ['pt-PT'];
-      expect(['en', 'pt-PT'].map(frontPage)).toEqual(['/', '/pt']);
+      expect(fronts(true)).toEqual(['/', '/pt', '/']);
     } finally {
-      landing.built = [];
+      landing.built = was;
     }
   });
 
@@ -67,6 +81,7 @@ describe('the table of pages', () => {
 
   it('the built addresses of a language are the ones its pages are linked at, and no reserved one', () => {
     expect(builtPaths('en')).toEqual([
+      '/en',
       '/en/pricing',
       '/en/what-to-keep',
       '/en/help',
@@ -78,6 +93,7 @@ describe('the table of pages', () => {
       '/contact',
     ]);
     expect(builtPaths('pt-PT')).toEqual([
+      '/pt',
       '/pt/preco',
       '/pt/o-que-guardar-para-o-irs',
       '/pt/acoes-e-etfs/sim',

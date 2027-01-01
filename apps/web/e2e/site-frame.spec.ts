@@ -64,11 +64,9 @@ const NOTHING_PT = {
   ways: 'Por onde seguir',
   next: [KEEP.pt, guide('pt-PT'), frontPage('pt-PT')].flat(),
 };
-// `/pt` is a wrong address until the landing page is built (lib/site/pages.ts).
 for (const { path, lang, title, ways, next } of [
   { path: '/no-such-page', ...NOTHING_EN },
   { path: '/pt/nada-aqui', ...NOTHING_PT },
-  ...(LANDING.length > 0 ? [] : [{ path: '/pt', ...NOTHING_PT }]),
 ])
   test(`${path}, a wrong address, answers 404 with the page in the new look, no script and no broken policy rule`, async ({
     page,
