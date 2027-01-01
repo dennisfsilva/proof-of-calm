@@ -269,7 +269,7 @@ platform without one.
   local flip below as after it; the `lighthouse-vercel` status is not a required check, so a miss there
   turns it red and blocks no merge. The local run (`apps/web/lighthouserc.json`, ci.yml's `lighthouse`
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
-  assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date`, `/en/record`, `/en/keep`, `/en/what-to-keep` and `/risk`; the pages with an
+  assertion: the four seeded screens, and `/`, the landing page at `/en` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date`, `/en/record`, `/en/keep`, `/en/what-to-keep` and `/risk`; the pages with an
   island have a script budget for it: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), 30,720 bytes
   for the record page's, which `/` takes too as the English record page in place (ADR-0045 Deviations of
   2026-12-11), and 25,600 bytes for the keep page's (ADR-0045 Deviations of 2026-12-09). The keep island is one

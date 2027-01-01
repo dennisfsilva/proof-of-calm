@@ -2096,3 +2096,17 @@ D8) once `PUBLISH.display` is on.
   count that the two answers have above. The page has a layout of its own and not `PageMain`, and takes the rule on
   hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document
   (`apps/web/src/site/year-document.tsx`) followed in a change of its own.
+- **2027-01-01, the landing page stands at `/en` and `/pt`, beside the front page** (M4, #880). It is in the new look,
+  with no script, and search engines are kept from it. `/` stays the English record page and `/pt/record` the Portuguese
+  one: `FRONT_IS_LANDING` in `apps/web/lib/site/pages.ts` is false, so the brand's name, the pages for a wrong address and
+  the calendar files lead where they led, and nothing on the site leads to the new page but its own link to the other
+  language. The change that puts the page at `/`, which the owner merges, turns it on. Until then "some pages of the site"
+  stays in "What leaves this device", because the front page itself is not counted (`docs/LEGAL.md` §4).
+  - **`/pt` is an address of its own now** and leaves the route for a wrong one. The build writes `en.html` and `pt.html`
+    beside the folders `en/` and `pt/`, and `cleanUrls` answers `/en` and `/pt` with the files.
+  - **Both addresses are counted, and the worker keeps no copy.** The middleware names them as literals, since a pattern
+    would count every page under them, and so does `COUNTED_PAGES` in `apps/web/src/shell-navigation.ts`. Offline they show the
+    offline page. A browser that still runs the worker from before keeps a copy, with the error in the count that the two
+    answers have above.
+  - **The page needs the closes of both coins when it is built**, so a build without them stops
+    (`apps/web/scripts/sample-closes.ts`).

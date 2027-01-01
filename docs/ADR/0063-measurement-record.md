@@ -157,3 +157,6 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-31, Pricing: it is built, so `page:pricing:en` and `page:pricing:pt` count from now on, beside the
   old price page's field for each offer. This version's worker keeps no copy of it, and the worker from before errs as it does with
   the two answers (ADR-0045, Deviations recorded on 2026-12-31).
+- 2027-01-01, the landing page: it is built, so `page:landing:en` and `page:landing:pt` count from now on, for `/en`
+  and `/pt`. The front page at `/` is still the record page and is not counted (ADR-0045, Deviations recorded on
+  2027-01-01).
