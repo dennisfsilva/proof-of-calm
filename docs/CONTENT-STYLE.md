@@ -851,7 +851,7 @@ locale's own, so en-GB writes `1 Sept 2029` beside `31 Aug 2030`; copy quotes th
 shortened by hand. A chart's axis dates sit side by side and cannot wrap, so they come from `createAxisDateFormatter`
 (`packages/app/src/lib/format/axis-date.ts`), a formatter that writes the locale's own short month. In English and German it writes the same as the date; pt-PT
 writes `1 mar. 2025`, since its short date is digits. It can leave out the day, the year or both, and the month keeps
-that form: `mar. 2025`, `1 mar.`, `mar.`. The chart's figcaption keeps the full date (decided 2026-12-09).
+that form: `mar. 2025`, `1 mar.`, `mar.`. The six purchases on the landing page write their days the same way. The chart's figcaption keeps the full date (decided 2026-12-09).
 A template's `oneLine` and explanation write no date: each is a placeholder `{date:<field>}` that names one of the
 template's own date fields (`lastBuy`, `validUntil`, `sellWindow.opens`, `references.peakFrom`,
 `drawdowns.BTC.high`; the list is `docs/DOMAIN.md` §5), and the onboarding writes it with `format.date`, unbroken.
