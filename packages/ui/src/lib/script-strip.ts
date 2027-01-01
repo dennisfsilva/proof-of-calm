@@ -79,6 +79,8 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
   measure();
   const unwatch = watchPrinted(root, measure, drawForPaper, slot('line') ?? root);
   return {
+    /** Puts down what somebody reads, where the page lets another picture speak. */
+    rest: () => reading?.rest(),
     destroy() {
       unwatch();
       reading?.destroy();

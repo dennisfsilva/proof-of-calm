@@ -15,12 +15,15 @@ const STRIPES = ['2022', '2024', '2024', '2026'].map((year, index) => ({
   name: () => `Purchase ${index}`,
 }));
 
+const show = vi.fn();
+
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   document.documentElement.style.fontSize = '16px';
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  show.mockReset();
   document.body.replaceChildren();
   document.documentElement.removeAttribute('style');
 });
@@ -56,7 +59,7 @@ function sent(width: number | null, raised?: string) {
         stripes: STRIPES,
         raised: raised ?? null,
         bare: false,
-        show: () => {},
+        show,
       }),
   };
 }
@@ -118,4 +121,27 @@ it('hears of no paper once it has ended', () => {
   const screen = page.innerHTML;
   tell('beforeprint');
   expect(page.innerHTML).toBe(screen);
+});
+
+it('puts down what is read when its page says so, and tells that once', () => {
+  const { page, part, start } = sent(1280);
+  const { rest, destroy } = start();
+  rest();
+  expect(show).not.toHaveBeenCalled();
+  const button = () => page.querySelectorAll('button')[2];
+  button()?.click();
+  rest();
+  rest();
+  expect([part('raised').hasAttribute('data-up'), show.mock.calls]).toEqual([false, [[2], [null]]]);
+  button()?.click();
+  destroy();
+  show.mockClear();
+  rest();
+  expect(show).not.toHaveBeenCalled();
+});
+
+it('has nothing to put down before it is drawn', () => {
+  const { page, server, start } = sent(null);
+  start().rest();
+  expect([page.innerHTML, show.mock.calls]).toEqual([server, []]);
 });
