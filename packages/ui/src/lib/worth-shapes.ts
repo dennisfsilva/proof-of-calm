@@ -191,25 +191,28 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
   };
 
   const note = ({ x, y, peak, hangs }: NonNullable<PlacedWords['note']>, text: string, isTight: boolean): Shape[] => {
-    const { class: anchor, ...place } = hung({ x, wide: measure.note(text, size.note) }, hangs, peak.x);
+    const { class: anchor, ...place } = hung({ x, wide: measure.note(text, size.note) }, hangs, peak.day);
+    // A wider page stretches the place of the day, and the few px from there into the page stay px.
+    const [at, inwards] = measured ? [peak.x, 0] : [across(peak.day), peak.x - peak.day];
     return [
       {
         tag: 'rect',
         attrs: {
-          x: across(peak.x),
+          x: at,
           y: down(y + 5 * t),
           width: 1.25 * t,
           height: down(Math.max(0, peak.y - y - 9 * t)),
-          transform: `translate(${-0.625 * t})`,
+          transform: `translate(${inwards - 0.625 * t})`,
           ...(isTight && { class: TIGHT }),
         },
       },
       {
         tag: 'circle',
         attrs: {
-          cx: across(peak.x),
+          cx: at,
           cy: down(peak.y),
           r: 3.6 * t,
+          ...(inwards !== 0 && { transform: `translate(${inwards})` }),
           class: joined('stroke-background stroke-[0.11rem]', isTight && TIGHT),
         },
       },

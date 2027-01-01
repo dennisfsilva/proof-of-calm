@@ -18,6 +18,9 @@ const frameOf = (width: number, height = 206, text = 1, more: Partial<WorthFrame
 const layoutOf = (shape: WorthShape, { width, height, text }: WorthFrame) =>
   layWorth(shape, { end: width, height, above: 40 * text, below: 27 * text });
 
+/** Where a wider page has the point of the server's note. */
+const pointOn = ({ x, day }: { x: number; day: number }, page: number) => (day / 320) * page + x - day;
+
 type Places = readonly (readonly [day: number, amount: number])[];
 
 /** From day 0 to 100 with an axis to 1; one band, of three years, holds the whole value. */
@@ -68,7 +71,7 @@ describe('the stem and the dot of the note', () => {
     expect(last?.x).toBeLessThanOrEqual(frame.width - inside);
     expect(last?.x).toBeGreaterThan(frame.width - inside - frame.text);
     expect([first?.y, last?.y]).toEqual([layout.at[0]?.y, layout.at[4]?.y]);
-    for (const at of [1, 2, 3]) expect(peakAt(at)).toEqual(layout.at[at]);
+    for (const at of [1, 2, 3]) expect(peakAt(at)).toEqual({ ...layout.at[at], day: layout.at[at]?.x });
   });
 });
 
@@ -76,7 +79,7 @@ describe('a loss, worked by hand', () => {
   const { note, euros, name } = place(shapeOf(evenly(0.5, 0.4), [[0, 0.5]]), wordsOf(0));
 
   it('has the note 25 px over its point, and inside the page’s side', () => {
-    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 4.5, y: 109.5 }, hangs: 'start' });
+    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 4.5, y: 109.5, day: 0 }, hangs: 'start' });
   });
   it('leaves out the euros that stand on the line of what was paid', () => {
     expect(euros).toEqual([{ text: '€1,000', x: 20, y: 34, line: 40, width: 39, years: null }]);
@@ -340,7 +343,7 @@ describe('before a script has measured the page', () => {
       const kept = note.x + part[note.hangs] * 133 - note.peak.x;
       for (const page of [320, 390, 768, 1280])
         for (const wide of [133, 280]) {
-          const point = (note.peak.x / 320) * page;
+          const point = pointOn(note.peak, page);
           const left = point + kept - part[note.hangs] * wide;
           expect(left, `day ${day}, ${page} px`).toBeGreaterThan(-0.01);
           expect(left + wide).toBeLessThan(page + 0.01);
@@ -440,7 +443,7 @@ describe('before a script has measured the page', () => {
           if (note.y > y + 3 || note.peak.y + 5 < y - 9.4) continue;
           for (let page = 320; page <= 1280; page += 20) {
             const left = isLeft ? 20 : page - 20 - width;
-            const at = (note.peak.x / 320) * page;
+            const at = pointOn(note.peak, page);
             expect(at + 5 <= left || at - 5 >= left + width, `day ${day}, ${page} px, ${others}, ${paid}`).toBe(true);
           }
         }

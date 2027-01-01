@@ -346,6 +346,24 @@ describe('the words of worthPicture', () => {
       ]);
     });
 
+    it('have the stem and the dot 4.5 px inside a page of any width on the first and the last day, and else on the day', () => {
+      for (const day of [0, 2, 5, 8, 10]) {
+        const days = [...new Set([0, day, 5, 10])].toSorted((a, b) => a - b);
+        const points = days.map((one) => ({ day: one, value: one === day ? 80 : 1 }));
+        const shape = { ...TWO, points, bands: [{ years: 0, values: points.map(({ value }) => value) }] };
+        const [stem, dot] = served(shape, { ...SAID, highest: { at: days.indexOf(day), text: 'Highest' } }).note;
+        for (const page of [320, 680, 1280]) {
+          const on = (place: unknown, { transform = '' }: Shape['attrs'] = {}) =>
+            (Number(String(place).replace('%', '')) / 100) * page +
+            Number(/^translate\((.+)\)$/.exec(String(transform))?.[1] ?? 0);
+          const middle = Math.min(Math.max((day / 10) * page, 4.5), page - 4.5);
+          expect(on(dot?.attrs.cx, dot?.attrs), `the dot on day ${day}, ${page} px`).toBeCloseTo(middle, 1);
+          expect(on(stem?.attrs.x, stem?.attrs) + 0.625, `the stem on day ${day}, ${page} px`).toBeCloseTo(middle, 1);
+        }
+        if (day > 0 && day < 10) expect(dot?.attrs).not.toHaveProperty('transform');
+      }
+    });
+
     it('are whole on any page, also with letters twice as large', () => {
       const part = (attrs: Shape['attrs']) =>
         String(attrs.class).includes('anchor:end') ? 1 : String(attrs.class).includes('anchor:middle') ? 0.5 : 0;
