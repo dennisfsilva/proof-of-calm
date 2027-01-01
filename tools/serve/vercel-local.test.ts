@@ -417,6 +417,7 @@ describe('the committed apps/web/vercel.json', () => {
     'pt/404',
     'terms',
     'pt/termos',
+    'pt',
     'pt/record',
     'pt/price/once',
     'not-available',
@@ -427,7 +428,7 @@ describe('the committed apps/web/vercel.json', () => {
     route({ method: 'GET', path, headers: new Headers(headers) });
 
   it('answers a wrong address under /pt with the Portuguese page and 404, and any other with none of its own', () => {
-    for (const path of ['/pt', '/pt/nada', '/pt/a/b', '/pt/terms', '/pt/404']) {
+    for (const path of ['/pt/nada', '/pt/a/b', '/pt/terms', '/pt/404']) {
       const outcome = answer(path);
       expect(outcome, path).toMatchObject({ kind: 'file', file: 'pt/404.html', status: 404 });
       expect(outcome.headers.get('x-robots-tag'), path).toBe('noindex, nofollow');
@@ -437,14 +438,14 @@ describe('the committed apps/web/vercel.json', () => {
   });
 
   it('answers a Portuguese page that exists with its file and 200, and its slash and its file name with a redirect', () => {
-    for (const name of ['pt/termos', 'pt/record', 'pt/price/once'])
+    for (const name of ['pt', 'pt/termos', 'pt/record', 'pt/price/once'])
       expect(answer(`/${name}`), name).toMatchObject({ kind: 'file', file: `${name}.html`, status: 200 });
-    for (const path of ['/pt/termos/', '/pt/termos.html', '/pt/nada/']) {
+    for (const path of ['/pt/', '/pt.html', '/pt/termos/', '/pt/termos.html', '/pt/nada/']) {
       expect(answer(path), path).toMatchObject({ kind: 'empty', status: 308 });
     }
   });
 
-  it('answers a visitor from the United Kingdom with 451 at a wrong address under /pt too', () => {
+  it('answers a visitor from the United Kingdom with 451 under /pt, at a page and at a wrong address', () => {
     const uk = { file: 'pt/not-available.html', status: 451 };
     for (const path of ['/pt', '/pt/nada', '/pt/record']) expect(answer(path, GB), path).toMatchObject(uk);
     expect(answer('/pt/termos', GB)).toMatchObject({ file: 'pt/termos.html', status: 200 });
