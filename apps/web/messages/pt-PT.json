@@ -454,7 +454,43 @@
       "checked": "Verificado a {day}."
     },
     "plain": {
-      "title": "O que vai fazer <br></br>e o que não vai"
+      "title": "O que vai fazer <br></br>e o que não vai",
+      "keep": {
+        "title": "Vai guardar",
+        "text": "Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo."
+      },
+      "read": {
+        "title": "Vai ler",
+        "text": "De início, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto vais escrever tu: para começar, basta o que pagaste e o dia."
+      },
+      "leave": {
+        "title": "Vai deixar de fora",
+        "text": "Alertas de preço. O teu telemóvel já fala que chegue. Notícias, as maiores subidas e descidas do dia e prémios por abrires a aplicação todos os dias: hão de encontrar-te na mesma. E o acesso à tua corretora, que não é da nossa conta."
+      },
+      "cost": {
+        "title": "Vai custar",
+        "text": "Nada. O registo em si vai ser grátis. Mais tarde poderá haver uma só coisa para comprar, uma única vez: o Plus, <nw>cerca de {price}.</nw> <link>Ver o preço</link>"
+      }
+    },
+    "private": {
+      "title": "Fica contigo",
+      "p1": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.",
+      "leaves": "O que sai deste dispositivo",
+      "asks": {
+        "title": "O que isso te vai pedir",
+        "text": "Uma cópia de segurança de vez em quando. Não vamos ter nenhuma, por isso nunca te poderíamos devolver a tua."
+      }
+    },
+    "maker": {
+      "title": "Quem o faz",
+      "p1": "O Proof of Calm é feito por uma só pessoa.",
+      "p2": "Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes."
+    },
+    "end": {
+      "say": "O teu começa <br></br>com uma compra.",
+      "works": "O que já funciona",
+      "keep": "Os ficheiros e as datas de cada corretora, antes que façam falta, numa lista para ires marcando.",
+      "guide": "Como a cripto paga IRS em Portugal, com as fontes."
     }
   },
   "about": {
@@ -486,7 +522,8 @@
   },
   "leaves": {
     "now": {
-      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
+      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.",
+      "landing": "Nada do que escreves nesta página nos é enviado. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
     },
     "counts": "E contamos quantas vezes são abertas algumas páginas do site, sem cookies e sem saber quem és.",
     "answers": "As respostas a uma pergunta sobre ações e ETFs, no fim de uma página em português, são contadas da mesma maneira.",

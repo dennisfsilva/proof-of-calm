@@ -15,8 +15,8 @@ import { YearDocument } from './year-document';
 // Pricing before the app opens (docs/UX.md §3): what is free, the one thing there may be to buy, a sample of it, and four
 // questions. Nothing is sold here. The page lays itself out, two offers side by side from 900 px.
 
-/** What Plus may cost once, in euros: the one figure of ADR-0068, said as "about" and nowhere else on the site. */
-const PLUS_PRICE = decimal<Money>('39');
+/** What Plus may cost once, in euros: the one figure of ADR-0068, said as "about", here and on the landing page. */
+export const PLUS_PRICE = decimal<Money>('39');
 
 const FREE = ['entries', 'strip', 'days', 'import', 'backup', 'months'] as const;
 const PLUS = ['year', 'all'] as const;
