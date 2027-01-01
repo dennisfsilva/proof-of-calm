@@ -169,6 +169,11 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
       for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
     });
     await reading(first, 'while a date is typed');
+    // The mouse stands still, and the focus is not in the strip.
+    await page.keyboard.press('Escape');
+    await resting(first, 'after Escape');
+    await page.mouse.move(x + width * 0.6, y + 40);
+    await reading(first, 'when the mouse moves again');
     await page.mouse.move(x + width / 2, 1);
     await resting(first, 'once the mouse has left');
     expect(await rest(first).innerHTML()).toBe(was);
