@@ -836,8 +836,11 @@ no `N %` with an ordinary space: a template's `oneLine` holds no percentage, the
 split line from `split`, and the app formats a research figure such as an explanation's; the
 acknowledged plan-creation text is quoted as versioned (`docs/LEGAL.md` §4). Signed values carry
 their sign; multiples with `×`; ranges with an en dash in tables and "to" in prose; dates with the
-year in records and in anything that can change; ISO 8601 in exports; times with the zone when they
-matter. In English prose, numerals for everything including 2 to 9; `%` always with a numeral.
+year in records and in anything that can change; ISO 8601 in a file for a program, as
+every export is; times with the zone when they matter. A document for a person, such as the year as a
+document, writes the day as people do on paper: `17 Jan 2025` in English and `17/01/2025` in
+Portuguese, one form down the whole column (decided 2027-01-01). In English prose, numerals for
+everything including 2 to 9; `%` always with a numeral.
 The acknowledged plan-creation text keeps "four times" at its wording version 1, quoted as versioned as
 its percent spacing is: changing a word would ask every plan to acknowledge again, so there is no
 version bump for it. The next change of substance to that text writes "4 times"; a translation keeps
