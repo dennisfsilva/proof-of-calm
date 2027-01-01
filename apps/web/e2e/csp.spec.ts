@@ -17,7 +17,7 @@ import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './su
 // 'strict-dynamic', the site pages carry no script at all but the offline page, which carries the theme
 // script alone (ADR-0045, the deviation of 2026-10-19), and the holding-date page, which carries the boot
 // script, hashed, and the one module script under /assets/islands/ it appends (ADR-0045, the deviation of
-// 2026-11-15), as the record page does (the deviation of 2026-12-09) and What to keep (the one of 2026-12-31), and loading any page violates nothing, the
+// 2026-11-15), as the landing page, the record page (the deviation of 2026-12-09) and What to keep (the one of 2026-12-31) do, and loading any page violates nothing, the
 // not-found page that a path that does not exist answers with status 404 included. Opening a
 // popup violates nothing either: Base UI's Select would insert an inline <style> that the policy refuses,
 // so the ui Select turns Base UI's style elements off (docs/SECURITY.md §4).
@@ -48,6 +48,8 @@ const SITE_PAGES = [...builtPaths('en'), ...builtPaths('pt-PT'), ...OLD_PAGES];
 // The pages with a script, by hand: every other one must have none.
 const ISLAND_PAGES = [
   '/',
+  '/en',
+  '/pt',
   '/en/holding-date',
   '/en/record',
   '/pt/record',
