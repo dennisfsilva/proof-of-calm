@@ -474,7 +474,8 @@
     },
     "private": {
       "title": "Fica contigo",
-      "p1": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.",
+      "p1": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado.",
+      "p2": "A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.",
       "leaves": "O que sai deste dispositivo",
       "asks": {
         "title": "O que isso te vai pedir",

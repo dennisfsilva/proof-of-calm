@@ -56,9 +56,8 @@ describe('the end of the landing page', () => {
   it('says what stays, with what the app will ask for straight after it, then what leaves and what that asks of you', () => {
     expect(private_(ending('en'))).toEqual([
       ['It stays with you'],
-      [
-        'When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought.',
-      ],
+      ['When the app opens, your record stays in your browser and is not sent to us.'],
+      ['The app will ask our server for the prices of your coins, and never say how much you have or when you bought.'],
       ['What leaves this device'],
       [
         'Nothing you type on this page is sent to us. As with any website, the company that hosts it sees your IP address.',
@@ -70,8 +69,9 @@ describe('the end of the landing page', () => {
     ]);
     expect(private_(ending('pt-PT'))).toEqual([
       ['Fica contigo'],
+      ['Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado.'],
       [
-        'Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.',
+        'A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste.',
       ],
       ['O que sai deste dispositivo'],
       [
@@ -82,6 +82,21 @@ describe('the end of the landing page', () => {
       ['O que isso te vai pedir'],
       ['Uma cópia de segurança de vez em quando. Não vamos ter nenhuma, por isso nunca te poderíamos devolver a tua.'],
     ]);
+  });
+
+  it('sets the first sentence of a part large and alone, and straight under it the second in running text', () => {
+    for (const language of LANGUAGES) {
+      const html = ending(language);
+      const [stays, makes] = ['h-private', 'h-maker'].map((id) => {
+        const part = new RegExp(`<section aria-labelledby="${id}".*?</section>`, 's').exec(html)?.[0] ?? '';
+        expect(part.match(/<p class="[^"]*\bfont-serif\b/g), `one large sentence under ${id}`).toHaveLength(1);
+        return /<\/h2><div[^>]*><p class="([^"]*\bfont-serif\b[^"]*)">[^<]*<\/p><p class="([^"]*)">[^<]*<\/p>/
+          .exec(part)
+          ?.slice(1);
+      });
+      expect(stays, 'the two sentences, with nothing between them').toHaveLength(2);
+      expect(stays).toEqual(makes);
+    }
   });
 
   it('speaks of two pages with the question once the guide is built, and of none without the question', () => {
