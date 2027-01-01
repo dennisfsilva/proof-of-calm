@@ -288,6 +288,34 @@ test.describe('the samples on a hard day', () => {
       await expect(part(page).locator('fieldset')).toBeHidden();
     });
 
+    test(`${path}: paper cuts no picture of a sample in two`, async ({ page }) => {
+      await page.goto(path);
+      // A4, in the pixels of a page.
+      await page.setViewportSize({ width: 794, height: 1123 });
+      const cut: string[] = [];
+      for (const [name, pictures] of [
+        [names[0], ['strip', 'first-weeks']],
+        [names[1], ['strip', 'worth-chart']],
+      ] as const) {
+        await page.emulateMedia({ media: 'screen' });
+        await choose(page, name);
+        await page.emulateMedia({ media: 'print' });
+        for (const slot of pictures) {
+          const drawn = boxes(page).locator(`[data-slot="${slot}"]:visible`);
+          await expect(drawn, `${slot} of ${name}`).toHaveCount(1);
+          // The strip holds its own lines, and the calendar's title is over it: what stays whole has to hold both.
+          const whole = await drawn.evaluate((one) => {
+            let holder: Element | null = one;
+            while (holder && getComputedStyle(holder).breakInside !== 'avoid') holder = holder.parentElement;
+            const title = one.matches('[data-slot="first-weeks"]') ? 'h3' : '*';
+            return holder?.querySelector(title) != null;
+          });
+          if (!whole) cut.push(`${slot} of ${name}`);
+        }
+      }
+      expect(cut).toEqual([]);
+    });
+
     test(`${path}: a browser that lacks :has() shows all three, named, and no buttons`, async ({ page }) => {
       await page.route('**/*.css', async (route) => {
         const response = await route.fetch();

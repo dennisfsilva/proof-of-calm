@@ -90,7 +90,7 @@ export function Sample({ name, language, closes }: SampleProps) {
           ...(faces[index] && { words: faces[index] }),
         }))}
         label={t('first.purchases')}
-        className="[--strip-height:96px] min-[56.25rem]:[--strip-height:104px]"
+        className="[--strip-height:96px] min-[56.25rem]:[--strip-height:104px] print:break-inside-avoid"
         line={
           <div className="wrap-break-word leading-5.5">
             <p className="pb-0.75 font-semibold text-[length:1rem]">
@@ -124,7 +124,7 @@ function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: O
       coin === null || paid === null ? [] : [{ date, coin, paid }],
     );
     return (
-      <div className="px-pad pt-4">
+      <div className="px-pad pt-4 print:break-inside-avoid">
         <h3 className="wrap-break-word font-serif font-strong text-[length:1.25rem] leading-tight tracking-[-0.01em]">
           {dated(title)}
         </h3>
@@ -135,7 +135,7 @@ function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: O
   const all = ranges.find(({ range }) => range === 'all');
   if (all === undefined) throw new Error(`no chart of the whole record on ${day}`);
   return (
-    <div role="img" aria-label={siteTranslator('landing', language)('hard.chart')}>
+    <div role="img" aria-label={siteTranslator('landing', language)('hard.chart')} className="print:break-inside-avoid">
       <WorthChart
         shape={all.drawing.shape}
         words={chartWords(worth, format, all.drawing, all.view.from)}
