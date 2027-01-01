@@ -49,7 +49,7 @@ export function FallsTable({ rows, language }: FallsTableProps) {
   const day = createAxisDateFormatter(locales.ui);
   const caption = useId();
   // The page runs no script, so the table's box cannot wait to measure that it scrolls: it always takes the focus
-  // (docs/DESIGN.md §8), and its padding keeps the ring whole.
+  // (docs/DESIGN.md §8), and its padding keeps the ring whole. On paper the box gives its own room to the paragraph above.
   const region = { tabIndex: 0, role: 'region', 'aria-labelledby': caption };
   const close = rows.find(({ basis }) => basis === 'close');
   if (close !== undefined) {
@@ -62,7 +62,7 @@ export function FallsTable({ rows, language }: FallsTableProps) {
     <>
       <div
         {...region}
-        className="@container relative -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
+        className="@container relative -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))] print:mt-[calc(0.875rem-var(--focus-offset)-var(--focus-width))]"
       >
         <table className="nums mt-4 w-full border-collapse @max-[17.5rem]:text-fine @max-[20.75rem]:text-small text-body">
           <caption id={caption} className="sr-only">

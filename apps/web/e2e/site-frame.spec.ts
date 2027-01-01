@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { frontPage, pageLink } from '../lib/site/pages';
-import { printed } from './sheets';
+import { printed, tornHeadings } from './sheets';
 import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
@@ -1387,4 +1387,25 @@ for (const path of Object.values(PRICING))
       await expect(part).toHaveCSS('padding-top', '0px');
       await expect(part, 'four rem').toHaveCSS('margin-top', size === '20px' ? '80px' : '64px');
     }
+  });
+
+for (const path of LEGAL_PAGES)
+  test(`${path}: with larger text no heading ends a sheet of A5, or of A4 on its side`, async ({ page }, testInfo) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip, not a disabled test
+    test.skip(testInfo.project.name !== 'desktop', 'only Chromium prints to a file, on a sheet of its own size');
+    // Twelve files.
+    test.slow();
+    await page.goto(path);
+    const torn: string[] = [];
+    for (const size of ['150%', '175%', '200%']) {
+      await textAt(page, size);
+      for (const paper of [{ format: 'A5' }, { format: 'A4', landscape: true }])
+        for (const margin of ['0.4in', '20mm'])
+          torn.push(
+            ...tornHeadings(await printed(page, paper, margin)).map(
+              (heading) => `${heading}, ${paper.format}, ${margin}, ${size}`,
+            ),
+          );
+    }
+    expect(torn).toEqual([]);
   });

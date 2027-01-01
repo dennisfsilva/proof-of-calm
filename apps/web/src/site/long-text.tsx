@@ -14,6 +14,13 @@ export type TextSection = {
 /** A line is at most 29.5em long, and a word longer than the line breaks. */
 const TEXT =
   'wrap-break-word flex flex-col gap-11 text-long min-[56.25rem]:gap-15 [&_p]:max-w-[29.5em] [&_p]:text-pretty';
+/**
+ * What a section says, under its heading. On paper this is a plain column with the same room between its parts: the browser
+ * keeps a heading with its text only there. Such a column does not add its room to a part's own margin, as the other does,
+ * so a heading and a table take both there, and a box around a table names its own.
+ */
+const BODY =
+  'mt-2 flex flex-col gap-3.5 print:mt-0 print:block print:pt-2 print:[&>*+*:not(div)]:mt-3.5 print:[&>*+:is(h3,table)]:mt-7';
 /** A list inside the text, with a disc before each item; its page gives the space between two items. */
 export const BULLETS = 'flex max-w-[29.5em] list-disc flex-col ps-[1.25em] marker:text-ink-3';
 /**
@@ -88,7 +95,7 @@ export function LongText({ before, sections }: LongTextProps) {
           >
             {unbroken(title)}
           </h2>
-          <div className="mt-2 flex flex-col gap-3.5">{body}</div>
+          <div className={BODY}>{body}</div>
         </section>
       ))}
     </div>
