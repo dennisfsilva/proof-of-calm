@@ -29,7 +29,8 @@ const TITLE =
 
 /**
  * A part of the page under its large heading: beside it from 900 px, while the page is 42rem wide in its own text size. The
- * page is the window without its two sides of 3.5rem, so that is the landing page's 49rem (`landing/part.tsx`).
+ * page is the window without its two sides of 3.5rem, so that is the landing page's 49rem (`landing/part.tsx`). On
+ * paper the room over it is a margin, which the browser drops where a new sheet begins.
  */
 const Part = ({
   id,
@@ -44,7 +45,7 @@ const Part = ({
 }) => (
   <section
     aria-labelledby={id}
-    className={`pt-16 min-[56.25rem]:pt-26 ${beside ? 'min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
+    className={`pt-16 min-[56.25rem]:pt-26 print:mt-16 print:pt-0 ${beside ? 'min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
   >
     <h2
       id={id}
@@ -124,7 +125,8 @@ export function PricingPage(): ReactNode {
   const euros = (amount: Money) => f.money(amount, 'EUR', { decimals: 0 });
   return (
     <SiteFrame page="pricing" language={language} motto source>
-      <main id="main" className={`${HYPHENS} flex-1 px-pad pt-7.5 min-[56.25rem]:pt-10 print:p-0`}>
+      {/* A sheet is a fraction of a pixel narrower than the page laid out on it: one pixel less, and it cuts no card's edge. */}
+      <main id="main" className={`${HYPHENS} flex-1 px-pad pt-7.5 min-[56.25rem]:pt-10 print:mr-px print:p-0`}>
         <h1 className={TITLE}>{t('title')}</h1>
         <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-7.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">
           {t('lead')}
