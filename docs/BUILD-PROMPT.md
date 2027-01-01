@@ -43,7 +43,7 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   test, by name.
 - Money and dates (the core, jurisdictions, templates, facts): the golden fixtures, and a dated source.
 - The public site (`.claude/rules/site.md`): the request tests of every address the branch touches (status,
-  noindex, canonical, the other language, the sitemap), its pages on desktop and iphone in both languages
+  noindex, canonical, the other language, the sitemap), its pages on all seven projects in both languages
   with scripts and without, no input in any request, and the script budget of its island.
 - The record page of M3 (`.claude/rules/record-page.md`), until it leaves: its e2e on desktop and iphone (no
   input in any request, a reload keeps the record, the record file restores in the app).

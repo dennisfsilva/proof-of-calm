@@ -1874,3 +1874,8 @@ the build prompt.
   whether a word breaks at all (`brokenWords` in `apps/web/e2e/support.ts`), and once more with each letter half a pixel
   wider, as the test of the headings does: a word that just fits on one machine breaks on another (#1038,
   2026-12-31).
+- A plan had a page built on a branch and then CI run on it before its pull request opened. `.github/workflows/ci.yml`
+  has no `workflow_dispatch`, so nothing starts it on a branch without one. What does run there, with
+  `gh workflow run <file> --ref <branch>`: `lighthouse-branch.yml`, `lighthouse-vercel.yml` with `checks=true`,
+  `osv-scanner.yml` and `snapshots.yml`. And CI's Linux draws letters 2 to 3 % wider than Windows: a local run with a
+  little letter spacing shows before the pull request what will not fit there (#1050, 2027-01-01).
