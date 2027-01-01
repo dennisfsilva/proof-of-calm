@@ -887,6 +887,22 @@ for (const path of PAGES) {
         await headings.evaluateAll(widen, 0);
       }
   });
+
+  test(`${path}: with the text at 200 % nothing scrolls sideways at any width`, async ({ page }) => {
+    await page.goto(path);
+    await openFolds(page);
+    await page.evaluate(() => document.fonts.ready);
+    await textAt(page, '200%');
+    // Small steps where a layout has just changed and is tightest, wide ones between.
+    const tight = [600, 900, 980, 1200].flatMap((start) => [-1, 0, 4, 10, 18, 30].map((step) => start + step));
+    const sideways: string[] = [];
+    for (const width of [320, 340, 360, 390, 430, 520, 700, 768, 1024, 1100, 1280, 1440, 1600, 1760, 1920, ...tight]) {
+      await page.setViewportSize({ width, height: 800 });
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (over > 0) sideways.push(`${width} px: ${over}`);
+    }
+    expect(sideways).toEqual([]);
+  });
 }
 
 for (const path of [PRICING.en, PRICING.pt])

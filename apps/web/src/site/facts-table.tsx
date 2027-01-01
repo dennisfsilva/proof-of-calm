@@ -21,8 +21,9 @@ const ROW_NAME = { role: 'rowheader' };
 const CELL = { role: 'cell' };
 
 const LINE = 'block border-line border-t pt-3 pb-3.25 min-[37.5rem]:table-row min-[37.5rem]:border-t-0';
+/** From 900 px the table stands beside a column, so there the room between two cells gives way before a word does. */
 const PART =
-  'block text-start align-top min-[37.5rem]:table-cell min-[37.5rem]:border-line min-[37.5rem]:border-t min-[37.5rem]:pt-2.5 min-[37.5rem]:pb-2.75 min-[37.5rem]:not-last:pe-4';
+  'block text-start align-top min-[37.5rem]:table-cell min-[37.5rem]:border-line min-[37.5rem]:border-t min-[37.5rem]:pt-2.5 min-[37.5rem]:pb-2.75 min-[37.5rem]:not-last:pe-4 min-[56.25rem]:not-last:pe-[min(1rem,1.8vw)]';
 
 export function FactsTable({ caption, head, rows }: FactsTableProps): ReactNode {
   const name = useId();
