@@ -48,10 +48,13 @@ export function readChartData(data: HTMLTemplateElement) {
       to,
       top: 1,
       points: points.map(({ day, worth }) => ({ day, value: worth / top })),
-      bands: (JSON.parse(years) as number[]).map((years, band) => ({
-        years,
-        values: points.map(({ worth, parts }) => ((parts[band] ?? 0) / 1000) * (worth / top)),
-      })),
+      // An age that had nothing in the range has no band in it, as in the core.
+      bands: (JSON.parse(years) as number[])
+        .map((years, band) => ({
+          years,
+          values: points.map(({ worth, parts }) => ((parts[band] ?? 0) / 1000) * (worth / top)),
+        }))
+        .filter(({ values }) => values.some((value) => value > 0)),
       // What had been invested when the range begins counts from its first day.
       steps: changes
         .filter((_, index) => (changes[index + 1]?.day ?? to + 1) > from)

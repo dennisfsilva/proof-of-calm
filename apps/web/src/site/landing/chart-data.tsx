@@ -30,9 +30,14 @@ export const samplePurchasesOf = (name: SampleName): readonly HeldPurchase[] =>
     ({ purchases }) => purchases,
   );
 
-/** The days of all `ranges`, each once. `purchases` is the whole sample's. */
+/** The ages of the bands of all `ranges`, the oldest first: a shorter one leaves out those that had nothing in it. */
+export const bandYears = (ranges: Ranges): readonly number[] =>
+  [...new Set(ranges.flatMap(({ drawing }) => drawing.shape.bands.map(({ years }) => years)))].sort((a, b) => b - a);
+
+/** The days of all `ranges`, each once, with a part for each of `bandYears`. `purchases` is the whole sample's. */
 export function chartDays(ranges: Ranges, purchases: readonly HeldPurchase[]): readonly DrawnDay[] {
   const days = new Map<number, DrawnDay>();
+  const years = bandYears(ranges);
   for (const { view, drawing } of ranges)
     for (const [index, { date, value, against }] of view.points.entries()) {
       const { bought, held } = heldOnDay(purchases, date);
@@ -41,8 +46,8 @@ export function chartDays(ranges: Ranges, purchases: readonly HeldPurchase[]): r
         throw new Error(`the page has no words for ${held} held on ${date}`);
       // Where each band ends is rounded, and not each band, so the ends are never off by more than half a thousandth.
       let under = 0;
-      const ends = drawing.shape.bands.map(({ values }) => {
-        under += values[index] ?? 0;
+      const ends = years.map((age) => {
+        under += drawing.shape.bands.find((band) => band.years === age)?.values[index] ?? 0;
         return Math.round((under / (drawing.shape.points[index]?.value || 1)) * 1000);
       });
       const parts = ends.map((end, band) => end - (ends[band - 1] ?? 0));
@@ -161,7 +166,7 @@ export function ChartData({ days, ranges, today, language }: ChartDataProps) {
       data-steps={JSON.stringify(
         steps.map(([day, against], at) => [day - (steps[at - 1]?.[0] ?? 0), against - (steps[at - 1]?.[1] ?? 0)]),
       )}
-      data-years={JSON.stringify(all.drawing.shape.bands.map(({ years }) => years))}
+      data-years={JSON.stringify(bandYears(ranges))}
       data-ranges={JSON.stringify(
         ranges.map(({ range, view, drawing }) => {
           const taken = drawing.shape.points.map(({ day }) => days.findIndex((each) => each.day === day));
