@@ -55,7 +55,8 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
   `hreflang` ties the two together as `en` and `pt`, with the English page as the `x-default`. All of them stand in
   one table (`apps/web/lib/site/pages.ts`), and none changes once its page is open: a search engine that knows an
   address is slow to learn another. The English legal pages keep the addresses they have.
-- `/` shows the English landing page, whose proper address is `/en` (`docs/UX.md` §12).
+- `/` will show the English landing page, whose proper address is `/en`, once the owner merges that change
+  (`docs/UX.md` §3 and §12).
 - Nobody is sent to a language or a country by their internet address or their browser. A link offers the other
   language.
 - The app stands under `/app` (ADR-0071) and stays out of search engines.
