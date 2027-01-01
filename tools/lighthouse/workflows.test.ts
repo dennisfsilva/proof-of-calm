@@ -208,6 +208,44 @@ describe("lighthouse-vercel.yml's automatic runs", () => {
   });
 });
 
+// The e2e-shard jobs divide Playwright's projects by hand, so a project in no group, or a part left out, would
+// switch its tests off without failing anything. The names come from the config's own text.
+describe("ci.yml's e2e-shard jobs", () => {
+  const job = jobOf('ci.yml', 'e2e-shard');
+  const include = /^ {8}include:\n((?: {10}.*\n)+)/m.exec(job)?.[1] ?? '';
+  const rows = include
+    .trimEnd()
+    .split('\n')
+    .map((line) => {
+      const row = /^ {10}- \{ group: ([a-z-]+), projects: ([a-z0-9 -]+), part: (\d+), parts: (\d+) \}$/.exec(line);
+      if (row === null) throw new Error(`ci.yml's e2e-shard matrix has a row this test cannot read: ${line}`);
+      return { group: row[1], projects: row[2], part: Number(row[3]), parts: Number(row[4]) };
+    });
+  const groups = [...new Set(rows.map((row) => row.group))].map((group) => rows.filter((row) => row.group === group));
+
+  it('run every project of the Playwright config in exactly one group', () => {
+    const config = readFileSync(new URL('../../apps/web/playwright.config.ts', import.meta.url), 'utf8');
+    const projects = config.slice(config.indexOf('\n  projects: ['), config.indexOf('\n  webServer:'));
+    const names = [...projects.matchAll(/\bname: '([^']+)'/g)].map((match) => match[1]);
+    // Each project has its own `use`: a name written in a way the line above misses leaves the two apart.
+    expect(names).toHaveLength([...projects.matchAll(/\buse: \{/g)].length);
+    expect(names).toContain('iphone');
+    expect(groups.flatMap((group) => group[0]?.projects?.split(' ')).sort()).toEqual(names.sort());
+  });
+
+  it.each(groups.map((group) => [group[0]?.group, group] as const))('run every part of %s once', (_, group) => {
+    const parts = group[0]?.parts ?? 0;
+    expect(group.map((row) => row.part).sort((a, b) => a - b)).toEqual(Array.from({ length: parts }, (_, i) => i + 1));
+    expect(new Set(group.map((row) => `${row.projects} in ${row.parts}`)).size).toBe(1);
+  });
+
+  it("hand a row's projects and part to Playwright", () => {
+    expect(job).toMatch(/^ {10}PROJECTS: \$\{\{ matrix\.projects \}\}$/m);
+    expect(job).toMatch(/^ {10}SHARD: \$\{\{ matrix\.part \}\}\/\$\{\{ matrix\.parts \}\}$/m);
+    expect(job).toContain('run: pnpm --filter @proofofcalm/web test:e2e --project $PROJECTS --shard="$SHARD"\n');
+  });
+});
+
 describe("osv-scanner.yml's pull_request filter", () => {
   it('lists the scanner configuration', () => {
     const paths = /^ {2}pull_request:\n {4}paths: \[(.*)\]$/m.exec(workflowText('osv-scanner.yml'))?.[1];
