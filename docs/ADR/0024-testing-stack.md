@@ -164,3 +164,10 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   script bytes to the byte on every page. The other budgets stay as well, and every page still measures 1 for
   accessibility. What moved is the simulated LCP, up on the seeded screens and down on the others, with the
   same paints observed in the browser: the figures and their run ids are in `docs/ENGINEERING.md` §4.
+
+## Corrections recorded on 2027-01-01
+
+- **The 2026-10-29 correction on the e2e jobs: "the three `e2e-shard` jobs".** They are five since
+  2027-01-01: in five green runs of pull requests that day the slowest of the three took 24 to 35
+  minutes. `e2e-visual` stays the one required check over them, and every test still runs once. The
+  header comment of `.github/workflows/ci.yml` owns their number and when a shard is added.
