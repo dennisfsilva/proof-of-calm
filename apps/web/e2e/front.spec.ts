@@ -13,7 +13,7 @@ const LANGUAGES = [
     title: 'Proof of Calm: your crypto, purchase by purchase',
     list: 'The sample’s purchases, oldest first',
     // Where the first screen ends at 320, 360 and 390 px: with the window where it fits, under it where it does not.
-    ends: [843, 780, 844],
+    ends: [865, 780, 844],
     // The seven ages on 1 June 2035, in the page's order.
     later: [
       '15 years, 2 months',
@@ -32,7 +32,7 @@ const LANGUAGES = [
     language: 'pt-PT',
     title: 'Proof of Calm: a tua cripto, compra a compra',
     list: 'As compras do exemplo, da mais antiga à mais recente',
-    ends: [873, 820, 844],
+    ends: [873, 842, 844],
     later: [
       '15 anos e 2 meses',
       '19 anos e 6 meses',
@@ -195,7 +195,8 @@ for (const { path, language, title, description, list, ends, later, answers } of
       const box = await firstScreen(page).boundingBox();
       const bottom = (box?.y ?? 0) + (box?.height ?? 0);
       // Under the window its words decide, and where letters take whole pixels one or two of them take a line more.
-      const more = end > height ? 48 : 0;
+      // At 390 px the Portuguese line at its foot has 2 % to spare: on a second line it leaves 10 px under the window.
+      const more = end > height ? 48 : width === 390 && language === 'pt-PT' ? 10 : 0;
       expect(bottom, `its end at ${at}`).toBeGreaterThanOrEqual(end - 2);
       expect(bottom, `its end at ${at}`).toBeLessThanOrEqual(end + more + 2);
       const drawn = (await picture(page).boundingBox())?.height ?? 0;
@@ -253,10 +254,23 @@ for (const { path, language, title, description, list, ends, later, answers } of
       await page.setViewportSize({ width, height: 800 });
       const parts = await page.locator('main > section[aria-labelledby]').evaluateAll((sections) =>
         sections.map((section) => {
-          const [heading, beside] = [section.querySelector('h2'), section.lastElementChild];
-          if (!heading || !beside) throw new Error('a part without its heading or its second column');
-          const box = beside.getBoundingClientRect();
-          const { paddingLeft, paddingRight } = getComputedStyle(beside);
+          const heading = section.querySelector('h2');
+          if (!heading) throw new Error('a part without its heading');
+          const side = heading.getBoundingClientRect().left + 1;
+          const others = [...section.children].filter(
+            (child) => child !== heading && child.getClientRects().length > 0,
+          );
+          // One box stands beside the heading, or several, in two columns of their own.
+          const beside = others.filter((child) => child.getBoundingClientRect().left > side);
+          const below = others.find((child) => !beside.includes(child));
+          if (beside.length === 0) throw new Error('a part without its second column');
+          const boxes = beside.map((child) => child.getBoundingClientRect());
+          const box = {
+            left: Math.min(...boxes.map(({ left }) => left)),
+            right: Math.max(...boxes.map(({ right }) => right)),
+            top: Math.min(...boxes.map(({ top }) => top)),
+          };
+          const sides = beside.map((child) => getComputedStyle(child));
           const words = () => {
             const drawn = document.createRange();
             drawn.selectNodeContents(heading);
@@ -273,12 +287,8 @@ for (const { path, language, title, description, list, ends, later, answers } of
             part: heading.id,
             left: box.left,
             right: box.right,
-            sides: `${paddingLeft} ${paddingRight}`,
-            under:
-              heading.nextElementSibling === beside
-                ? 0
-                : (heading.nextElementSibling?.getBoundingClientRect().top ?? 0) -
-                  heading.getBoundingClientRect().bottom,
+            sides: [...new Set(sides.map(({ paddingLeft, paddingRight }) => `${paddingLeft} ${paddingRight}`))].join(),
+            under: below ? below.getBoundingClientRect().top - heading.getBoundingClientRect().bottom : 0,
             top: box.top - heading.getBoundingClientRect().top,
             clear: box.left - right,
             lines: Math.max(lines, wider),
@@ -388,12 +398,12 @@ test.describe('the samples on a hard day', () => {
     test(`${path}: with each sample every list and every picture has a name of its own`, async ({ page }) => {
       const LANDING = {
         en: {
-          six: 'Sample data, not yours.',
+          six: 'Six purchases and what each one cost. Sample data, not yours.',
           strip: (name: string) => `${name}: the purchases, oldest first`,
           chart: (name: string) => `${name}: what the purchases have been worth, over time`,
         },
         'pt-PT': {
-          six: 'Dados de exemplo, não são os teus.',
+          six: 'Seis compras e quanto custou cada uma. Dados de exemplo, não são os teus.',
           strip: (name: string) => `${name}: as compras, da mais antiga à mais recente`,
           chart: (name: string) => `${name}: o valor das compras ao longo do tempo`,
         },
@@ -687,6 +697,15 @@ test.describe('the landing page’s plain parts and its end', () => {
   const plain = (page: Page) => page.locator('section[aria-labelledby="h-plain"]');
   const end = (page: Page) => page.locator('main > :last-child');
 
+  /** The relative luminance of a computed colour, as WCAG reckons it. */
+  const luminance = (colour: string) => {
+    const [red = 0, green = 0, blue = 0] = (colour.match(/[\d.]+/g) ?? []).map((part) => {
+      const value = Number(part) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+
   /** Where the words of an element are drawn: their outer edges, and how many lines they take. */
   const words = (element: Element) => {
     const drawn = document.createRange();
@@ -844,7 +863,9 @@ test.describe('the landing page’s plain parts and its end', () => {
               spaces.push(await section.locator('> :last-child').evaluate(spacesBetween));
             }
             const [stays = [], makes = []] = spaces;
-            for (const [index, space] of makes.entries())
+            // A link on two lines fills its 44 px, so its words stand nearer to what is over them than one line in the middle.
+            const { lines: who } = await page.locator('section[aria-labelledby="h-maker"] a').evaluate(words);
+            for (const [index, space] of (who > 1 ? makes.slice(0, 1) : makes).entries())
               expect(
                 Math.abs((stays[index] ?? 0) - space),
                 `both parts space their lines alike at ${at}`,
@@ -887,6 +908,86 @@ test.describe('the landing page’s plain parts and its end', () => {
       }
     });
 
+    test(`${path}: in one column what it will keep comes before the six purchases, to the eye and to a screen reader`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 390, 899]) {
+        await page.setViewportSize({ width, height: 800 });
+        const parts = await plain(page)
+          .locator('> *')
+          .evaluateAll((all) =>
+            all.map((part) => ({
+              is: part.querySelector('ul') ? 'purchases' : part.matches('h2') ? 'heading' : 'answer',
+              top: part.getBoundingClientRect().top,
+              bottom: part.getBoundingClientRect().bottom,
+            })),
+          );
+        expect(parts.map(({ is }) => is)).toEqual(['heading', 'answer', 'purchases', 'answer', 'answer', 'answer']);
+        for (const [index, { top }] of parts.entries())
+          expect(top, `part ${index} under the one before it at ${width} px`).toBeGreaterThanOrEqual(
+            (parts[index - 1]?.bottom ?? top) - 0.5,
+          );
+      }
+      // The same order on a wide page, where the eye has two columns to choose from.
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const heard = (await plain(page).ariaSnapshot()).match(/^ *- (?:heading(?=.*level=3)|list\b)/gm) ?? [];
+        expect(
+          heard.map((line) => line.trim().slice(2)),
+          `heard at ${width} px`,
+        ).toEqual(['heading', 'list', 'heading', 'heading', 'heading']);
+      }
+    });
+
+    test(`${path}: the last line takes two lines on a phone and on a computer, with wider letters too`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await textAt(page, '100%');
+      const say = end(page).locator('> :first-child p');
+      for (const width of [320, 390, 900, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        // Half a pixel a letter is more than Chromium on Linux adds.
+        for (const wider of [0.5, 0]) {
+          await say.evaluate((p: HTMLElement, by) => {
+            p.style.letterSpacing = '';
+            p.style.letterSpacing = `calc(${getComputedStyle(p).letterSpacing} + ${by}px)`;
+          }, wider);
+          expect((await say.evaluate(words)).lines, `at ${width} px, letters ${wider} px wider`).toBe(2);
+        }
+      }
+    });
+
+    test(`${path}: the field at the end is the first shade by night too, its words read on it, and paper has the day's`, async ({
+      page,
+    }) => {
+      const field = end(page).locator('> :first-child');
+      const colours = async () => {
+        const [ground = '', ink = '', around = ''] = await field.evaluate((element) => [
+          getComputedStyle(element).backgroundColor,
+          getComputedStyle(element.querySelector('p') as Element).color,
+          getComputedStyle(document.body).backgroundColor,
+        ]);
+        return { ground, ink, around };
+      };
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(path);
+      const day = await colours();
+      expect(day.ground).toBe('rgb(245, 222, 204)');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      const night = await colours();
+      // The first shade itself, as on the strips by night; the ink is dark, also while the page's words are light.
+      expect(night.ground).toBe('rgb(252, 192, 136)');
+      expect(luminance(night.ground)).toBeGreaterThan(luminance(night.around) + 0.4);
+      for (const { ground, ink } of [day, night])
+        expect((luminance(ground) + 0.05) / (luminance(ink) + 0.05), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      await page.emulateMedia({ colorScheme: 'dark', media: 'print' });
+      expect((await colours()).ground, 'on paper').toBe(day.ground);
+    });
+
     test(`${path}: two columns on a computer, one with larger text, and nothing tinted or cut on paper`, async ({
       page,
     }) => {
@@ -902,17 +1003,33 @@ test.describe('the landing page’s plain parts and its end', () => {
       const PLAIN = 'section[aria-labelledby="h-plain"]';
       const heading = await box('#h-plain');
       const sample = await box(`${PLAIN} ul`);
-      const text = await box(`${PLAIN} > :last-child`);
-      // The sample follows its heading and the four answers start at the heading's height, whichever column is taller.
-      expect(sample.y - heading.y - heading.height, 'the sample under its heading').toBeLessThan(80);
-      expect(Math.abs(text.y - heading.y), 'the answers beside the heading').toBeLessThanOrEqual(1);
-      expect(text.x).toBeGreaterThan(sample.x + sample.width);
+      const answers = async () => {
+        const all = plain(page)
+          .locator('> div')
+          .filter({ has: page.locator('h3') });
+        await expect(all).toHaveCount(4);
+        return all.evaluateAll((found) => found.map((answer) => answer.getBoundingClientRect().toJSON() as DOMRect));
+      };
+      const [keep = heading, read = heading, leave = heading, cost = heading] = await answers();
+      // The sample follows its heading and the answers start at the heading's height, whichever column is taller.
+      expect(sample.y - heading.y - heading.height, 'the sample under its heading').toBeLessThan(100);
+      for (const first of [keep, read])
+        expect(Math.abs(first.y - heading.y), 'the answers beside the heading').toBeLessThanOrEqual(1);
+      for (const left of [keep, leave]) expect(left.x).toBeGreaterThan(sample.x + sample.width);
+      // Two by two: the second pair starts where the longer text of the first ends, and the six purchases push neither.
+      for (const right of [read, cost]) expect(right.x).toBeGreaterThan(keep.x + keep.width);
+      expect(Math.abs(cost.y - leave.y), 'the second pair on one line').toBeLessThanOrEqual(1);
+      const ends = Math.max(keep.y + keep.height, read.y + read.height);
+      expect(Math.abs(leave.y - ends), 'the second pair straight under the first').toBeLessThanOrEqual(1);
+      expect(leave.y, 'beside the purchases and not under them').toBeLessThan(sample.y + sample.height / 2);
       const day = await box('main > :last-child > :last-child');
       const field = await box('main > :last-child > :first-child');
       expect(day.x, 'the day beside the field').toBeGreaterThanOrEqual(field.x + field.width - 1);
       await textAt(page, '200%');
-      const under = await box(`${PLAIN} > :last-child`);
-      expect(under.y, 'one column with the text at 200%').toBeGreaterThan((await box(`${PLAIN} ul`)).y);
+      const [over = heading, ...under] = await answers();
+      const list = await box(`${PLAIN} ul`);
+      expect(over.y, 'one column with the text at 200%').toBeLessThan(list.y);
+      for (const answer of under) expect(answer.y).toBeGreaterThanOrEqual(list.y + list.height - 1);
       await textAt(page, '100%');
       await page.emulateMedia({ media: 'print' });
       const cuts = await plain(page)
@@ -930,8 +1047,8 @@ test.describe('the landing page’s plain parts and its end', () => {
         .evaluateAll((all) => all.map((heading) => getComputedStyle(heading).breakInside));
       expect(headings, 'no sheet ends inside a heading').toEqual(Array(5).fill('avoid'));
       const purchases = plain(page).getByRole('list').locator('..');
-      await expect(purchases, 'the six purchases and the line over them').toHaveCSS('break-inside', 'avoid');
-      await expect(purchases.locator('> p')).toHaveCount(1);
+      await expect(purchases, 'the six purchases and the lines over them').toHaveCSS('break-inside', 'avoid');
+      await expect(purchases.locator('> p')).toHaveCount(2);
     });
 
     test(`${path}: on sheets of any height headings, what a sample is worth and the six purchases stay whole`, async ({
@@ -951,7 +1068,7 @@ test.describe('the landing page’s plain parts and its end', () => {
           ({ kind }, index) => kind === 'L' && parts.slice(index + 1, index + 7).every((part) => part.kind === 'LI'),
         );
         const six = parts.slice(list - 2, list + 7);
-        expect(six.map(({ kind }) => kind)).toEqual(['H2', 'P', 'L', ...Array(6).fill('LI')]);
+        expect(six.map(({ kind }) => kind)).toEqual(['P', 'P', 'L', ...Array(6).fill('LI')]);
         const sheets = [...new Set(six.flatMap((part) => part.sheets))];
         if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
         // Under the heading of the hard day two sentences, and then the three lines over the sample's strip.
