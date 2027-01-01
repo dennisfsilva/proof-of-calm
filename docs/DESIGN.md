@@ -659,7 +659,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   point is wider until the script has measured. The caller gives the height in rem, 12.875rem as drawn, and it grows with
   the text, as does the room above and below the picture. For the eye only: the caller says the same in words.
   Its words come from the caller, in the page's language. The note on the highest day stands above that day in `ink` at
-  500, and moves up past a line it would touch. The amounts stand above their lines of the grid, all at the left, or at
+  500, and moves up past a line it would touch. On the first or the last day of the picture its line and dot stand as far
+  in as the whole dot needs. The amounts stand above their lines of the grid, all at the left, or at
   the right where more of them fit. On a band an amount takes the ink of that shade and a piece of its line under it,
   and one is left out where an edge of a band runs anywhere through its figures. The name of the line of what was paid
   stands beside the line at 600, on the ground where there is room, and else over the bands, its letters with

@@ -143,6 +143,9 @@ function readColumns(shape: WorthShape, layout: WorthLayout, width: number): rea
   return columns;
 }
 
+/** From the middle of the note's dot to the end of the ground around it: on the first or the last day it moves in by it. */
+const DOT = 4.5;
+
 /** So many times as wide as the server's 320 px a page may be. */
 const WIDEST = 4;
 
@@ -176,8 +179,9 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
   const isFree = (box: Box) => !taken.some((other) => touch(box, other));
 
   const placeNote = (): PlacedWords['note'] => {
-    const peak = words.highest && layout.at[words.highest.at];
-    if (!words.highest || !peak) return null;
+    const highest = words.highest && layout.at[words.highest.at];
+    if (!words.highest || !highest) return null;
+    const peak = { ...highest, x: clamp(highest.x, DOT * t, width - DOT * t) };
     const wide = measure.note(words.highest.text, size.note);
     const edge = wide > width - 2 * side ? 4 * t : side;
     const { x, hangs } = measured
