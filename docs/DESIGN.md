@@ -570,8 +570,10 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   93.75 % of the width. Each year's number stands 8 px above its notch, in Besley at `text-small` and 600. Multiples of
   five always show. The others always show up to four years, and beyond that from a width of 1.5625 rem (25 px) for each
   year and one more, so they also go when the text grows. From 24 years on the limit stays at 39.0625 rem, which is
-  enough up to 31 years, and no purchase can be older before 2041. A screen reader hears nothing of either: the age
-  stands beside them in words.
+  enough up to 31 years, and no purchase can be older before 2041. In `packages/ui/src/lib`, `ruler-shapes.ts` says
+  what it draws, and on a page without React `scriptRuler` of `script-ruler.ts` draws another age in its place; the
+  landing page does not call it yet. A screen reader hears nothing of band or ruler: the age stands beside them in
+  words.
 - **FirstWeeks**: the calendar that stands in the chart's place while the record is under a month old, in weeks from
   Monday. The caller gives the weeks, with null for a place that stays empty, and the words. A day with purchases has
   the first shade as its ground and its number in Besley at 650; with an `href` it is a link, and without one it is

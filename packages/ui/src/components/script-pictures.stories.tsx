@@ -4,9 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 import { drawnAlike } from '#lib/alike.testing';
 import { twoFrames, withoutOwnMouse } from '#lib/picture.testing';
+import { scriptRuler } from '#lib/script-ruler';
 import { scriptStrip } from '#lib/script-strip';
 import { scriptWorth, type WorthGiven } from '#lib/script-worth';
 import { type Drawn, dateOf, sayIn, thinned, worthOf } from '../../test/worth-records';
+import { AgeRuler } from './age-ruler';
 import { Button } from './button';
 import { Strip } from './strip';
 import stripMeta, { Nine, One, Sixty } from './strip.stories';
@@ -582,5 +584,52 @@ export const StripHeldWhileDrawnAgain: StoryObj = {
       }),
     );
     destroy();
+  },
+};
+
+const RULERS = [
+  { years: 0, sinceYear: 0 },
+  { years: 0, sinceYear: 1 },
+  { years: 0, sinceYear: 334 },
+  { years: 1, sinceYear: 0 },
+  { years: 2, sinceYear: 334 },
+  { years: 3, sinceYear: 0 },
+  { years: 11, sinceYear: 0 },
+  { years: 18, sinceYear: 0 },
+];
+
+/** The ruler of each age by React, and by the script in the place of another that the server wrote, older or younger. */
+export const RulersDrawnBothWays: StoryObj = {
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      {RULERS.map((age, at) => (
+        <div key={`${age.years} ${age.sinceYear}`} data-testid="pair">
+          <AgeRuler age={age} />
+          <Built
+            markup={<AgeRuler age={RULERS.at(at - 3) ?? age} />}
+            script={(page) => {
+              scriptRuler(slot(page, 'age-ruler'), age);
+              return () => {};
+            }}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    // A number without room is not drawn, and has no place.
+    const places = (ruler: HTMLElement) =>
+      [...ruler.querySelectorAll('rect, text')]
+        .filter((part) => part.checkVisibility())
+        .map((part) => {
+          const { left, top, width, height } = box(part);
+          return [left, top - box(ruler).top, width, height].map(Math.round);
+        });
+    for (const [index, at] of canvas.getAllByTestId('pair').entries()) {
+      const both = await areAlike(at, 'age-ruler', (ruler) => ruler.querySelector('svg') !== null);
+      await expect(both[1].querySelectorAll('text')).toHaveLength(RULERS[index]?.years ?? -1);
+      await expect(places(both[1])).toEqual(places(both[0]));
+    }
   },
 };
