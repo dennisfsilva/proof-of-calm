@@ -39,5 +39,22 @@
     "both": "Reference closes derived from Kraken and Bitstamp public data",
     "kraken": "Reference closes: Kraken's own daily closes, from Kraken public data",
     "mixed": "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one"
+  },
+  "standing": {
+    "above": "Your crypto is worth",
+    "less": "<b>{difference} less</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
+    "more": "<b>{difference} more</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
+    "same": "Exactly the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}."
+  },
+  "dayStanding": {
+    "above": "On {day} it was worth",
+    "less": "<b>{difference} less</b>{percent, select, none {} other { ({percent})}} than the {invested} you had invested {tail}.",
+    "more": "<b>{difference} more</b>{percent, select, none {} other { ({percent})}} than the {invested} you had invested {tail}.",
+    "same": "Exactly the {invested} you had invested {tail}."
+  },
+  "dayTail": {
+    "one": "with one purchase",
+    "over": "over {held} purchases",
+    "held": "in the {held} purchases you still held"
   }
 }
