@@ -1,15 +1,21 @@
+import { HOLDING_MIN } from '@proofofcalm/app/features/learn/site/tool';
+import { TextField } from '@proofofcalm/ui/components/text-field';
+import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
+import type { SiteData } from '../site-data';
 import { Answer } from './answer';
 import { EXAMPLE, ExampleLine } from './example';
-import type { PartProps } from './hard-day';
 import { Part } from './part';
 import { RulePart, ruleOn } from './rule';
 
+type DateSectionProps = { language: PageLanguage; data: Pick<SiteData, 'portugal' | 'today'> };
+
 /**
  * One date, how old its purchase is on the day of the build and, once Portugal's rule has its words, the day it turns
- * 365 days old (docs/UX.md §3). The date is the example's: the field for the reader's own one belongs to a script.
+ * 365 days old (docs/UX.md §3). The date is the example's until the reader gives another in the field, which waits
+ * unseen for its script (islands/landing-date.ts); every word that the script shows is here.
  */
-export function DateSection({ language, data: { portugal, today } }: PartProps) {
+export function DateSection({ language, data: { portugal, today } }: DateSectionProps) {
   const t = siteTranslator('landing', language);
   const profile = portugal[language];
   const rule = ruleOn(profile, today);
@@ -20,11 +26,43 @@ export function DateSection({ language, data: { portugal, today } }: PartProps) 
           {t('date.lead')}
           {rule.kind === 'shown' && ` ${t('date.leadRule')}`}
         </p>
-        <ExampleLine language={language} />
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] px-pad">
+          <div
+            data-tried=""
+            className="peer invisible col-start-1 row-start-1 data-ready:visible noscript:hidden print:hidden"
+          >
+            <TextField
+              id="tried"
+              type="date"
+              label={t('date.field')}
+              min={HOLDING_MIN}
+              max={today}
+              defaultValue={EXAMPLE}
+              autoComplete="off"
+            />
+          </div>
+          <ExampleLine language={language} />
+        </div>
       </div>
       <div className="mt-5 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-span-2 min-[56.25rem]:@min-[49rem]/page:row-start-1 min-[56.25rem]:@min-[49rem]/page:mt-0">
-        <Answer language={language} date={EXAMPLE} today={today} />
+        {/* As tall as what has stood in it, and the answer fills it: no part under it moves (islands/room.ts). */}
+        <div data-room="" className="flex flex-col">
+          <Answer language={language} date={EXAMPLE} today={today} />
+          {/* In place of the answer to a date that has none. */}
+          <p
+            id="tried-none"
+            role="alert"
+            className="min-h-75 grow text-balance bg-age-0/26 px-pad pt-5.5 font-serif font-strong text-[length:min(1.625rem,9vw)] leading-[1.2] tracking-[-0.018em] empty:hidden min-[56.25rem]:min-h-82.5 min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5"
+          />
+        </div>
         <RulePart language={language} rule={rule} date={EXAMPLE} today={today} profile={profile} />
+        <template data-tried-none="">
+          {(['empty', 'ahead', 'before'] as const).map((kind) => (
+            <span key={kind} data-none={kind}>
+              {t(`date.none.${kind}`)}
+            </span>
+          ))}
+        </template>
       </div>
     </Part>
   );

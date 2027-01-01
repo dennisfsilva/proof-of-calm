@@ -454,7 +454,14 @@
       "title": "Try it with one date",
       "lead": "The day you bought is all it takes. This is how old that purchase is now.",
       "leadRule": "In Portugal, the tax rule counts the days too.",
-      "example": "This is an example: a purchase of {day}. The field for your own date needs a script that is not running here.",
+      "example": "This is an example: a purchase of {day}.",
+      "needsScript": "To try a date of your own, this page needs JavaScript.",
+      "field": "The day you bought",
+      "none": {
+        "empty": "Choose the day you bought.",
+        "ahead": "That day has not come yet.",
+        "before": "Bitcoin did not exist yet."
+      },
       "heldFor": "Held for",
       "age": "<big>{first}</big><heard>, </heard><small>{second}</small>",
       "bought": "Bought {day}",

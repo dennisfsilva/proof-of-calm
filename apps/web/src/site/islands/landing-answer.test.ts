@@ -10,19 +10,21 @@ import { showAnswer, startAnswer } from './landing-answer';
 import { readAgeWords } from './landing-today';
 
 // The answer to one date in the browser (docs/UX.md §3). What the server renders for a day is what the script has to
-// make of the page of any other day; the shade of the field and its ruler are drawn by the build alone.
+// make of the page of any other day, the shade of the field and its ruler too.
 
 const day = (date: string) => date as CalendarDate;
 const markup = (language: PageLanguage, date: string, today: string) =>
-  renderToStaticMarkup(createElement(Answer, { language, date: day(date), today: day(today) }));
+  renderToStaticMarkup(
+    createElement('div', { 'data-room': '' }, createElement(Answer, { language, date: day(date), today: day(today) })),
+  );
 
 /** The page of a day, and the function that says an age in its words. */
 function open(language: PageLanguage, date: string, today: string) {
   document.body.innerHTML = markup(language, date, today) + renderToStaticMarkup(createElement(AgeWords, { language }));
   return readAgeWords(document);
 }
-/** The lines of the answer with all their markup, without the ruler under them. */
-const lines = (root: ParentNode) => root.querySelector('[data-bought] > :first-child');
+/** The answer with all its markup: its lines, its shade and its ruler. */
+const lines = (root: ParentNode) => root.querySelector('[data-bought]');
 const rendered = (...page: Parameters<typeof markup>) => {
   const other = document.createElement('div');
   other.innerHTML = markup(...page);
@@ -35,9 +37,9 @@ const seen = () =>
     return copy.textContent?.trim();
   });
 
-/** The field of the page. jsdom lays nothing out: here two lines are 6 px taller than one. */
+/** The place of the answer. jsdom lays nothing out: here two lines are 6 px taller than one. */
 function laidOut(): HTMLElement {
-  const field = document.querySelector<HTMLElement>('[data-bought]');
+  const field = document.querySelector<HTMLElement>('[data-room]');
   if (field === null) throw new Error('no answer');
   field.getBoundingClientRect = () => {
     const words = field.querySelector('[data-answer="second"][hidden]') ? 300 : 306;
@@ -70,13 +72,39 @@ describe('the answer, counted to the reader’s day', () => {
         expect(lines(document)?.outerHTML).toBe(rendered(language, '2024-01-03', read)?.outerHTML);
       });
 
-  it('leaves the shade and the ruler as the build drew them, so the two are of one day', () => {
+  it('changes the shade and the ruler together, for the example and for another day', () => {
     const say = open('en', '2024-01-03', '2027-01-02');
-    const field = () => document.querySelector('[data-bought]')?.className;
-    const ruler = () => document.querySelector('[data-slot="age-ruler"]')?.outerHTML;
-    const before = [field(), ruler()];
+    const drawn = (root: ParentNode) => [
+      /bg-age-\d+/.exec(lines(root)?.className ?? '')?.[0],
+      root.querySelectorAll('[data-slot="age-ruler"] rect[width="3"]').length,
+    ];
+    expect(drawn(document)).toEqual(['bg-age-2', 2]);
     startAnswer(day('2027-01-03'), say);
-    expect([field(), ruler()]).toEqual(before);
+    expect(drawn(document)).toEqual(['bg-age-3', 3]);
+    showAnswer(day('2015-11-30'), day('2027-01-03'), say);
+    expect(drawn(document)).toEqual(['bg-age-11', 11]);
+  });
+
+  it('says of a purchase made today that it was made today, and goes back', () => {
+    for (const [language, today, yesterday] of [
+      ['en', ['Bought', 'today', '3 January 2027'], ['Held for', '1 day', 'Bought 2 January 2027']],
+      [
+        'pt-PT',
+        ['Compra de', 'hoje', '3 de janeiro de 2027'],
+        ['Contigo há', '1 dia', 'Compra de 2 de janeiro de 2027'],
+      ],
+    ] as const) {
+      const now = day('2027-01-03');
+      const say = open(language, '2024-01-03', now);
+      for (const [date, said] of [
+        ['2027-01-03', today],
+        ['2027-01-02', yesterday],
+      ] as const) {
+        showAnswer(day(date), now, say);
+        expect(seen()).toEqual(said);
+        expect(lines(document)?.outerHTML).toBe(rendered(language, date, now)?.outerHTML);
+      }
+    }
   });
 
   it('writes nothing where it is right already, and holds no room then', () => {
@@ -84,7 +112,7 @@ describe('the answer, counted to the reader’s day', () => {
     const before = lines(document)?.querySelector('[data-answer="first"]')?.firstChild;
     startAnswer(day('2027-01-04'), say);
     expect(lines(document)?.querySelector('[data-answer="first"]')?.firstChild).toBe(before);
-    expect(document.querySelector('[data-bought]')?.getAttribute('style')).toBeNull();
+    expect(document.querySelector('[data-room]')?.getAttribute('style')).toBeNull();
   });
 
   it('holds the room of the field from its first change on, as tall as the taller shape', async () => {

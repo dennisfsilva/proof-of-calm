@@ -1,0 +1,70 @@
+import { type Age, type CalendarDate, parseCalendarDate } from '@proofofcalm/core';
+import { found, inWords, roomOf, showAnswer } from './landing-answer';
+import { showRule } from './landing-rule';
+
+// The field for the reader's own date on the landing page (docs/UX.md §3). What is given in it stays in it: nothing here
+// asks for anything, keeps anything or changes the address. Every word is the page's.
+
+/** Long enough for the next digit of a year, and for no reader to wait for an answer. */
+const PAUSE = 900;
+
+type Judged = { kind: 'answer'; date: CalendarDate } | { kind: 'empty' | 'ahead' | 'before' };
+
+/** What the field's value is. A year half typed is a real one under 1000, and so as good as no date. */
+export function judge(value: string, min: CalendarDate, today: CalendarDate): Judged {
+  const date = parseCalendarDate(value);
+  if (date === null || date < '1000') return { kind: 'empty' };
+  if (date > today) return { kind: 'ahead' };
+  return date < min ? { kind: 'before' } : { kind: 'answer', date };
+}
+
+/** Shows the field and answers for each date given in it, `today` being the last one that has an answer. */
+export function startDate(today: CalendarDate, say: (age: Age) => string): void {
+  const [input, box, none] = [found<HTMLInputElement>('#tried'), found('[data-tried]'), found('#tried-none')];
+  const [words, answer] = [found('#tried-words'), found('[data-bought]')];
+  const rule = document.querySelector<HTMLElement>('[data-rule]');
+  const sentences = found<HTMLTemplateElement>('template[data-tried-none]').content;
+  const min = parseCalendarDate(input.min);
+  if (min === null) throw new Error('the field has no first day');
+  const [example, described] = [input.defaultValue, input.getAttribute('aria-describedby') ?? ''];
+
+  const tell = (judged: Judged) => {
+    const right = judged.kind === 'answer';
+    const hold = roomOf(found('[data-room]'));
+    answer.hidden = !right;
+    // Unseen and unread, and its room stays.
+    if (rule) rule.style.visibility = right ? '' : 'hidden';
+    none.textContent = right ? '' : found(`[data-none="${judged.kind}"]`, sentences).textContent;
+    input.toggleAttribute('aria-invalid', false);
+    if (!right) input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', right ? described : `${described} ${none.id}`);
+    if (right) {
+      showAnswer(judged.date, today, say);
+      showRule(judged.date, today);
+    }
+    hold();
+  };
+
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+  const read = (typing: boolean) => {
+    clearTimeout(waiting);
+    const judged = judge(input.value, min, today);
+    words.textContent = judged.kind === 'empty' ? '' : inWords(input.value as CalendarDate);
+    box.toggleAttribute('data-own', input.value !== example);
+    if (typing && judged.kind === 'empty') waiting = setTimeout(tell, PAUSE, judged);
+    else tell(judged);
+  };
+
+  input.max = today;
+  // What the page opens with is right already, unless the browser kept a date.
+  read(false);
+  // From here on a change is read out: the age, and the day the rule counts to.
+  for (const place of [answer.firstElementChild, rule?.querySelector('[data-rule-day]')]) {
+    place?.setAttribute('aria-live', 'polite');
+    place?.setAttribute('aria-atomic', 'true');
+  }
+  // Chromium sends both at every digit, and an Apple phone only the one at some: neither says that a date is finished.
+  for (const event of ['input', 'change']) input.addEventListener(event, () => read(document.activeElement === input));
+  input.addEventListener('blur', () => read(false));
+  box.toggleAttribute('data-ready', true);
+}
