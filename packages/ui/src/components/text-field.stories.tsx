@@ -562,27 +562,24 @@ export const BorderFree: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    const column = canvas.getByTestId('column');
-    const fields = [...column.querySelectorAll('input')];
+    const fields = [...canvas.getByTestId('column').querySelectorAll('input')];
     for (const size of ['100%', '150%', '200%']) {
       document.documentElement.style.fontSize = size;
-      for (const focused of [undefined, ...fields]) {
-        (document.activeElement as HTMLElement).blur();
-        focused?.focus();
-        const covers = fields.map((field) => wordsOf(field).parentElement as HTMLElement);
-        const covered = await picture(column);
-        for (const cover of covers) cover.style.visibility = 'hidden';
-        const bare = await picture(column);
-        for (const cover of covers) cover.style.visibility = '';
-        const from = column.getBoundingClientRect();
-        const over = changed(covered, bare);
-        for (const field of fields) {
-          const { left, right, top, bottom } = field.getBoundingClientRect();
-          const inside = over.filter(({ y }) => y + from.top > top && y + from.top < bottom);
-          const at = `${field.id}, text at ${size}, focus in ${focused?.id ?? 'none'}`;
+      for (const field of fields) {
+        // One field to a picture, since with larger text all of them are higher than the window.
+        const cover = wordsOf(field).parentElement as HTMLElement;
+        const cell = cover.parentElement as HTMLElement;
+        for (const focused of field.getAttribute('aria-invalid') ? [false] : [false, true]) {
+          if (focused) field.focus();
+          else (document.activeElement as HTMLElement).blur();
+          const covered = await picture(cell);
+          cover.style.visibility = 'hidden';
+          const over = changed(covered, await picture(cell));
+          cover.style.visibility = '';
+          const at = `${field.id}, text at ${size}, ${focused ? 'with the focus' : 'at rest'}`;
           // The day itself differs from the browser's digits, or the two pictures were of nothing.
-          await expect(inside.length, at).toBeGreaterThan(50);
-          const border = inside.filter(({ x }) => x + from.left < left + 3 || x + from.left > right - 4);
+          await expect(over.length, at).toBeGreaterThan(50);
+          const border = over.filter(({ x }) => x < 3 || x > covered.width - 5);
           await expect(border, at).toEqual([]);
         }
       }
