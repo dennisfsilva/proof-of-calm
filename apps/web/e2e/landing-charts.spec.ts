@@ -24,6 +24,10 @@ const PAGES = [
         'On 23 November 2015 it was worth €49.87 €0.13 less (−0.3%) than the €50.00 you had invested with one purchase.',
     },
     aloud: '15 November 2026. Invested €6,195.14. Value €6,090.45.',
+    group: 'How far back',
+    buttons: ['All', '5Y 5 years', '3Y 3 years', '1Y 1 year', '6M 6 months', '1M 1 month'],
+    // The first day of the last year, and a date that only the axis of a year names.
+    year: { begins: 'On 21 November 2025', axis: 'Jan 2026' },
   },
   {
     path: pageLink('landing', 'pt-PT'),
@@ -39,6 +43,9 @@ const PAGES = [
         'A 23 de novembro de 2015 valia 49,87 € Eram 0,13 € a menos (−0,3%) do que os 50,00 € que tinhas investido numa só compra.',
     },
     aloud: '15 de novembro de 2026. Investido 6195,14 €. Valor 6090,45 €.',
+    group: 'Período',
+    buttons: ['Tudo', '5A 5 anos', '3A 3 anos', '1A 1 ano', '6M 6 meses', '1M 1 mês'],
+    year: { begins: 'A 21 de novembro de 2025', axis: 'jan. 2026' },
   },
 ] as const satisfies readonly { path: ReturnType<typeof pageLink>; [key: string]: unknown }[];
 
@@ -58,6 +65,21 @@ const partsOf = (page: Page, name: SampleName) => {
     picture: sample.locator('[data-slot="worth-picture"]'),
     hand: sample.locator('[data-slot="worth-hand"]'),
     slider: sample.locator('input[type="range"]'),
+    row: sample.locator('[data-ranged]'),
+    ranges: sample.locator('[data-ranged] button'),
+    /** Everything of the sample that a range has no say in, and where its parts stand. */
+    around: () =>
+      sample.evaluate((one) => {
+        const top = one.getBoundingClientRect().top;
+        const row = one.querySelector('[data-ranged]');
+        const parts = ['[data-rest]', '[data-slot="strip"]', '[data-slot="worth-chart"]', '[data-ranged] > *'];
+        const places = [...parts.map((part) => one.querySelector(part)), row?.nextElementSibling, one].map((part) => {
+          const box = part?.getBoundingClientRect() ?? new DOMRect();
+          return [box.left, box.top - top, box.width, box.height].map(Math.round);
+        });
+        const words = [...parts.slice(0, 2).map((part) => one.querySelector(part)), row?.nextElementSibling];
+        return { places, words: words.map((part) => part?.textContent) };
+      }),
   };
 };
 type Parts = ReturnType<typeof partsOf>;
@@ -145,14 +167,26 @@ test('the widths of the words are those of the page’s typefaces', async ({ pag
   expect(far.map(([word]) => word)).toEqual([]);
 });
 
-for (const { path, names, label, drawn, days, aloud } of PAGES) {
+/** The places of the pressed buttons of a row, as they are told and as they are drawn. */
+const pressed = ({ ranges }: Parts) =>
+  ranges.evaluateAll((all) => [
+    all.flatMap((one, at) => (one.getAttribute('aria-pressed') === 'true' ? [at] : [])),
+    all.flatMap((one, at) => (one.hasAttribute('data-pressed') ? [at] : [])),
+  ]);
+const daysOf = async ({ slider }: Parts) => Number(await slider.getAttribute('max')) + 1;
+/** The place of the last year in the row of three years. Of eleven years it is the fourth. */
+const YEAR = 1;
+
+for (const { path, names, label, drawn, days, aloud, group, buttons, year } of PAGES) {
   if (path == null) throw new Error('the landing page has no address');
 
   test.describe(`${path} without a script`, () => {
     test.use({ javaScriptEnabled: false });
     test('has a chart that is a picture with a name, and no slider', async ({ page }) => {
       await page.goto(path);
-      const { chart, slider, hand, day, rest } = partsOf(page, 'threeYears');
+      const { chart, slider, hand, day, rest, row } = partsOf(page, 'threeYears');
+      await expect(row).toHaveCount(1);
+      expect(await row.evaluate((one) => getComputedStyle(one).display), 'no room for the ranges').toBe('none');
       await expect(page.getByRole('img', { name: label(names.threeYears), exact: true })).toHaveCount(1);
       await expect(chart).toBeVisible();
       await expect(slider).toBeHidden();
@@ -581,5 +615,233 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
     await speaks(parts, 'rest', 'after paper');
     await page.keyboard.press('ArrowLeft');
     await speaks(parts, 'day', 'a key again');
+  });
+
+  test(`${path}: how far back a chart goes is chosen under it, once its script has come`, async ({ page }) => {
+    // Until then the row has its room, and nobody is offered a button that does nothing.
+    let come = () => {};
+    const scripts = new Promise<void>((resolve) => {
+      come = resolve;
+    });
+    await page.route(/\.js$/, async (route) => {
+      await scripts;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('footer')).toBeAttached();
+    // Each face by itself: WebKit's `document.fonts.ready` waits for the page, and so for the scripts held here.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const asked = [...document.fonts].filter(({ status }) => status !== 'unloaded');
+          return asked.length > 0 && asked.every(({ status }) => status === 'loaded');
+        }),
+      )
+      .toBe(true);
+    const parts = partsOf(page, 'threeYears');
+    await expect(parts.row).toHaveCount(1);
+    await expect(parts.ranges.first()).toBeHidden();
+    await expect(page.getByRole('group', { name: group, exact: true })).toHaveCount(0);
+    const before = await parts.around();
+    come();
+    await expect(parts.ranges.first()).toBeVisible();
+    expect(await parts.around()).toEqual(before);
+
+    for (const [name, offered] of [
+      ['threeYears', [buttons[0], ...buttons.slice(3)]],
+      ['elevenYears', [...buttons]],
+    ] as const) {
+      await choose(page, names[name]);
+      const row = page.getByRole('group', { name: group, exact: true });
+      await expect(row).toHaveCount(1);
+      for (const [at, one] of offered.entries())
+        await expect(row.getByRole('button', { name: one, exact: true, pressed: at === 0 })).toHaveCount(1);
+      await expect(row.getByRole('button')).toHaveCount(offered.length);
+    }
+  });
+
+  for (const way of ['a finger', 'a mouse', 'a key'] as const)
+    test(`${path}: ${way} changes the range of a chart, and nothing else of the sample`, async ({ page, hasTouch }) => {
+      const parts = await open(page, path);
+      const press = async (place: number) => {
+        const button = parts.ranges.nth(place);
+        if (way === 'a key') {
+          await button.focus();
+          return page.keyboard.press(place === 0 ? 'Space' : 'Enter');
+        }
+        const { x, y, width, height } = await boxOf(button);
+        if (way === 'a finger') await tap(page, hasTouch, x + width / 2, y + height / 2);
+        // A window without touch has the events of one, and no click comes of those.
+        if (way === 'a mouse' || !hasTouch) await page.mouse.click(x + width / 2, y + height / 2);
+      };
+      const around = await parts.around();
+      const all = { drawing: await parts.picture.innerHTML(), days: await daysOf(parts) };
+      const seen = new Set([all.drawing]);
+      for (const [place, count] of [
+        [1, 366],
+        [2, 185],
+        [3, 32],
+      ] as const) {
+        await press(place);
+        await expect.poll(() => pressed(parts)).toEqual([[place], [place]]);
+        expect(await daysOf(parts), 'the reach of the slider').toBe(count);
+        seen.add(await parts.picture.innerHTML());
+        expect(await parts.around(), 'nothing else changes or moves').toEqual(around);
+        await speaks(parts, 'rest', 'after a change of range');
+        if (way === 'a key') await expect(parts.ranges.nth(place)).toBeFocused();
+      }
+      expect(seen.size, 'a picture for each range').toBe(4);
+      await press(0);
+      await expect.poll(() => pressed(parts)).toEqual([[0], [0]]);
+      expect({ drawing: await parts.picture.innerHTML(), days: await daysOf(parts) }).toEqual(all);
+    });
+
+  test(`${path}: a day that was read rests when the range changes, and the next one is of the new range`, async ({
+    page,
+  }) => {
+    const parts = await open(page, path);
+    await parts.slider.press('Home');
+    await speaks(parts, 'day', 'the first day of all');
+    await parts.ranges.nth(YEAR).click();
+    await speaks(parts, 'rest', 'a mouse');
+    await parts.slider.press('Home');
+    expect(await dayRead(parts)).toContain(year.begins);
+    expect(plain(await parts.slider.getAttribute('aria-valuetext'))).toContain(year.begins.replace(/^\S+ /, ''));
+    await parts.ranges.nth(0).focus();
+    await page.keyboard.press('Enter');
+    await speaks(parts, 'rest', 'the keys');
+    await parts.slider.press('Home');
+    expect(await dayRead(parts)).toBe(days.first);
+    // As a screen reader presses: no pointer and no focus.
+    await parts.ranges.nth(YEAR).evaluate((one: HTMLElement) => one.click());
+    await speaks(parts, 'rest', 'a press of its own');
+  });
+
+  test(`${path}: a day rests too where the new range begins on the same one`, async ({ page }) => {
+    // As in a record that is exactly a year old: its last year is the whole of it.
+    await page.route(
+      (url) => url.pathname === path,
+      async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(/ data-ranges="([^"]*)"/, (_, sent: string) => {
+          const [all, , ...shorter] = JSON.parse(sent.replaceAll('&quot;', '"').replaceAll('&#x27;', "'"));
+          const ranges = JSON.stringify([all, all, ...shorter]);
+          return ` data-ranges="${ranges.replaceAll('"', '&quot;')}"`;
+        });
+        await route.fulfill({ response, body });
+      },
+    );
+    const parts = await open(page, path);
+    await parts.slider.press('Home');
+    await speaks(parts, 'day', 'the first day');
+    await parts.ranges.nth(YEAR).evaluate((one: HTMLElement) => one.click());
+    expect(await pressed(parts)).toEqual([[YEAR], [YEAR]]);
+    await speaks(parts, 'rest', 'after the press');
+  });
+
+  test(`${path}: each sample keeps its own range, and a page that is loaded again shows all`, async ({ page }) => {
+    const [three, eleven] = [await open(page, path), partsOf(page, 'elevenYears')];
+    await three.ranges.nth(YEAR).click();
+    await choose(page, names.elevenYears);
+    await expect(eleven.slider).toBeVisible();
+    expect(await pressed(eleven)).toEqual([[0], [0]]);
+    await eleven.slider.press('Home');
+    expect(await dayRead(eleven)).toBe(days.oldest);
+    await eleven.ranges.last().click();
+    expect(await daysOf(eleven)).toBe(32);
+    await choose(page, names.threeYears);
+    expect(await pressed(three)).toEqual([[YEAR], [YEAR]]);
+    expect(await daysOf(three)).toBe(366);
+    await page.reload();
+    await expect(three.slider).toBeVisible();
+    expect(await pressed(three)).toEqual([[0], [0]]);
+  });
+
+  test(`${path}: the row is one stop of Tab, and the arrows walk it without choosing`, async ({ page }) => {
+    const parts = await open(page, path);
+    const stops = () => parts.ranges.evaluateAll((all) => all.map((one) => (one as HTMLElement).tabIndex));
+    expect(await stops()).toEqual([0, -1, -1, -1]);
+    await parts.ranges.first().focus();
+    for (const [key, place] of [
+      ['ArrowRight', 1],
+      ['ArrowRight', 2],
+      ['End', 3],
+      ['ArrowRight', 0],
+      ['ArrowLeft', 3],
+      ['Home', 0],
+      ['ArrowRight', 1],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect(parts.ranges.nth(place), key).toBeFocused();
+    }
+    expect(await pressed(parts)).toEqual([[0], [0]]);
+    await page.keyboard.press('Space');
+    expect(await pressed(parts)).toEqual([[YEAR], [YEAR]]);
+    await expect(parts.ranges.nth(YEAR)).toBeFocused();
+    expect(await stops()).toEqual([-1, 0, -1, -1]);
+    const ring = await parts.ranges.nth(YEAR).evaluate((one) => getComputedStyle(one).outlineStyle);
+    expect(ring, 'the ring of the keys').toBe('solid');
+  });
+
+  test(`${path}: paper gets the chosen range with its dates, and no button`, async ({ page }) => {
+    const parts = await open(page, path);
+    const axis = parts.chart.locator('text').filter({ hasText: year.axis.replaceAll(' ', '\u00a0') });
+    await expect(axis).toHaveCount(0);
+    await parts.ranges.nth(YEAR).click();
+    await tell(page, 'beforeprint');
+    await page.emulateMedia({ media: 'print' });
+    await expect(axis).toBeVisible();
+    for (const words of drawn.slice(1))
+      await expect(parts.chart.locator('text').filter({ hasText: words.replaceAll(' ', '\u00a0') })).toHaveCount(0);
+    expect(await parts.row.evaluate((one) => getComputedStyle(one).display)).toBe('none');
+    await tell(page, 'afterprint');
+    await page.emulateMedia({ media: null });
+    await expect(parts.ranges.nth(YEAR)).toBeVisible();
+    expect(await pressed(parts)).toEqual([[YEAR], [YEAR]]);
+    expect(await daysOf(parts)).toBe(366);
+  });
+
+  test(`${path}: every button is whole and large enough, in a narrow window and in large text`, async ({ page }) => {
+    // Both samples in each of four windows.
+    test.slow();
+    for (const [width, size, least] of [
+      [320, '100%', 44],
+      [320, '200%', 44],
+      [360, '100%', 44],
+      [1280, '100%', 44],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+        for (const one of document.querySelectorAll<HTMLElement>('[data-ranged]')) one.style.letterSpacing = '0.5px';
+      }, size);
+      for (const name of ['threeYears', 'elevenYears'] as const) {
+        await choose(page, names[name]);
+        const { ranges, row } = partsOf(page, name);
+        await expect(ranges.first()).toBeVisible();
+        const at = `${name} at ${width} px with the text at ${size}`;
+        const found = await ranges.evaluateAll((all) =>
+          all.map((one) => {
+            const words = document.createRange();
+            words.selectNodeContents(one.firstChild ?? one);
+            const [box, text] = [one.getBoundingClientRect(), words.getBoundingClientRect()];
+            const isWhole = text.left >= box.left && text.right <= box.right && words.getClientRects().length === 1;
+            return { isWhole, least: Math.min(box.width, box.height) };
+          }),
+        );
+        expect(
+          found.map(({ isWhole }) => isWhole),
+          `whole words, ${at}`,
+        ).toEqual(found.map(() => true));
+        expect(Math.min(...found.map((one) => one.least)), `the least side, ${at}`).toBeGreaterThanOrEqual(least);
+        const wide = await row.evaluate((one) => [
+          document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          (one.firstElementChild?.scrollWidth ?? 0) - (one.firstElementChild?.clientWidth ?? 0),
+        ]);
+        expect(Math.max(...wide), `nothing sideways, ${at}`).toBeLessThanOrEqual(1);
+      }
+    }
   });
 }
