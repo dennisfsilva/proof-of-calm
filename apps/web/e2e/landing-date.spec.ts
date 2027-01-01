@@ -297,6 +297,22 @@ for (const { path, label, example, answers, none } of PAGES) {
     const { mark } = await drawn();
     await page.mouse.click(mark.left + mark.width / 2, mark.top + mark.height / 2);
     await expect(field).toBeFocused();
+
+    // Under the focus of a mouse or the keys the words are away, so the calendar stands there on a page too narrow for
+    // both, in a field as high as at rest. Under a finger the words stay.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await field.blur();
+    const rest = await drawn();
+    expect(rest.stands).toBe(false);
+    await field.focus();
+    const focused = await drawn();
+    expect(focused.stands).toBe(await page.evaluate(() => matchMedia('(hover: hover)').matches));
+    expect(focused.box.height).toBeCloseTo(rest.box.height, 1);
+    if (focused.stands) {
+      expect(focused.mark.height).toBeGreaterThan(20);
+      expect(focused.mark.right).toBeLessThan(focused.box.right);
+      expect(focused.mark.right).toBeGreaterThan(focused.box.right - 20);
+    }
   });
 
   // The example is exactly twelve years old. Of the other date the first line is as large as one gets, and the day as long.

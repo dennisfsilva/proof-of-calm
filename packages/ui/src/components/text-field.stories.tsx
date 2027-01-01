@@ -502,6 +502,140 @@ export const SideBySide: Story = {
   },
 };
 
+/** A picture of an element, pixel by pixel. */
+const picture = async (element: HTMLElement) => {
+  const { page } = await import('vitest/browser');
+  const image = new Image();
+  image.src = `data:image/png;base64,${await page.screenshot({ element, save: false })}`;
+  await image.decode();
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const paint = canvas.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D;
+  paint.drawImage(image, 0, 0);
+  return paint.getImageData(0, 0, image.width, image.height);
+};
+/** Where two pictures differ and by how much, past the trace two drawings of one rounded corner leave. */
+const changed = (one: ImageData, other: ImageData) => {
+  const points: { x: number; y: number; by: number }[] = [];
+  for (let at = 0; at < one.data.length; at += 4) {
+    const by = Math.max(
+      ...[0, 1, 2].map((part) => Math.abs((one.data[at + part] ?? 0) - (other.data[at + part] ?? 0))),
+    );
+    if (by > 24) points.push({ x: (at / 4) % one.width, y: Math.floor(at / 4 / one.width), by });
+  }
+  return points;
+};
+
+/** A short day in half a phone, and the longest in two narrow columns: with larger text none has room for the mark. */
+const Narrow = ({ error }: { error?: string }) => (
+  <>
+    {[171, 230, 280].map((width) => (
+      <div key={width} style={{ width }}>
+        <TextField
+          id={`${error ? 'wrong' : 'day'}-${width}`}
+          type="date"
+          label={`${width} px${error ? ', wrong' : ''}`}
+          defaultValue={width === 171 ? '2026-12-03' : '2015-11-23'}
+          words={width === 171 ? '3 dez. 2026' : '23 de novembro de 2015'}
+          error={error}
+        />
+      </div>
+    ))}
+  </>
+);
+
+// What lies over the browser's own date leaves the field's border free on every side, with the mark and without it, at
+// rest, wrong, and with the focus under a finger, where the words stay. Seen in pictures with and without the cover,
+// since a shadow has no box to measure. Only the test runner takes pictures (`!dev`).
+export const BorderFree: Story = {
+  tags: ['!dev'],
+  beforeEach: () => {
+    const undo = underAFinger();
+    return () => {
+      undo();
+      document.documentElement.style.fontSize = '';
+    };
+  },
+  render: () => (
+    <div data-testid="column" lang="pt-PT" className="w-[300px] p-2">
+      <Narrow />
+      <Narrow error="Esse dia ainda não chegou." />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const column = canvas.getByTestId('column');
+    const fields = [...column.querySelectorAll('input')];
+    for (const size of ['100%', '150%', '200%']) {
+      document.documentElement.style.fontSize = size;
+      for (const focused of [undefined, ...fields]) {
+        (document.activeElement as HTMLElement).blur();
+        focused?.focus();
+        const covers = fields.map((field) => wordsOf(field).parentElement as HTMLElement);
+        const covered = await picture(column);
+        for (const cover of covers) cover.style.visibility = 'hidden';
+        const bare = await picture(column);
+        for (const cover of covers) cover.style.visibility = '';
+        const from = column.getBoundingClientRect();
+        const over = changed(covered, bare);
+        for (const field of fields) {
+          const { left, right, top, bottom } = field.getBoundingClientRect();
+          const inside = over.filter(({ y }) => y + from.top > top && y + from.top < bottom);
+          const at = `${field.id}, text at ${size}, focus in ${focused?.id ?? 'none'}`;
+          // The day itself differs from the browser's digits, or the two pictures were of nothing.
+          await expect(inside.length, at).toBeGreaterThan(50);
+          const border = inside.filter(({ x }) => x + from.left < left + 3 || x + from.left > right - 4);
+          await expect(border, at).toEqual([]);
+        }
+      }
+    }
+  },
+};
+
+// Where the words need the mark's place they give it back while they are away: under the focus of the keyboard or the
+// mouse the calendar stands at the right edge at every width and text size, the field keeps its height, and the ring
+// of the last Tab stop goes round the calendar.
+export const CalendarUnderTheFocus: Story = {
+  tags: ['!dev'],
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div data-testid="column" lang="pt-PT" className="w-[300px] p-2">
+      <Narrow />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const column = canvas.getByTestId('column');
+    for (const size of ['100%', '150%', '200%']) {
+      document.documentElement.style.fontSize = size;
+      for (const field of column.querySelectorAll('input')) {
+        const at = `${field.id}, text at ${size}`;
+        (document.activeElement as HTMLElement).blur();
+        const { height } = field.getBoundingClientRect();
+        field.focus();
+        await keys.keyboard('{Tab}{Tab}');
+        const year = await picture(column);
+        await expect(stands(field), at).toBe(true);
+        const box = field.getBoundingClientRect();
+        const mark = markOf(field).getBoundingClientRect();
+        await expect(box.height, at).toBeCloseTo(height, 1);
+        await expect(mark.right, at).toBeLessThan(box.right);
+        await expect(mark.right, at).toBeGreaterThan(box.right - 20);
+        await keys.keyboard('{Tab}');
+        await expect(field, at).toHaveFocus();
+        const from = column.getBoundingClientRect();
+        const ring = changed(year, await picture(column))
+          .map(({ x, y }) => ({ x: x + from.left, y: y + from.top }))
+          .filter(({ x, y }) => x > mark.left - 8 && y > box.top && y < box.bottom);
+        await expect(Math.min(...ring.map(({ x }) => x)), at).toBeLessThan(mark.left);
+        await expect(Math.max(...ring.map(({ x }) => x)), at).toBeGreaterThan(mark.right - 1);
+        await expect(Math.min(...ring.map(({ y }) => y)), at).toBeLessThan(mark.top);
+        await expect(Math.max(...ring.map(({ y }) => y)), at).toBeGreaterThan(mark.bottom - 1);
+      }
+    }
+  },
+};
+
 // The narrowest phone's column with text at 200 %: the box grows with the day, which goes on a further line, whole.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
