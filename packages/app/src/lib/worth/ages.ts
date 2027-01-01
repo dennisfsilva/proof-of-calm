@@ -1,14 +1,6 @@
-import {
-  type Age,
-  type AgeLine,
-  ageOn,
-  type CalendarDate,
-  type CoinId,
-  monthKey,
-  type Stripe,
-} from '@proofofcalm/core';
+import { type Age, type AgeLine, ageOn, type CalendarDate, monthKey, type Stripe } from '@proofofcalm/core';
 import type { Formatters } from '../format';
-import { euros, longDay, type WorthTranslator } from './words';
+import { capital, coinName, euros, longDay, type WorthTranslator } from './words';
 
 /** "2 years, 10 months"; its days only while it is under a month. */
 export const ageText = (t: WorthTranslator, { years, months, days }: Age): string =>
@@ -25,8 +17,6 @@ export function ageLineText(t: WorthTranslator, format: Formatters, line: AgeLin
 }
 
 export const keyText = (t: WorthTranslator, monthly: boolean): string => t(monthly ? 'key.month' : 'key.purchase');
-
-const coinName = (t: WorthTranslator, coin: CoinId) => t('coin', { coin, ticker: coin });
 
 export type StripeText = {
   readonly name: string;
@@ -61,6 +51,3 @@ export function stripeText(t: WorthTranslator, format: Formatters, stripe: Strip
     amount === null ? t(`${when}.boughtUnknown`, { day }) : t(`${when}.bought`, { day, paid: amount }),
   );
 }
-
-/** Portuguese writes a month in small letters, and here it begins a sentence. */
-const capital = (text: string, locale: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
