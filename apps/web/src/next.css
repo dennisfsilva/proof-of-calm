@@ -35,6 +35,15 @@
       opacity: 0;
     }
   }
+
+  /* What a page says when its script has not come: unseen for the seconds in which it may still come. */
+  --animate-late: late 1ms 6s backwards;
+
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
 }
 
 /*

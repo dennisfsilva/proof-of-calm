@@ -1,10 +1,11 @@
 import { type CountryProfile, countryRules } from '@proofofcalm/content';
-import { type CalendarDate, holdingStatus, leapYearBefore, ruleFor } from '@proofofcalm/core';
+import { type CalendarDate, dateParts } from '@proofofcalm/core';
 import { Fold } from '@proofofcalm/ui/components/fold';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { longDate } from '../long-date';
 import { unbroken } from '../long-text';
+import { type Rules, ruleLines } from './rule-lines';
 
 // What Portugal's rule says of a purchase's date (docs/LEGAL.md §4): the day it turns 365 days old, the rule and its
 // conditions. The law's words are the country profile's, in the page's language, and stand in no message.
@@ -41,24 +42,32 @@ export function RulePart({ language, rule, date, today, profile }: RulePartProps
   if (rule.kind === 'absent') return null;
   const t = siteTranslator('landing', language);
   const day = longDate(language);
-  const rules = countryRules(profile);
-  const applied = ruleFor(date, rules.holdingRule, rules.holdingRuleOverrides);
-  const held = holdingStatus(date, applied);
-  const leap = applied.kind === 'days' ? leapYearBefore(date, applied.days) : null;
+  const { holdingRule, holdingRuleOverrides } = countryRules(profile);
+  const rules: Rules = { holdingRule, holdingRuleOverrides };
+  const { from, past, ahead, leap } = ruleLines(date, today, rules);
+  // Every line is always here, `hidden` at need: islands/landing-rule.ts counts them for another day.
   return (
-    <div className="mx-pad border-line border-t pt-3 text-[length:0.96875rem] leading-[1.45] min-[56.25rem]:@min-[49rem]/page:mx-0">
-      {held.kind === 'dated' && (
-        <p className="text-pretty pb-1.5 font-semibold">
-          {unbroken(t(held.from <= today ? 'date.past' : 'date.ahead', { day: day(held.from) }))}
+    <div
+      data-rule={JSON.stringify(rules)}
+      className="mx-pad border-line border-t pt-3 text-[length:0.96875rem] leading-[1.45] min-[56.25rem]:@min-[49rem]/page:mx-0"
+    >
+      <div data-rule-day={from ?? date} className="pb-1.5 font-semibold">
+        <p data-rule-line="past" className="text-pretty" hidden={!past}>
+          {unbroken(t('date.past', { day: day(from ?? date) }))}
         </p>
-      )}
+        <p data-rule-line="ahead" className="text-pretty" hidden={!ahead}>
+          {unbroken(t('date.ahead', { day: day(from ?? date) }))}
+        </p>
+      </div>
       {rule.kind === 'overdue' ? (
         <p className="text-pretty">{unbroken(t('date.overdue', { day: day(rule.checked) }))}</p>
       ) : (
         <>
           <p className="text-pretty pb-1">{rule.sentence}</p>
           <Fold shape="small" title={t('date.conditions')}>
-            {leap !== null && <p>{t('date.leap', { year: String(leap) })}</p>}
+            <p data-rule-leap="" hidden={leap === null}>
+              {t('date.leap', { year: String(leap ?? dateParts(date).year) })}
+            </p>
             {rule.conditions.map((condition) => (
               <p key={condition}>{condition}</p>
             ))}

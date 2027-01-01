@@ -50,7 +50,11 @@ const words = (html: string) =>
     .trim();
 const part = (language: PageLanguage, from: CountryProfile, { date = BOUGHT, today = TODAY } = {}) =>
   renderToStaticMarkup(createElement(RulePart, { language, rule: ruleOn(from, today), date, today, profile: from }));
-const said = (html: string) => [...html.matchAll(/<p\b[^>]*>(.*?)<\/p>/gs)].map(([, inner = '']) => words(inner));
+/** What is said, without the lines that wait `hidden` for another day. */
+const said = (html: string) =>
+  [...html.matchAll(/<p\b([^>]*)>(.*?)<\/p>/gs)].flatMap(([, its = '', inner = '']) =>
+    its.includes(' hidden=""') ? [] : [words(inner)],
+  );
 
 describe('which rule stands under the date', () => {
   it('none while the profile has no words for it, as it has none now', () => {

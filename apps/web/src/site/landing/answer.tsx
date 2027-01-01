@@ -2,8 +2,6 @@ import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { ageText } from '@proofofcalm/app/lib/worth';
 import { ageOn, type CalendarDate } from '@proofofcalm/core';
 import { AgeRuler } from '@proofofcalm/ui/components/age-ruler';
-import { ageShade } from '@proofofcalm/ui/lib/age-shade';
-import { cn } from '@proofofcalm/ui/lib/utils';
 import type { ReactNode } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
@@ -16,7 +14,7 @@ import { answerLines } from './answer-lines';
 
 type AnswerProps = {
   language: PageLanguage;
-  /** The day of the purchase, before `today`. */
+  /** The day of the purchase, not after `today`. */
   date: CalendarDate;
   today: CalendarDate;
 };
@@ -28,6 +26,8 @@ export function Answer({ language, date, today }: AnswerProps) {
   // Both lines are always here, the second `hidden` at need: islands/landing-answer.ts fills them for another day.
   const lines = answerLines(date, today, (held) => ageText(worth, held));
   const [first, second] = [lines.first.textContent, lines.second.textContent];
+  // What stands before the day, and on the day itself alone, over "today".
+  const bought = t('date.bought', { day: '' });
   const big = (words: ReactNode) => (
     <span className={lines.first.className} data-answer="first">
       {words}
@@ -49,19 +49,21 @@ export function Answer({ language, date, today }: AnswerProps) {
     </span>
   );
   return (
-    <div
-      data-bought={date}
-      data-locale={localesFor(language, null).ui}
-      className={cn(
-        ageShade(age.years).field,
-        'flex min-h-75 flex-col [print-color-adjust:exact] min-[56.25rem]:min-h-82.5 print:break-inside-avoid',
-      )}
-    >
+    <div data-bought={date} data-locale={localesFor(language, null).ui} className={lines.field.className}>
       <div className="@container flex-1 px-pad pt-5.5 min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5">
-        <p className="text-[length:1.125rem] leading-6.5">{t('date.heldFor')}</p>
+        <p className="text-[length:1.125rem] leading-6.5" data-answer="lead">
+          <span data-answer="held" hidden={lines.held.hidden}>
+            {t('date.heldFor')}
+          </span>
+          <span data-answer="made" hidden={lines.made.hidden}>
+            {bought}
+          </span>
+        </p>
         <p className="mt-0.5 font-serif">{t.rich('date.age', { first, second, big, heard, small })}</p>
         <p className={lines.foot.className} data-answer="foot">
-          {t('date.bought', { day: '' })}
+          <span data-answer="bought" hidden={lines.bought.hidden}>
+            {bought}
+          </span>
           <span data-answer="day">{unbroken(longDate(language)(date))}</span>
         </p>
       </div>

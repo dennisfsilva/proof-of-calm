@@ -444,7 +444,14 @@
       "title": "Experimenta com uma data",
       "lead": "Basta o dia em que compraste para saberes a idade dessa compra.",
       "leadRule": "Em Portugal, o IRS também conta os dias.",
-      "example": "Isto é um exemplo: uma compra de {day}. O campo para a tua data precisa de um script que aqui não está a correr.",
+      "example": "Isto é um exemplo: uma compra de {day}.",
+      "needsScript": "Para experimentares com a tua data, esta página precisa de JavaScript.",
+      "field": "O dia em que compraste",
+      "none": {
+        "empty": "Escolhe o dia em que compraste.",
+        "ahead": "Esse dia ainda não chegou.",
+        "before": "A Bitcoin ainda não existia."
+      },
       "heldFor": "Contigo há",
       "age": "<big>{first}</big><heard> e </heard><small>{second}</small>",
       "bought": "Compra de {day}",

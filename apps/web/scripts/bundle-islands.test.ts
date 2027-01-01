@@ -294,8 +294,12 @@ describe('bundleIslands', () => {
     const { code } = outputOf('landing');
     expect(occurrences(code, 'Date.now'), 'Date.now').toBe(1);
     expect(code).not.toMatch(/new Date\b(?!\()|new Date\(\)/);
-    expect(code).not.toMatch(/fetch|sendBeacon|XMLHttpRequest|WebSocket|import\b|https?:/);
+    // The name an SVG element is made with is no address: nothing is asked for there.
+    const asks = code.replaceAll('"http://www.w3.org/2000/svg"', '""');
+    expect(asks).not.toMatch(/fetch|sendBeacon|XMLHttpRequest|WebSocket|import\b|https?:/);
     expect(code).not.toMatch(/Storage|indexedDB|cookie|caches|HTML|document\.write/);
+    // The policy refuses code made from text, and a browser reports the attempt.
+    expect(code).not.toMatch(/\beval\(|\bFunction\(/);
   });
 
   it('keeps the landing island within its script budget at brotli q3, what Vercel serves', () => {

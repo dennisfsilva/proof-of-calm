@@ -1,0 +1,197 @@
+// @vitest-environment jsdom
+import { type CountryProfile, loadProfile } from '@proofofcalm/content';
+import type { CalendarDate } from '@proofofcalm/core';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PageLanguage } from '../../../lib/site/pages';
+import { AgeWords } from '../landing/age-words';
+import { Answer } from '../landing/answer';
+import { DateSection } from '../landing/date';
+import { judge, startDate } from './landing-date';
+import { readAgeWords } from './landing-today';
+
+// The field for the reader's own date (docs/UX.md §3). Chromium sends `input` and `change` at every digit, so neither
+// says that a date is finished; in a real browser: e2e/landing-date.spec.ts.
+
+const day = (date: string) => date as CalendarDate;
+const [MIN, TODAY] = [day('2009-01-03'), day('2026-12-31')];
+
+describe('what a date in the field is', () => {
+  it.each([
+    ['nothing', '', 'empty'],
+    ['a date without its year', '--01-03', 'empty'],
+    ['what WebKit gives on Windows', '0506202', 'empty'],
+    ['a year half typed', '0202-01-03', 'empty'],
+    ['the last year that is half typed', '0999-12-31', 'empty'],
+    ['the first year that is whole', '1000-01-01', 'before'],
+    ['a day that no calendar has', '2023-02-29', 'empty'],
+    ['the day before the first block', '2009-01-02', 'before'],
+    ['tomorrow', '2027-01-01', 'ahead'],
+  ])('%s', (_, value, kind) => expect(judge(value, MIN, TODAY)).toEqual({ kind }));
+
+  it.each(['2009-01-03', '2024-02-29', '2026-12-31'])('%s has an answer', (date) =>
+    expect(judge(date, MIN, TODAY)).toEqual({ kind: 'answer', date }),
+  );
+});
+
+const SAID = {
+  en: {
+    empty: 'Choose the day you bought.',
+    ahead: 'That day has not come yet.',
+    before: 'Bitcoin did not exist yet.',
+    words: '30 November 2015',
+  },
+  'pt-PT': {
+    empty: 'Escolhe o dia em que compraste.',
+    ahead: 'Esse dia ainda não chegou.',
+    before: 'A Bitcoin ainda não existia.',
+    words: '30 de novembro de 2015',
+  },
+} as const;
+const profiles = {} as Record<PageLanguage, CountryProfile>;
+for (const language of ['en', 'pt-PT'] as const) {
+  const own = await loadProfile('PT', language);
+  if (own === null) throw new Error('no profile');
+  profiles[language] = {
+    ...own,
+    holdingRuleWords: { sentence: 'The rule.', conditions: ['A condition.'], checked: '2026-12-24' },
+    status: { ...own.status, nextReviewDue: '2027-12-24' },
+  };
+}
+
+const at = <T extends HTMLElement = HTMLElement>(selector: string) => {
+  const part = document.querySelector<T>(selector);
+  if (part === null) throw new Error(`nothing at ${selector}`);
+  return part;
+};
+const input = () => at<HTMLInputElement>('#tried');
+/** The sentence in the answer's place, or the day that is answered. */
+const told = () => {
+  const [answer, none] = [at('[data-bought]'), at('#tried-none')];
+  expect(answer.hidden, 'the answer or a sentence, never both').toBe(none.textContent !== '');
+  expect(at('[data-rule]').style.visibility).toBe(answer.hidden ? 'hidden' : '');
+  return none.textContent || answer.dataset.bought;
+};
+/** One step in the browser's field: the value it has then, and its two events. */
+function give(value: string) {
+  input().value = value;
+  for (const event of ['input', 'change']) input().dispatchEvent(new Event(event, { bubbles: true }));
+}
+function open(language: PageLanguage = 'en', value?: string, today = TODAY) {
+  document.body.innerHTML = renderToStaticMarkup([
+    createElement(DateSection, { key: 'date', language, data: { portugal: profiles, today: TODAY } }),
+    createElement(AgeWords, { key: 'words', language }),
+  ]);
+  if (value !== undefined) input().value = value;
+  startDate(today, readAgeWords(document));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } });
+});
+afterEach(() => vi.useRealTimers());
+
+describe('the field on the page', () => {
+  it('appears with the example and its day in words, and up to the page’s today', () => {
+    open('en', undefined, day('2027-01-05'));
+    expect(at('[data-tried]').hasAttribute('data-ready')).toBe(true);
+    expect(at('[data-tried]').hasAttribute('data-own')).toBe(false);
+    expect(input().max).toBe('2027-01-05');
+    expect(at('#tried-words').textContent).toBe('3 January 2024');
+    expect(told()).toBe('2024-01-03');
+  });
+
+  it('answers for what a browser kept in it', () => {
+    open('en', '2015-11-30');
+    expect(told()).toBe('2015-11-30');
+    expect(at('[data-tried]').hasAttribute('data-own')).toBe(true);
+  });
+
+  for (const language of ['en', 'pt-PT'] as const)
+    it(`answers, or says why not, and answers again, in ${language}`, () => {
+      const said = SAID[language];
+      open(language);
+      give('2015-11-30');
+      expect(told()).toBe('2015-11-30');
+      expect(at('#tried-words').textContent).toBe(said.words);
+      const server = document.createElement('div');
+      server.innerHTML = renderToStaticMarkup(
+        createElement(Answer, { language, date: day('2015-11-30'), today: TODAY }),
+      );
+      // What the script adds for a screen reader stands on the lines, and not in the markup of the server.
+      const lines = at('[data-bought] > :first-child').cloneNode(true) as HTMLElement;
+      expect([lines.getAttribute('aria-live'), lines.getAttribute('aria-atomic')]).toEqual(['polite', 'true']);
+      expect(lines.innerHTML).toBe(server.querySelector('[data-bought] > :first-child')?.innerHTML);
+      for (const [date, sentence, words] of [
+        ['2027-01-01', said.ahead, language === 'en' ? '1 January 2027' : '1 de janeiro de 2027'],
+        ['2009-01-02', said.before, language === 'en' ? '2 January 2009' : '2 de janeiro de 2009'],
+        ['', said.empty, ''],
+      ] as const) {
+        give(date);
+        expect(told()).toBe(sentence);
+        expect(at('#tried-words').textContent).toBe(words);
+        expect(input().getAttribute('aria-invalid')).toBe('true');
+        expect(input().getAttribute('aria-describedby')).toBe('tried-error tried-none');
+      }
+      give('2009-01-03');
+      expect(told()).toBe('2009-01-03');
+      expect(input().hasAttribute('aria-invalid')).toBe(false);
+      expect(input().getAttribute('aria-describedby')).toBe('tried-error');
+    });
+
+  it('waits for who is typing, and says nothing of a date between two digits', () => {
+    open();
+    input().focus();
+    for (const value of ['', '0002-01-03', '0020-01-03', '0202-01-03']) {
+      give(value);
+      vi.advanceTimersByTime(899);
+      expect(told(), `after ${value}`).toBe('2024-01-03');
+    }
+    give('2021-01-03');
+    expect(told(), 'at once').toBe('2021-01-03');
+    vi.advanceTimersByTime(5000);
+    expect(told()).toBe('2021-01-03');
+  });
+
+  it('says that no date is there once 900 ms have passed without a digit', () => {
+    open();
+    input().focus();
+    give('');
+    vi.advanceTimersByTime(899);
+    expect(told()).toBe('2024-01-03');
+    vi.advanceTimersByTime(1);
+    expect(told()).toBe(SAID.en.empty);
+  });
+
+  it('says it at once to who leaves the field', () => {
+    open();
+    input().focus();
+    give('0202-01-03');
+    expect(told()).toBe('2024-01-03');
+    input().blur();
+    expect(told()).toBe(SAID.en.empty);
+  });
+
+  it('no longer calls the answer an example on paper, until it is the example’s again', () => {
+    open();
+    const own = () => at('[data-tried]').hasAttribute('data-own');
+    give('2015-11-30');
+    expect(own()).toBe(true);
+    give('2024-01-03');
+    expect(own()).toBe(false);
+    give('');
+    expect(own()).toBe(true);
+  });
+
+  it('reads out the day of the rule and not its long sentence', () => {
+    open();
+    expect([...document.querySelectorAll('[aria-live]')]).toEqual([
+      at('[data-bought] > :first-child'),
+      at('[data-rule-day]'),
+    ]);
+    give('2026-06-01');
+    expect(at('[data-rule-day]').dataset.ruleDay).toBe('2027-06-01');
+  });
+});
