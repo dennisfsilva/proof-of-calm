@@ -6,7 +6,7 @@ import type { CountTo } from './landing-today';
 // The field for the reader's own date on the landing page (docs/UX.md §3). What is given in it stays in it: nothing here
 // asks for anything, keeps anything or changes the address. Every word is the page's.
 
-/** Long enough for the next digit of a year, and for no reader to wait for an answer. */
+/** Long enough for the next digit of a date, and for no reader to wait for an answer. */
 const PAUSE = 900;
 
 type Judged = { kind: 'answer'; date: CalendarDate } | { kind: 'empty' | 'ahead' | 'before' };
@@ -57,26 +57,50 @@ export function startDate(page: CalendarDate, say: (age: Age) => string): CountT
   };
 
   let waiting: ReturnType<typeof setTimeout> | undefined;
-  const read = (typing: boolean) => {
-    clearTimeout(waiting);
+  /** The last year in the field, which has no value while a part of its date is not there. */
+  let year = input.value.slice(0, -6);
+  /** Whether the field's next change is a digit's, and not an arrow's, the picker's or a wheel's. */
+  let digit = false;
+  /** Whether somebody is in the field. Between two parts of a date Chromium's `activeElement` is another for a moment. */
+  let typing = false;
+  const read = () => {
     const { value } = input;
+    clearTimeout(waiting);
     const { kind } = judge(value, min, today);
     words.textContent = kind === 'empty' ? '' : inWords(value as CalendarDate);
-    if (typing && kind === 'empty') waiting = setTimeout(tell, PAUSE, value);
+    const its = value.slice(0, -6) || year;
+    // Over a whole date each digit makes another one. With the last digit of its year a date is whole. The second event
+    // of one digit finds the same year, and so lets nothing through that the first held back.
+    const half = kind === 'empty' || (digit && its === year);
+    year = its;
+    if (typing && half) waiting = setTimeout(tell, PAUSE, value);
     else tell(value);
   };
 
   input.max = today;
   // What the page opens with is right already, unless the browser kept a date.
-  read(false);
+  read();
+  typing = document.activeElement === input;
   // From here on a change is read out: the age, and the day the rule counts to.
   for (const place of [answer.firstElementChild, document.querySelector('[data-rule-day]')]) {
     place?.setAttribute('aria-live', 'polite');
     place?.setAttribute('aria-atomic', 'true');
   }
+  input.addEventListener('keydown', ({ key }) => {
+    digit = /^\d$/.test(key);
+  });
+  input.addEventListener('pointerdown', () => {
+    digit = false;
+  });
   // Chromium sends both at every digit, and an Apple phone only the one at some: neither says that a date is finished.
-  for (const event of ['input', 'change']) input.addEventListener(event, () => read(document.activeElement === input));
-  input.addEventListener('blur', () => read(false));
+  for (const event of ['input', 'change']) input.addEventListener(event, read);
+  input.addEventListener('focus', () => {
+    typing = true;
+  });
+  input.addEventListener('blur', () => {
+    typing = false;
+    read();
+  });
   box.toggleAttribute('data-ready', true);
   // What is answered is judged anew, and not a date that is half given.
   return (day) => {

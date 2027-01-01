@@ -166,6 +166,9 @@ for (const { path, label, example, answers, none } of PAGES) {
       Object.assign(window, { told });
       const place = document.querySelector('#tried-none');
       if (place) new MutationObserver(() => told.push(place.textContent)).observe(place, { childList: true });
+      const answer = document.querySelector<HTMLElement>('[data-bought]');
+      const count = () => told.push(answer?.dataset.bought ?? '');
+      if (answer) new MutationObserver(count).observe(answer, { attributeFilter: ['data-bought'] });
     });
     // The same in whatever order the browser writes a date.
     await field.focus();
@@ -173,7 +176,7 @@ for (const { path, label, example, answers, none } of PAGES) {
     await expect(field).toHaveValue('2031-11-11');
     await expect(answer).toHaveAttribute('data-bought', '2031-11-11');
     const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
-    expect(told.filter(Boolean)).toEqual([]);
+    expect(told, 'one answer, and no sentence').toEqual(['2031-11-11']);
     // And a date left without its day is no date.
     await page.keyboard.press('Backspace');
     await expect(sentence).toHaveText(none['']);

@@ -74,8 +74,9 @@ const told = () => {
   expect(unanswered, 'the answer or a sentence, never both').toBe(none.textContent !== '');
   return none.textContent || answer.dataset.bought;
 };
-/** One step in the browser's field: the value it has then, and its two events. */
-function give(value: string) {
+/** One step in the browser's field: the key, where one was pressed, the value it has then, and its two events. */
+function give(value: string, key?: string) {
+  if (key !== undefined) input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   input().value = value;
   for (const event of ['input', 'change']) input().dispatchEvent(new Event(event, { bubbles: true }));
 }
@@ -154,6 +155,65 @@ describe('the field on the page', () => {
     expect(told(), 'at once').toBe('2021-01-03');
     vi.advanceTimersByTime(5000);
     expect(told()).toBe('2021-01-03');
+  });
+
+  it('answers a date typed over another once, with the last digit of its year', () => {
+    open();
+    input().focus();
+    const answered: (string | undefined)[] = [];
+    for (const [key, value] of [
+      ['0', '2024-01-03'],
+      ['3', '2024-03-03'],
+      ['1', '2024-03-01'],
+      ['5', '2024-03-15'],
+      ['2', '0002-03-15'],
+      ['0', '0020-03-15'],
+      ['2', '0202-03-15'],
+      ['1', '2021-03-15'],
+    ] as const) {
+      give(value, key);
+      vi.advanceTimersByTime(899);
+      answered.push(told());
+    }
+    expect(answered).toEqual([...Array(7).fill('2024-01-03'), '2021-03-15']);
+    vi.advanceTimersByTime(5000);
+    expect(told()).toBe('2021-03-15');
+  });
+
+  it('answers a day or a month typed alone once 900 ms have passed, or who types has left', () => {
+    open();
+    input().focus();
+    // Between two parts of the date Chromium's `change` finds the field without the focus, and no `blur` was sent.
+    const elsewhere = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(document.body);
+    give('2024-03-03', '3');
+    elsewhere.mockRestore();
+    expect(at('#tried-words').textContent, 'the day in words follows at once').toBe('3 March 2024');
+    vi.advanceTimersByTime(899);
+    expect(told()).toBe('2024-01-03');
+    vi.advanceTimersByTime(1);
+    expect(told()).toBe('2024-03-03');
+    give('', '0');
+    give('2024-03-05', '5');
+    expect(told(), 'the year is the one before the day went').toBe('2024-03-03');
+    input().blur();
+    expect(told()).toBe('2024-03-05');
+  });
+
+  it('answers at once the same year typed again, a step of an arrow, and a day chosen after a digit', () => {
+    open();
+    input().focus();
+    give('0002-01-03', '2');
+    give('2024-01-04', '4');
+    expect(told(), 'the year again').toBe('2024-01-04');
+    give('2024-01-05', 'ArrowUp');
+    expect(told(), 'an arrow').toBe('2024-01-05');
+    give('2024-01-06', '6');
+    expect(told(), 'a digit waits').toBe('2024-01-05');
+    input().dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    give('2024-02-09');
+    expect(told(), 'the picker').toBe('2024-02-09');
+    vi.advanceTimersByTime(5000);
+    expect(told(), 'and the digit’s own wait is over').toBe('2024-02-09');
   });
 
   it('says that no date is there once 900 ms have passed without a digit', () => {
