@@ -551,16 +551,18 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   bring it in: the server settles for 320 px and text at 100 % whether the stripes speak. So a page that a server draws
   with so few purchases sets that row's room aside itself, or its strip is `bare`. A year's name that would touch another
   in letters twice as large is away on a strip narrower than 17.5rem until a script has run, and the script names at
-  least as many years as were there. The picture is hidden from a screen reader. Over it and the years
-  lies a list of the stripes, unseen: one named link each, or a button in a sample. So a screen reader's cursor stands
-  where the purchase is, a click is the browser's own, and the focus brings the strip into sight. The focus ring goes
-  round the whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`,
-  `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands,
-  `strip-measure.ts` what the browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers
-  (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is built, and
-  can call `scriptStrip` of `script-strip.ts` on it. The function draws the same picture in px, again whenever the
-  width or the type changes, and answers a finger, a mouse and the keys; out of sight it waits for a width, and
-  `destroy` ends it. The landing page does not call it yet.
+  least as many years as were there. The picture is hidden from a screen reader. Over it and the years lies a list of
+  the stripes, unseen: one named link each, or a button in a sample. So a screen reader's cursor stands where the
+  purchase is, a click is the browser's own, and the focus brings the strip into sight. The one Tab stop is at first the
+  stripe that always stands taller, else the newest. A `plain` strip is for a page whose script comes later: its stripes
+  are words, with no button and no Tab stop, until `scriptStrip` makes a button of each. The focus ring goes round the
+  whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`, `strip-layout.ts`,
+  `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands, `strip-measure.ts` what the
+  browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers (`docs/UX.md` §10). A page without
+  React carries the markup that this component renders when the page is built, and can call `scriptStrip` of
+  `script-strip.ts` on it. The function draws the same picture in px, again whenever the width or the type changes, and
+  answers a finger, a mouse and the keys; out of sight it waits for a width, and `destroy` ends it. The landing page
+  does not call it yet.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over

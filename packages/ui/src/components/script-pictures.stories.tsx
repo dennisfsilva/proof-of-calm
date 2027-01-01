@@ -112,6 +112,98 @@ export const StripNeighbours = onStrip(stripPlays.Neighbours, (props) => (
     <div data-testid="keys">{between(props)}</div>
   </div>
 ));
+
+const plainly = (props: StripProps) => between({ ...props, plain: true });
+const sentWith = (strip: HTMLElement) => [
+  strip.querySelectorAll('ol > li > span').length,
+  strip.querySelectorAll('button').length,
+  strip.querySelectorAll('[tabindex="0"]').length,
+];
+
+/** Words until a script can answer, and then a sample's buttons: the plays are those of a sample and of its keys. */
+export const StripPlain = onStrip(stripPlays.Sample, plainly);
+
+/** The same strip as its server sent it, and with its script: the names are the same, and stand in the same order. */
+export const StripPlainBeforeItsScript: StoryObj = {
+  render: () => {
+    const props: StripProps = { ...stripMeta.args, ...stripPlays.Sample.args, plain: true };
+    return (
+      <div className="flex flex-col gap-stack-lg">
+        <div data-testid="before">
+          <Built markup={<Strip {...props} label="Before the script" />} script={() => () => {}} />
+        </div>
+        <div data-testid="after">
+          <Built markup={<Strip {...props} label="After the script" />} script={stripsOf(props)} />
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const [before, after] = ['before', 'after'].map((id) => canvas.getByTestId(id)) as [HTMLElement, HTMLElement];
+    await waitFor(() => expect(sentWith(after)).toEqual([0, 3, 1]));
+    await expect(sentWith(before)).toEqual([3, 0, 0]);
+    const names = (at: HTMLElement) => [...at.querySelectorAll('li')].map(({ textContent }) => textContent);
+    await expect(names(before)[0]).toMatch(/^Bitcoin/);
+    await expect(names(after)).toEqual(names(before));
+    await twoFrames();
+    await expect(box(slot(after, 'strip')).height).toBe(box(slot(before, 'strip')).height);
+  },
+};
+
+const CROWD = (stripPlays.Neighbours.args?.stripes ?? []).map(({ href: _, open: __, ...stripe }) => stripe);
+
+/** Real keys find a plain strip's first stop, and then a finger, a mouse and the keys go between two thin neighbours. */
+export const StripPlainStop = {
+  ...onStrip({ args: { stripes: CROWD, raised: CROWD[30]?.id ?? '' } }, (props) => (
+    <div className="w-80">{plainly(props)}</div>
+  )),
+  tags: ['!dev'],
+  play: async ({ args, canvasElement }: { args: StripProps; canvasElement: HTMLElement }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const { links, list, tap, hover, leave, xOf, raised, end } = await stripPlays.read(
+      canvasElement,
+      args,
+      args.onShow,
+    );
+    const taller = async (index: number) => {
+      const own = box(slot(canvasElement, 'strip-raised').lastElementChild as Element);
+      // Stripes of 5 px, each on the whole pixels of its screen.
+      const middle = own.left + own.width / 2;
+      await expect(Math.abs(middle - xOf(index))).toBeLessThan(2);
+    };
+    await taller(30);
+    canvasElement.querySelector('a')?.focus();
+    await keys.keyboard('{Tab}');
+    await expect(links()[30]).toHaveFocus();
+    await raised(30);
+    await expect(list.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+
+    tap(xOf(31));
+    await raised(31);
+    await taller(31);
+    hover(xOf(30));
+    await raised(30);
+    await taller(30);
+    hover(xOf(31));
+    await raised(31);
+    // The mouse gone, it is the stripe again that the keys stand on.
+    leave();
+    await raised(30);
+    await keys.keyboard('{ArrowRight}');
+    await expect(links()[31]).toHaveFocus();
+    await raised(31);
+    await taller(31);
+    tap(xOf(30));
+    await raised(30);
+    await taller(30);
+    await keys.keyboard('{Tab}');
+    await expect([...canvasElement.querySelectorAll('a')].at(-1)).toHaveFocus();
+    await keys.keyboard('{Shift>}{Tab}{/Shift}');
+    await expect(links()[31]).toHaveFocus();
+    (document.activeElement as HTMLElement).blur();
+    end();
+  },
+};
 /** Its play gives the strip other widths. */
 export const StripWidths = onStrip({ ...Sixty, args: stripMeta.args }, (props) => <Strip {...props} />);
 
@@ -197,10 +289,10 @@ export const ChartDrawnAgain = {
 };
 
 /** React's picture and the script's, one under the other in a part of this width. */
-const pair = (width: number, react: ReactElement, script: BuiltProps['script'], at: number) => (
+const pair = (width: number, react: ReactElement, script: BuiltProps['script'], at: number, sent = react) => (
   <div key={`${width} ${at}`} data-testid="pair" style={{ width }}>
     {react}
-    <Built markup={react} script={script} />
+    <Built markup={sent} script={script} />
   </div>
 );
 const WIDTHS = [390, 1280];
@@ -229,12 +321,17 @@ const STRIPS: readonly StripProps[] = [
   { ...BARE, stripes: Nine.args?.stripes ?? [], raised: Nine.args?.stripes?.[4]?.id ?? '' },
   { ...BARE, stripes: stripMeta.args.stripes },
   { ...BARE, stripes: stripMeta.args.stripes, bare: true },
+  { ...BARE, stripes: stripPlays.Sample.args?.stripes ?? [] },
 ];
+/** What opens nothing is sent as words, and the script's buttons are React's own. */
+const sentOf = (props: StripProps) => <Strip {...props} plain={!props.stripes.some(({ href }) => href)} />;
 
 export const StripsDrawnBothWays: StoryObj = {
   render: () => (
     <div className="flex flex-col gap-stack-lg overflow-clip">
-      {WIDTHS.flatMap((width) => STRIPS.map((props, at) => pair(width, <Strip {...props} />, stripsOf(props), at)))}
+      {WIDTHS.flatMap((width) =>
+        STRIPS.map((props, at) => pair(width, <Strip {...props} />, stripsOf(props), at, sentOf(props))),
+      )}
     </div>
   ),
   play: async ({ canvas }) => {

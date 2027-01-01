@@ -51,6 +51,7 @@ const meta = {
     return letMouseIn;
   },
   afterEach: () => letMouseIn(),
+  excludeStories: ['read'],
 } satisfies Meta<typeof Strip>;
 
 export default meta;
@@ -64,7 +65,7 @@ const slot = (root: Element, name: string) => root.querySelector(`[data-slot="${
 type Read = Pick<ComponentProps<typeof Strip>, 'stripes'>;
 
 /** One strip of a story, once it is drawn and listens. */
-async function read(at: Element, { stripes }: Read, onShow?: unknown) {
+export async function read(at: Element, { stripes }: Read, onShow?: unknown) {
   const strip = slot(at, 'strip');
   const list = slot(strip, 'strip-list');
   const links = () => [...list.querySelectorAll<HTMLElement>('a, button')];

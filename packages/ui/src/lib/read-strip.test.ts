@@ -84,6 +84,21 @@ describe('the keys', () => {
     expect(show.mock.calls).toEqual([[4], [3], [null]]);
   });
 
+  it('start at the stripe that always stands taller, and only until somebody was here', () => {
+    resting = 1;
+    strip.refresh();
+    expect(stops()).toEqual([1]);
+    link(3).focus();
+    button('after').focus();
+    expect([up(), stops()]).toEqual([1, [3]]);
+    // A strip that names a purchase it does not hold.
+    stripes = stripes.filter(({ id }) => id !== 'd');
+    list().innerHTML = written(stripes.map(({ id }) => id));
+    resting = -1;
+    strip.refresh();
+    expect(stops()).toEqual([3]);
+  });
+
   it('go to either end, stop there, and leave the page still', () => {
     link(4).focus();
     const seen = ['Home', 'ArrowLeft', 'ArrowRight', 'End', 'ArrowRight', 'PageDown', 'PageUp'].map((name) => [

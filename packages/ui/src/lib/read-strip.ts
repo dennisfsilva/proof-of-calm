@@ -25,7 +25,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   const orNull = (index: number) => (index === -1 ? null : index);
   const placeOf = (id: string | null) => orNull(cells().findIndex((cell) => cell.id === id));
 
-  /** What somebody raised, and the one Tab stop: null for the newest. */
+  /** What somebody raised, and the one Tab stop: null for the stripe raised at rest, else the newest. */
   let raised: string | null = null;
   let stop: string | null = null;
   /** Where the mouse stands on the strip: null once it has left, or a finger came down. */
@@ -53,7 +53,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   }
 
   function setStop() {
-    const at = placeOf(stop) ?? cells().length - 1;
+    const at = placeOf(stop) ?? orNull(reading.resting() ?? -1) ?? cells().length - 1;
     links().forEach((link, index) => {
       link.tabIndex = index === at ? 0 : -1;
     });
