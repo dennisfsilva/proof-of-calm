@@ -526,6 +526,28 @@ describe('a chart', () => {
   });
 });
 
+describe('a page that puts the point to rest', () => {
+  it('is told so once, and nothing at rest or after the end', () => {
+    chart.rest();
+    expect(show).not.toHaveBeenCalled();
+    input().focus();
+    key('PageDown');
+    mouse(5);
+    show.mockClear();
+    chart.rest();
+    chart.rest();
+    expect([up(), told(), show.mock.calls]).toEqual([null, ['29', '29', 'Day 29 in euros'], [[null]]]);
+    // The point of the keys is over as well.
+    mouseLeaves();
+    expect(up()).toBeNull();
+    mouse(5);
+    chart.destroy();
+    show.mockClear();
+    chart.rest();
+    expect(show).not.toHaveBeenCalled();
+  });
+});
+
 describe('the end', () => {
   it('puts the point to rest and says so, once', () => {
     mouse(3);
