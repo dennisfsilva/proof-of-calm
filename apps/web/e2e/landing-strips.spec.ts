@@ -343,6 +343,74 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     expect(after).toEqual(before);
   });
 
+  test(`${path}: what Firefox and Safari copy for paper is drawn for any width`, async ({ page }) => {
+    // Before the build, so the strips are on the page's own day.
+    await page.clock.setFixedTime(new Date('2019-06-01T12:00:00Z'));
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const [first, sample] = [firstOf(page), sampleOf(page, 'threeYears')];
+    for (const strips of [first, sample]) await taken(strips);
+    const html = await (await page.request.get(path)).text();
+    const server = await page.evaluateHandle((text) => new DOMParser().parseFromString(text, 'text/html'), html);
+    const at = ['main > :has(h1)', 'div[data-sample="threeYears"]'];
+    /** Every shape of the two strips, without the bars of a stripe that nobody raises: on the page, or in `from`. */
+    const shapes = (from?: typeof server) =>
+      page.evaluate(
+        ([at, from]) =>
+          at.map((one) =>
+            Array.from(
+              (from ?? document).querySelectorAll(
+                `${one} [data-slot="strip"] svg *:not([data-slot="strip-raised"]:not([data-up]) > rect)`,
+              ),
+              ({ tagName, attributes, textContent }) => ({
+                name: tagName,
+                text: textContent,
+                attrs: Object.fromEntries(Array.from(attributes, ({ name, value }) => [name, value])),
+              }),
+            ),
+          ),
+        [at, from] as const,
+      );
+    const lists = () => page.locator('[data-slot="strip-list"]').evaluateAll((all) => all.map((one) => one.outerHTML));
+    const tell = (type: string) => page.evaluate((one) => window.dispatchEvent(new Event(one)), type);
+    const places = (all: Awaited<ReturnType<typeof shapes>>) => all.flat().flatMap(({ attrs: { x } }) => x ?? []);
+
+    const sent = await shapes(server);
+    const [screen, names] = [await shapes(), await lists()];
+    expect(places(screen).filter((x) => x.endsWith('%'))).toEqual([]);
+    await tell('beforeprint');
+    expect(await shapes()).toEqual(sent);
+    // Firefox asks for paper before it makes the copy, and the page is still as wide as the window.
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.evaluate(() => matchMedia('print').matches)).toBe(true);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const paper = await shapes();
+    expect(paper).toEqual(sent);
+    expect(places(paper).filter((x) => x !== '0' && !x.endsWith('%'))).toEqual([]);
+    await tell('afterprint');
+    await page.emulateMedia({ media: null });
+    await expect.poll(async () => JSON.stringify(await shapes()) === JSON.stringify(screen)).toBe(true);
+    expect(await shapes()).toEqual(screen);
+    expect(await lists()).toEqual(names);
+
+    // While somebody reads: the page puts the stripe down for paper, and the keys go on from it on the screen.
+    for (const strips of [first, sample]) {
+      const buttons = strips.strip.getByRole('button');
+      await buttons.nth(5).focus();
+      await reading(strips, 'a stripe is read');
+      await tell('beforeprint');
+      await resting(strips, 'on paper');
+      expect(await shapes()).toEqual(sent);
+      await tell('afterprint');
+      await resting(strips, 'after paper');
+      expect(await shapes()).toEqual(screen);
+      await page.keyboard.press('ArrowRight');
+      await expect(buttons.nth(6)).toBeFocused();
+      await reading(strips, 'a key again');
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test(`${path}: on a phone the age is smaller the longer it is`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);

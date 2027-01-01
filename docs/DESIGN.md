@@ -564,15 +564,18 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   purchase is, a click is the browser's own, and the focus brings the strip into sight. The one Tab stop is at first the
   stripe that always stands taller, else the newest. A `plain` strip is for a page whose script comes later: its stripes
   are words, with no button and no Tab stop, until `scriptStrip` makes a button of each. The focus ring goes round the
-  whole list, 1 px outside, since ink on the darkest shades cannot be seen. On paper the picture is drawn for the sheet,
-  there is no ring, and every link and button covers the whole list, as before the script: laid out for the window they
-  would reach past the sheet, and the whole page would be printed smaller. In `packages/ui/src/lib`, `strip-layout.ts`,
-  `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands, `strip-measure.ts` what the
-  browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers (`docs/UX.md` §10). A page without
-  React carries the markup that this component renders when the page is built, and can call `scriptStrip` of
-  `script-strip.ts` on it. The function draws the same picture in px, again whenever the width or the type changes, and
-  answers a finger, a mouse and the keys; out of sight it waits for a width, and `destroy` ends it. The landing page
-  calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
+  whole list, 1 px outside, since ink on the darkest shades cannot be seen. On paper there is no ring, and every link
+  and button covers the whole list, as before the script: laid out for the window they would reach past the sheet, and
+  the whole page would be printed smaller. The picture is drawn for the sheet where the page is as wide as the sheet
+  while its script still runs, as in Chromium. Firefox prints a copy on which none runs, so before every print
+  `scriptStrip` draws it in parts of the width, as the server did, with years' names that fit the narrowest phone; after
+  it, for the window again. That is `watchPrinted` of `picture-measure.ts`, for any picture that a page's script draws.
+  In `packages/ui/src/lib`, `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where
+  everything stands, `strip-measure.ts` what the browser measures and `picture-measure.ts` when, and `read-strip.ts` how
+  it answers (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is
+  built, and can call `scriptStrip` of `script-strip.ts` on it. The function draws the same picture in px, again
+  whenever the width or the type changes, and answers a finger, a mouse and the keys; out of sight it waits for a width,
+  and `destroy` ends it. The landing page calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over

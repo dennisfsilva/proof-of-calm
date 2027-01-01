@@ -45,3 +45,39 @@ export function watchPicture(root: Element, redraw: () => void, padded = root): 
     for (const size of sizes) size.disconnect();
   };
 }
+
+/**
+ * watchPicture for a page that gets printed. Before that, `paper` draws what fits a sheet of any width: Firefox prints a
+ * copy of the page, laid out for the sheet when no script runs on it any more. It too asks for `print` before it makes
+ * the copy, with the page still as wide as the window, so until the page has another width nothing is measured. In
+ * Chromium it then is as wide as the sheet. Afterwards, also after a print that was called off, `redraw` is called again.
+ */
+export function watchPrinted(root: Element, redraw: () => void, paper: () => void, padded = root): () => void {
+  const end = new AbortController();
+  // Not clientWidth: with it, the copy that Firefox makes still has an animation that the print styles end, and a sentence
+  // of the landing page is missing on paper.
+  const width = () => document.documentElement.getBoundingClientRect().width;
+  let before: number | null = null;
+  const unwatch = watchPicture(
+    root,
+    () => {
+      if (width() === before) return;
+      before = null;
+      redraw();
+    },
+    padded,
+  );
+  const on = (type: string, hear: () => void) => window.addEventListener(type, hear, { signal: end.signal });
+  on('beforeprint', () => {
+    before = width();
+    paper();
+  });
+  on('afterprint', () => {
+    before = null;
+    redraw();
+  });
+  return () => {
+    unwatch();
+    end.abort();
+  };
+}
