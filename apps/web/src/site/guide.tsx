@@ -174,7 +174,7 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
   }));
 
   return (
-    <SiteFrame page="guide" language={language}>
+    <SiteFrame page="guide" language={language} source>
       <PageMain
         title={guide.title}
         lead={paragraph(needed(guide.lead))}

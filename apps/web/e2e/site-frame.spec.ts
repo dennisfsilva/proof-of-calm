@@ -1289,7 +1289,7 @@ for (const path of LEGAL_PAGES)
   });
 
 /** The pages whose sheets say at the top where they come from. */
-const SOURCES = [...LANDING, ...Object.values(HELP), ...Object.values(ABOUT), ...Object.values(PRICING)];
+const SOURCES = [...LANDING, ...GUIDE, ...[HELP, ABOUT, PRICING].flatMap((page) => Object.values(page))];
 
 for (const path of SOURCES) {
   const address = `proofofcalm.com${path}`;
@@ -1384,8 +1384,9 @@ for (const path of SOURCES) {
     await page.getByText(address, { exact: true }).evaluate((source) => source.remove());
     const without = await sheets();
     for (const [at, count] of Object.entries(whole)) {
-      // On an upright A5 in this size the address stands under the name: a line there can fill a sheet that was full to
-      // its last line, which depends on how wide the letters of a machine are.
+      // On an upright A5 in this size the address stands under the name, as the guide's in English does there in the usual
+      // size too, between wide margins: a line there can fill a sheet that was full to its last line, which depends on
+      // how wide the letters of a machine are.
       const line = at.startsWith('A5, ') && at.endsWith('150%') ? 1 : 0;
       expect(count, at).toBeLessThanOrEqual((without[at] ?? 0) + line);
     }
