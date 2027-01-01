@@ -146,6 +146,10 @@ describe('the end of the landing page', () => {
     expect(ending('en')).not.toContain('The guide to tax in Portugal');
   });
 
+  it('says the last line as a paragraph on the first shade at 26 %, the field of a strip with no purchase', () => {
+    for (const language of LANGUAGES) expect(ending(language)).toMatch(/<div class="[^"]*\bbg-age-0\/26 [^"]*"><p /);
+  });
+
   it('winks at the day on no part but the first screen', () => {
     for (const language of LANGUAGES) expect(words(ending(language))).not.toMatch(/joke|mentira/);
   });
