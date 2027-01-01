@@ -7,6 +7,7 @@ import {
   SERVER_FRAME,
   type StripeFace,
   type StripFrame,
+  veilBar,
 } from './strip-shapes';
 import type { Measure } from './strip-years';
 
@@ -363,6 +364,39 @@ describe('the server’s picture', () => {
     const [only] = places(stripes([{ year: 2025, share: 0.02 }, { share: 0.98 }]));
     expect(only).toMatchObject(atStripes);
     expect(only).not.toHaveProperty('class');
+  });
+});
+
+describe('veilBar', () => {
+  const at = frame(400);
+  const four = stripPicture(stripes([{ year: 2024 }, { year: 2024 }, { year: 2025 }, {}]), at);
+  const cells = four.layout.cells;
+
+  it('begins in the middle of the gap before the first stripe not bought yet, and ends at the edge', () => {
+    for (const bought of [1, 2, 3]) {
+      const { x, width } = veilBar(four, bought, at);
+      const [last, next] = [cells[bought - 1], cells[bought]];
+      expect(Number(x) - (last?.x1 ?? NaN)).toBeCloseTo((next?.x0 ?? NaN) - Number(x));
+      expect(Number(x) + Number(width)).toBe(400);
+    }
+  });
+
+  it('lies over the whole strip before the first purchase', () => {
+    expect(veilBar(four, 0, at)).toEqual({ x: 0, width: 400 });
+  });
+
+  it('is nowhere once all had been bought, while no day is read, and on a strip without a stripe', () => {
+    const none = { x: 0, width: 0 };
+    expect(veilBar(four, 4, at)).toEqual(none);
+    expect(veilBar(four, null, at)).toEqual(none);
+    expect(veilBar(stripPicture(stripes([{}]), at), 1, at)).toEqual(none);
+    expect(veilBar(stripPicture([], at), 0, at)).toEqual(none);
+  });
+
+  it('is in parts of the width on the server and on paper', () => {
+    const { x, width } = veilBar(stripPicture(TWO_YEARS, SERVER_FRAME), 1, SERVER_FRAME);
+    expect([x, width]).toEqual([expect.stringMatching(/%$/), expect.stringMatching(/%$/)]);
+    expect(px(x, 100) + px(width, 100)).toBeCloseTo(100);
   });
 });
 

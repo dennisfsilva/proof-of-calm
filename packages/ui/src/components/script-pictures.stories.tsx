@@ -309,7 +309,7 @@ async function areAlike(at: HTMLElement, picture: string, isDrawn: (root: HTMLEl
 }
 
 const stripIsDrawn = (strip: HTMLElement) => {
-  const last = [...strip.querySelectorAll('[data-slot="strip-picture"] > svg > rect')].at(-1);
+  const last = [...strip.querySelectorAll('[data-slot="strip-picture"] > svg:first-child > rect')].at(-1);
   return (
     Math.abs(box(last ?? strip).right - box(strip).right) < 1 && !strip.querySelector('rect[width*="."][width$="%"]')
   );
@@ -357,6 +357,59 @@ export const StripsDrawnBothWays: StoryObj = {
       await areAlike(at, 'strip', stripIsDrawn);
       at.style.width = `${WIDTHS.find((width) => width > 390)}px`;
       await areAlike(at, 'strip', stripIsDrawn);
+    }
+  },
+};
+
+const veilOf = (strip: HTMLElement) => slot(strip, 'strip-veil').querySelector('rect') as SVGRectElement;
+const VEILED = STRIPS.slice(1).flatMap((props) => {
+  const count = props.stripes.length;
+  return [...new Set([0, 1, Math.floor(count / 2), count - 1, count])].map((bought) => ({ ...props, bought }));
+});
+
+/** What was not bought yet on a day that is read beside the strip, pale: a tap still opens it, and nothing moves. */
+export const StripsVeiled: StoryObj = {
+  render: () => (
+    <div className="flex flex-col gap-stack-lg overflow-clip">
+      {WIDTHS.flatMap((width) =>
+        VEILED.map((props, at) => {
+          const veil = (page: HTMLElement) => {
+            const { veil, destroy } = startStrip(slot(page, 'strip'), props);
+            veil(props.bought);
+            return destroy;
+          };
+          return pair(width, <Strip {...props} />, veil, at, sentOf({ ...props, bought: null }));
+        }),
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const pairs = canvas.getAllByTestId('pair');
+    for (const [index, at] of pairs.entries()) {
+      const { bought, stripes, bare } = VEILED[index % VEILED.length] as (typeof VEILED)[number];
+      const lies = async () => {
+        for (const strip of await areAlike(at, 'strip', stripIsDrawn)) {
+          const [veil, whole] = [box(veilOf(strip)), box(strip)];
+          if (bought === stripes.length) await expect(veil.width).toBe(0);
+          else {
+            await expect(Math.abs(veil.right - whole.right)).toBeLessThan(0.5);
+            const years = bare ? null : strip.querySelector(':scope > svg')?.getBoundingClientRect();
+            await expect(veil.bottom).toBeGreaterThanOrEqual((years ?? box(slot(strip, 'strip-picture'))).bottom - 1);
+            // The list is over it, and takes a press as before.
+            strip.scrollIntoView({ block: 'center' });
+            const seen = box(veilOf(strip));
+            const end = Math.min(seen.right, window.innerWidth);
+            if (seen.left >= end) continue;
+            const top = document.elementFromPoint((seen.left + end) / 2, seen.top + 40);
+            await expect(slot(strip, 'strip-list').contains(top)).toBe(true);
+          }
+        }
+      };
+      await lies();
+      at.style.width = '330px';
+      await lies();
+      at.style.width = `${index < VEILED.length ? 390 : 1280}px`;
     }
   },
 };
