@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { aMove, anEntry, BTC, date, ETH, instant, money, restartIds, units } from '../../test/builders';
-import { compareDates } from '../dates/calendar';
+import { addDays, type CalendarDate, compareDates } from '../dates/calendar';
 import {
   compare,
   decimal,
@@ -17,7 +17,9 @@ import {
 import { cumulativeShares } from '../money/split';
 import type { Entry } from '../schema/entry';
 import { type HeldOfCoin, heldOfCoin, heldRecord } from './held';
+import { heldOnDay } from './held-on-day';
 import { heldLots, matchingOrder, matchLots } from './lots';
+import { matchUnits } from './matching';
 import { purchaseStrip } from './stripes';
 
 // docs/DOMAIN.md §3.17: whatever a record holds, what was paid for its purchases is with the units held, with the
@@ -229,5 +231,87 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
       .sample(record, { numRuns: 400, seed: 20261229 })
       .map((entries) => heldOfCoin(entries, BTC.id, { lotScope: 'per-venue', lotRule: 'fifo' }, 'EUR'));
     for (const [name, happens] of Object.entries(OUTCOMES)) expect(coins.some(happens), name).toBe(true);
+  });
+});
+
+describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
+  type Context = typeof context extends fc.Arbitrary<infer T> ? T : never;
+  const purchasesOf = (entries: readonly Entry[], how: Context) =>
+    heldRecord(entries, how, 'EUR').coins.flatMap((coin) => coin.purchases);
+  /** Every day on which something happens, and the day after it. */
+  const daysOf = (entries: readonly Entry[]) => entries.flatMap((entry) => [entry.date, addDays(entry.date, 1)]);
+  /** A sale or a transfer up to the day found too few units, or units it did not find came off a purchase made by then. */
+  const isUncovered = (entries: readonly Entry[], how: Context, day: CalendarDate) => {
+    const upTo = entries.filter((entry) => entry.date <= day);
+    return (
+      [BTC.id, ETH.id].some((coin) => isPositive(matchUnits(upTo, coin, how.lotScope, how.lotRule).unmatchedUnits)) ||
+      purchasesOf(entries, how).some((each) => each.date <= day && each.gone.some((g) => g.kind === 'uncovered'))
+    );
+  };
+  /** The counts read from the record cut after the day. */
+  const cutAfter = (entries: readonly Entry[], how: Context, day: CalendarDate) => {
+    const purchases = purchasesOf(
+      entries.filter((entry) => entry.date <= day),
+      how,
+    );
+    return { bought: purchases.length, held: purchases.filter((each) => isPositive(each.heldUnits)).length };
+  };
+
+  // Units no purchase covered are off from the purchase's own day, and the cut does not know of a later sale.
+  it('equals the record cut after the day, unless units nobody covered are taken off by then', () => {
+    fc.assert(
+      fc.property(record, context, (entries, how) => {
+        const purchases = purchasesOf(entries, how);
+        for (const day of daysOf(entries)) {
+          const counts = heldOnDay(purchases, day);
+          const cut = cutAfter(entries, how, day);
+          if (isUncovered(entries, how, day)) expect(counts.bought).toBe(cut.bought);
+          else expect(counts).toEqual(cut);
+        }
+      }),
+      RUNS,
+    );
+  });
+
+  it('never has more held than bought, and never fewer bought than the day before', () => {
+    fc.assert(
+      fc.property(record, context, (entries, how) => {
+        const purchases = purchasesOf(entries, how);
+        let before = 0;
+        for (const day of daysOf(entries).sort(compareDates)) {
+          const { bought, held } = heldOnDay(purchases, day);
+          expect(held).toBeLessThanOrEqual(bought);
+          expect(bought).toBeGreaterThanOrEqual(before);
+          before = bought;
+        }
+      }),
+      RUNS,
+    );
+  });
+
+  it('is compared on days on which a sale or a fee has emptied a purchase, and a later one empties more', () => {
+    const how = { lotScope: 'per-venue', lotRule: 'fifo' } as const;
+    const days = fc.sample(record, { numRuns: 400, seed: 20261229 }).flatMap((entries) =>
+      daysOf(entries)
+        .filter((day) => !isUncovered(entries, how, day))
+        .map((day) => ({ day, purchases: purchasesOf(entries, how) })),
+    );
+    const emptied = (kind: 'sale' | 'fee', isBy: (date: CalendarDate, day: CalendarDate) => boolean) =>
+      days.some(({ day, purchases }) =>
+        purchases.some(({ date, heldUnits, gone }) => {
+          const last = gone.at(-1);
+          return date <= day && heldUnits === '0' && last?.kind === kind && isBy(last.date, day);
+        }),
+      );
+    for (const kind of ['sale', 'fee'] as const) {
+      expect(
+        emptied(kind, (date, day) => date <= day),
+        `${kind} by the day`,
+      ).toBe(true);
+      expect(
+        emptied(kind, (date, day) => date > day),
+        `${kind} after the day`,
+      ).toBe(true);
+    }
   });
 });

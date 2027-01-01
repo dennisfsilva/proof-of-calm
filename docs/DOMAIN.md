@@ -1993,6 +1993,8 @@ say why the rules are these.
   total on the screen says how many they are (ADR-0072 item 12).
 - `heldRecord` gives every coin in the order of their first purchase, those without a purchase last, and adds up
   their `invested` and their `outside`.
+- `heldOnDay` counts, for purchases from these figures, how many had been made by the end of a day (`bought`) and how
+  many of them still held units then (`held`). Units no purchase covered are off from their purchase's own day.
 - Units are matched as in §3.7 (`matchUnits`), and the entries are walked in the same order.
 - **A sale** takes the part of the cost still in the purchase that its units are of the units still there.
   Units one sale takes from one purchase at several places are one part.
