@@ -1362,3 +1362,29 @@ for (const path of Object.values(ABOUT))
     await page.emulateMedia({ media: 'print' });
     await expect(links.filter({ visible: true })).toHaveCount(0);
   });
+
+for (const path of Object.values(PRICING))
+  test(`${path}: every line of a card is inside the sheet, and no sheet begins with the room over a part`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.emulateMedia({ media: 'print' });
+    // The width of A4 between margins of 0.4 inch, and of A4 on its side. The sheet's edge is where a fraction of a pixel is lost.
+    for (const width of [717, 1046]) {
+      await page.setViewportSize({ width, height: 900 });
+      const ends = await page
+        .locator('main div:has(> h2), main div:has(> h3) + div')
+        .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().right));
+      expect(ends).toHaveLength(3);
+      for (const end of ends) expect(end).toBeLessThanOrEqual(width - 1);
+    }
+    // A browser drops a margin where a new sheet begins, and prints a padding.
+    const parts = page.locator('main > section');
+    await expect(parts).toHaveCount(2);
+    // The larger text of zoom-125 is 20 px.
+    const size = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+    for (const part of await parts.all()) {
+      await expect(part).toHaveCSS('padding-top', '0px');
+      await expect(part, 'four rem').toHaveCSS('margin-top', size === '20px' ? '80px' : '64px');
+    }
+  });
