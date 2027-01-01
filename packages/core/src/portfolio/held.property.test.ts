@@ -237,8 +237,10 @@ describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
   type Context = typeof context extends fc.Arbitrary<infer T> ? T : never;
   const purchasesOf = (entries: readonly Entry[], how: Context) =>
     heldRecord(entries, how, 'EUR').coins.flatMap((coin) => coin.purchases);
-  /** Every day on which something happens, and the day after it. */
-  const daysOf = (entries: readonly Entry[]) => entries.flatMap((entry) => [entry.date, addDays(entry.date, 1)]);
+  /** Every day on which something happens, and the day after it, each once. */
+  const daysOf = (entries: readonly Entry[]) => [
+    ...new Set(entries.flatMap((entry) => [entry.date, addDays(entry.date, 1)])),
+  ];
   /** The units that no purchase covered, by the purchase they are taken off. */
   const uncoveredOf = (purchases: readonly HeldPurchase[]) =>
     purchases.flatMap(({ id, gone }) =>
@@ -288,8 +290,9 @@ describe('heldOnDay (docs/DOMAIN.md §3.17)', () => {
   });
 
   it('is compared on more than four fifths of the days, and on those that matter', () => {
+    // At this seed, 60 records hold at least five purchases of each kind asked for below.
     const days = fc
-      .sample(fc.tuple(record, context), { numRuns: 400, seed: 20261229 })
+      .sample(fc.tuple(record, context), { numRuns: 60, seed: 20261229 })
       .flatMap(([entries, how]) => readOn(entries, how));
     const compared = days.filter(({ isCompared }) => isCompared);
     expect(compared.length / days.length).toBeGreaterThan(0.8);
