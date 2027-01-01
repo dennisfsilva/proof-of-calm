@@ -62,7 +62,7 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
           <p className="mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-3.25">
             {t('first.lead')}
           </p>
-          <p className="mt-4.5">
+          <p className="mt-4.5 print:hidden">
             <a
               href="#h-hard"
               className={`${actionClasses()} w-full min-[37.5rem]:w-auto min-[37.5rem]:min-w-70 min-[56.25rem]:min-w-57.5`}
