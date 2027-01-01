@@ -575,7 +575,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   it answers (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is
   built, and can call `scriptStrip` of `script-strip.ts` on it. The function draws the same picture in px, again
   whenever the width or the type changes, and answers a finger, a mouse and the keys; out of sight it waits for a width,
-  and `destroy` ends it. The landing page calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
+  `rest` puts down the stripe that is read, for a page where another picture speaks next, and `destroy` ends it. The
+  landing page calls it for its four strips (`apps/web/src/site/islands/landing-strips.ts`).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
@@ -681,8 +682,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the keys puts the ring around the picture. The line stays on its day when the chart is drawn again, and goes back to
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
   the caller hears of it. `read-worth.ts` moves it, on a page without React too. There `scriptWorth` of
-  `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
-  another range on the same markup.
+  `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, with the same `rest`, and its
+  `change` draws another range on the same markup. Before a print it too draws in parts of the width, as the server
+  did, and the day that is read goes to rest first, since the line on it is in px of the window.
 
 **Ten parts belong to the public site alone**, and stand beside its pages:
 
