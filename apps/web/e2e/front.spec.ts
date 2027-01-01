@@ -879,6 +879,43 @@ test.describe('the landing page’s plain parts and its end', () => {
       expect(torn).toEqual([]);
     });
 
+    test(`${path}: on paper the words in a coloured field have room at its left, and the headings keep their place`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.emulateMedia({ media: 'print' });
+      await page.setViewportSize({ width: 717, height: 1123 });
+      const fields = await page.locator('main').evaluate((main) => {
+        const words: Node[] = [];
+        for (const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT); walk.nextNode(); ) {
+          const text = walk.currentNode;
+          const holder = text.parentElement;
+          if (text.textContent?.trim() && holder?.checkVisibility() && !holder.closest('.sr-only')) words.push(text);
+        }
+        return [...main.querySelectorAll('*')]
+          .filter((field) => !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(getComputedStyle(field).backgroundColor))
+          .flatMap((field) => {
+            const lefts = words
+              .filter((text) => field.contains(text))
+              .flatMap((text) => {
+                const range = document.createRange();
+                range.selectNodeContents(text);
+                return [...range.getClientRects()].map(({ left }) => left);
+              });
+            return lefts.length > 0
+              ? [{ words: field.textContent, room: Math.min(...lefts) - field.getBoundingClientRect().left }]
+              : [];
+          });
+      });
+      expect(fields.length, 'the answer, and the field of the end').toBeGreaterThanOrEqual(2);
+      // Twenty pixels; the large figure stands three further out, where its ink meets the line of the others.
+      for (const { words, room } of fields) expect(room, words ?? '').toBeGreaterThanOrEqual(16);
+      const lefts = await page
+        .locator('main > section[aria-labelledby] > h2')
+        .evaluateAll((all) => all.map((heading) => heading.getBoundingClientRect().left));
+      expect(new Set(lefts).size).toBe(1);
+    });
+
     test(`${path}: paper says when the app opens, and has no button for a calendar`, async ({ page }) => {
       await page.goto(path);
       const day = end(page).locator('a[href$=".ics"]');

@@ -713,8 +713,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   ends with a field in the first shade at 26 %, the strip with no purchase in it, and the line in it is a paragraph of
   two lines. Under or beside the field stand the day the app
   opens, its button and what already works, whose heading is small and in `ink-2`. On paper the field takes only the
-  height of its words, no row is cut, and the two sentences a part opens with stay on one sheet
-  (`apps/web/e2e/front.spec.ts`).
+  height of its words, which keep 20 px at its left as the answer's do, no row is cut, and the two sentences a part
+  opens with stay on one sheet (`apps/web/e2e/front.spec.ts`).
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
