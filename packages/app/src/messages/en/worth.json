@@ -42,9 +42,9 @@
   },
   "standing": {
     "above": "Your crypto is worth",
-    "less": "<b>{difference} less</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
-    "more": "<b>{difference} more</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
-    "same": "Exactly the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}."
+    "less": "<b>{difference} less</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
+    "more": "<b>{difference} more</b>{percent, select, none {} other { ({percent})}} than the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}.",
+    "same": "Exactly the {invested} you have invested {sold, select, yes {in the {held} purchases you still hold, of {bought} made} other {over {held} purchases}}{since, select, none {} other { since {since}}}."
   },
   "dayStanding": {
     "above": "On {day} it was worth",
@@ -54,8 +54,8 @@
   },
   "dayTail": {
     "one": "with one purchase",
-    "over": "over {held} purchases",
-    "held": "in the {held} purchases you still held"
+    "over": "over {held} purchases",
+    "held": "in the {held} purchases you still held"
   },
   "weeks": {
     "twoMonths": "{first} and {last}",
