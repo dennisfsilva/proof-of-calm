@@ -431,7 +431,19 @@
       "title": "See it on a hard day"
     },
     "date": {
-      "title": "Try it with one date"
+      "title": "Try it with one date",
+      "lead": "The day you bought is all it takes. This is how old that purchase is now.",
+      "leadRule": "In Portugal, the tax rule counts the days too.",
+      "example": "This is an example: a purchase of {day}. The field for your own date needs a script that is not running here.",
+      "heldFor": "Held for",
+      "age": "<big>{first}</big><heard>, </heard><small>{second}</small>",
+      "bought": "Bought {day}",
+      "past": "Turned 365\u00a0days old on {day}.",
+      "ahead": "Turns 365\u00a0days old on {day}.",
+      "leap": "A day before a full year: {year} is a leap year.",
+      "overdue": "Portugal’s 365\u2011day rule has not been checked since {day}, so it is not shown here.",
+      "conditions": "Conditions and source",
+      "checked": "Checked {day}."
     },
     "plain": {
       "title": "What it will do <br></br>and what it won’t"
