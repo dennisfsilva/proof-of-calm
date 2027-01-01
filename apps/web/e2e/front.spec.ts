@@ -620,7 +620,7 @@ test.describe('with one date', () => {
             ).toEqual([]);
 
             const [heading, text, answer] = [await box(title), await box(lead), await box(field)];
-            expect(answer.height, `the field at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 300 : 330);
+            expect(answer.height, `the field at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 308 : 330);
             // 12 px in the size of the text, and little more where the field is the taller of the two.
             const gap = (await box(lead.locator('p').first())).top - heading.bottom;
             expect(gap, `the text follows its heading at ${at}`).toBeLessThanOrEqual(
