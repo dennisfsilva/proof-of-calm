@@ -2111,7 +2111,8 @@ D8) once `PUBLISH.display` is on.
   one: `FRONT_IS_LANDING` in `apps/web/lib/site/pages.ts` is false, so the brand's name, the pages for a wrong address and
   the calendar files lead where they led, and nothing on the site leads to the new page but its own link to the other
   language. The change that puts the page at `/`, which the owner merges, turns it on. Until then "some pages of the site"
-  stays in "What leaves this device", because the front page itself is not counted (`docs/LEGAL.md` §4).
+  stays in "What leaves this device" on About, because the front page itself is not counted. The landing page keeps those
+  words for good, since it leaves out the sentence on the question about shares and ETFs (`docs/LEGAL.md` §4).
   - **It has one script**: the landing island (`apps/web/src/site/islands/landing.ts`), booted as
     the others are, counts the page's ages to the later of the day of the build and the reader's. It also answers for the
     date a reader gives in the page's one field, which stays unseen until the script is there, asks for nothing and keeps nothing.
