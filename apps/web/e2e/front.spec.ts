@@ -261,6 +261,14 @@ test.describe('the samples on a hard day', () => {
   const part = (page: Page) => page.locator('section[aria-labelledby="h-hard"]');
   const choose = (page: Page, name: string) => part(page).locator('label').filter({ hasText: name }).click();
   const boxes = (page: Page) => part(page).locator('div[data-sample]');
+  /** The names a screen reader has for the page's lists and pictures, each kind in the page's order. */
+  const spoken = async (page: Page) => {
+    const tree = await page.locator('main').ariaSnapshot();
+    // A name with a colon in it has its whole line in quotes.
+    return ['list', 'img'].map((role) =>
+      Array.from(tree.matchAll(new RegExp(`^ *- '?${role} "(.*?)"`, 'gm')), ([, name]) => name),
+    );
+  };
   /** Which samples show: of each the box with its figures and the sentence beside them. */
   const shown = (page: Page) =>
     part(page)
@@ -299,6 +307,30 @@ test.describe('the samples on a hard day', () => {
 
   for (const { path, language } of FRONTS) {
     const { label, names } = HARD[language];
+
+    test(`${path}: with each sample every list and every picture has a name of its own`, async ({ page }) => {
+      const LANDING = {
+        en: {
+          six: 'Sample data, not yours.',
+          strip: (name: string) => `${name}: the purchases, oldest first`,
+          chart: (name: string) => `${name}: what the purchases have been worth, over time`,
+        },
+        'pt-PT': {
+          six: 'Dados de exemplo, não são os teus.',
+          strip: (name: string) => `${name}: as compras, da mais antiga à mais recente`,
+          chart: (name: string) => `${name}: o valor das compras ao longo do tempo`,
+        },
+      }[language];
+      const first = LANGUAGES.find((each) => each.language === language)?.list;
+      await page.goto(path);
+      for (const name of names) {
+        await choose(page, name);
+        const [lists, pictures] = await spoken(page);
+        expect(lists).toEqual([first, LANDING.strip(name), LANDING.six]);
+        // The first weeks have a calendar, which is a group.
+        expect(pictures).toEqual(name === names[0] ? [] : [LANDING.chart(name)]);
+      }
+    });
 
     test(`${path}: a click and the arrow keys change the sample, one shown at a time`, async ({ page }) => {
       await page.goto(path);

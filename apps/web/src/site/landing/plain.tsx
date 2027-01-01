@@ -35,7 +35,11 @@ function Ages({ language, today }: { language: PageLanguage; today: CalendarDate
   });
   const longest = Math.max(...purchases.map(({ age }) => exactYears(age)));
   return (
-    <ul>
+    <ul
+      // biome-ignore lint/a11y/noRedundantRoles: Safari takes it from a list without markers
+      role="list"
+      aria-labelledby="plain-sample"
+    >
       {purchases.map(({ date, paid, age }) => (
         <Row
           key={date}

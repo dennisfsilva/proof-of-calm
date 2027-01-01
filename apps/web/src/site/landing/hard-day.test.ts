@@ -133,31 +133,33 @@ describe('the samples on a hard day', () => {
   });
 
   it('draws the strip of each, and the chart of a record or the calendar of its first weeks', () => {
-    for (const [language, list, chart, calendar] of [
+    for (const [language, samples, list, chart, calendar] of [
       [
         'en',
-        'The sample’s purchases, oldest first',
-        'What the sample’s purchases have been worth, over time',
+        ['Three weeks', 'Three years', 'Eleven years'],
+        'the purchases, oldest first',
+        'what the purchases have been worth, over time',
         'January and February 2026',
       ],
       [
         'pt-PT',
-        'As compras do exemplo, da mais antiga à mais recente',
-        'O valor das compras do exemplo ao longo do tempo',
+        ['Três semanas', 'Três anos', 'Onze anos'],
+        'as compras, da mais antiga à mais recente',
+        'o valor das compras ao longo do tempo',
         'Janeiro e fevereiro de 2026',
       ],
     ] as const) {
       const html = part(language);
-      for (const [name, held] of [
-        ['weeks', 3],
-        ['threeYears', 27],
-        ['elevenYears', 182],
+      for (const [name, held, sample] of [
+        ['weeks', 3, samples[0]],
+        ['threeYears', 27, samples[1]],
+        ['elevenYears', 182, samples[2]],
       ] as const) {
         const panel = panelOf(html, name);
-        expect(panel).toContain(`<ol role="list" data-slot="strip-list" aria-label="${list}"`);
+        expect(panel).toContain(`<ol role="list" data-slot="strip-list" aria-label="${sample}: ${list}"`);
         expect(each(/<ol\b.*?<\/ol>/s.exec(panel)?.[0] ?? '', 'button')).toHaveLength(held);
         const weeks = name === 'weeks';
-        expect(named(panel, 'img')).toBe(weeks ? undefined : chart);
+        expect(named(panel, 'img')).toBe(weeks ? undefined : `${sample}: ${chart}`);
         expect(named(panel, 'group')).toBe(weeks ? calendar : undefined);
         expect(panel.includes('data-slot="worth-chart"')).toBe(!weeks);
       }
