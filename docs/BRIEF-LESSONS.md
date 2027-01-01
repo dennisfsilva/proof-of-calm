@@ -1903,3 +1903,8 @@ the build prompt.
   opening's animations are over (#1064; session 9, #880, 2027-01-01).
 - A day that a page reads once is wrong as soon as the page stays open, and a tab lives for weeks on a phone. A brief for a
   page that counts to today says what happens when somebody comes back tomorrow (#1061; session 9, #880, 2027-01-01).
+- No browser says into which part of a date a digit went. Chromium sends an event for every digit, and over a whole date
+  each of them makes another whole date; Firefox keeps a single digit back until the next key or click; and the
+  browser's own language decides whether the day, the month or the year comes first. A rule that waited for the last
+  digit of the year failed in two rounds. Answer once nothing more has come for a while, and try it key by key in all
+  three orders (Chromium's `--lang`) and in an installed Firefox (#1062, three rounds; session 9, #880, 2027-01-01).
