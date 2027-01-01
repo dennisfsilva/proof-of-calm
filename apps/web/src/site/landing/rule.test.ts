@@ -19,7 +19,7 @@ const BOUGHT = day('2024-01-03');
 const WORDS = {
   en: {
     sentence:
-      'In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.',
+      'In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.',
     conditions: [
       'Under article 10(22) of the Portuguese IRS Code (formerly 10(19)), gains and losses on crypto held for 365 days or more are excluded from tax, provided both sides of the sale are tax residents of the EU, the EEA or a country with which Portugal has a tax treaty or an agreement to exchange tax information (no. 24).',
       'A sale that this rule leaves untaxed is still declared, in Anexo G1. Its instructions say “more than 365 days”; the Code says “365 or more”.',
@@ -27,7 +27,7 @@ const WORDS = {
   },
   'pt-PT': {
     sentence:
-      'Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.',
+      'Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.',
     conditions: [
       'Nos termos do artigo 10.º, n.º 22, do Código do IRS (anterior n.º 19), os ganhos e as perdas com criptoativos detidos por 365 dias ou mais ficam excluídos de tributação, desde que as duas partes da venda sejam residentes fiscais na UE, no EEE ou num país com o qual Portugal tenha convenção fiscal ou acordo de troca de informações fiscais (n.º 24).',
       'Uma venda que esta regra deixa sem IRS também se declara, no Anexo G1. As instruções do anexo dizem «superior a 365 dias»; o Código diz «igual ou superior».',

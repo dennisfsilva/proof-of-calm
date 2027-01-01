@@ -83,7 +83,7 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 | After a sale | Stripes get narrower with a sale. They never lose a shade. | Com uma venda as riscas ficam mais estreitas. Nunca perdem tom. |
 | A year with no purchase | A year without a purchase is a year the others got older. | Um ano sem compras novas. As que já tinhas ficaram um ano mais velhas. |
 | A wrong file | This file could not be read. Your record has not changed. | Não foi possível ler este ficheiro. O teu registo não mudou. |
-| The rule | In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted. | Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater. |
+| The rule | In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted. | Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater. |
 | Privacy | The app asks our server for the price of your coins, and never says how much you have. | A aplicação pergunta ao nosso servidor o preço das tuas moedas, e nunca lhe diz quanto tens. |
 | Pricing | The record is free. All of it, for as long as you like. One day there may be one thing to buy, once. | O registo é grátis. Todo, e sem prazo. Um dia poderá haver uma só coisa para comprar, uma única vez. |
 

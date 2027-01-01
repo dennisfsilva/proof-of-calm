@@ -76,7 +76,7 @@
         return (p.past365 ? w(`Turned 365 days old on ${date(p.day365)}`, `Fez 365 dias a ${date(p.day365)}`) : w(`Turns 365 days old on ${date(p.day365)}`, `Faz 365 dias a ${date(p.day365)}`)) + end;
       },
       rule: {
-        plain: w('In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.', 'Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.'),
+        plain: w('In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.', 'Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.'),
         more: w('Conditions and source', 'Condições e fonte'),
         full: w([
           'Under article 10(22) of the Portuguese IRS Code (formerly 10(19)), gains and losses on crypto held for 365 days or more are excluded from tax, provided both sides of the sale are tax residents of the EU, the EEA or a country with which Portugal has a tax treaty or an agreement to exchange tax information (no. 24).',
