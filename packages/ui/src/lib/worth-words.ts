@@ -38,7 +38,8 @@ export type PlacedWords = {
   readonly note: {
     readonly x: number;
     readonly y: number;
-    readonly peak: { readonly x: number; readonly y: number };
+    /** At `x` its dot is whole. `day` is the place of its day alone, all that a page stretches before a script. */
+    readonly peak: { readonly x: number; readonly y: number; readonly day: number };
     /** The part of it that keeps its px from the peak on a page that stretches the picture. */
     readonly hangs: 'start' | 'middle' | 'end';
   } | null;
@@ -181,14 +182,14 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
   const placeNote = (): PlacedWords['note'] => {
     const highest = words.highest && layout.at[words.highest.at];
     if (!words.highest || !highest) return null;
-    const peak = { ...highest, x: clamp(highest.x, DOT * t, width - DOT * t) };
+    const peak = { x: clamp(highest.x, DOT * t, width - DOT * t), y: highest.y, day: highest.x };
     const wide = measure.note(words.highest.text, size.note);
     const edge = wide > width - 2 * side ? 4 * t : side;
     const { x, hangs } = measured
       ? ({ x: clamp(peak.x - wide / 2, edge, Math.max(edge, width - edge - wide)), hangs: 'start' } as const)
       : serverNote(peak.x, wide, frame);
     // A wider page brings the note's two ends nearer to the peak.
-    const [left, right] = measured ? [x, x + wide] : [Math.min(x, peak.x), Math.max(x + wide, peak.x)];
+    const [left, right] = measured ? [x, x + wide] : [Math.min(x, peak.day), Math.max(x + wide, peak.day)];
     let y = Math.max(15 * t, peak.y - 25 * t);
     const lines = [...grid.map((line) => reach(NOTHING, line)), over(left, right).line];
     for (const { high, low } of lines.sort((a, b) => b.low - a.low))
@@ -210,8 +211,8 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
    */
   const stemFrom = (atRight: boolean): Box | null => {
     if (measured || !note) return null;
-    const { x, y } = note.peak;
-    return stemOf(x, atRight ? width - (width - x) * WIDEST : x * WIDEST, note.y, y);
+    const { x, y, day } = note.peak;
+    return stemOf(x, (atRight ? width - (width - day) * WIDEST : day * WIDEST) + x - day, note.y, y);
   };
 
   const boxOf = ({ x, line, width: wide }: PlacedWords['euros'][number]): Box => ({
