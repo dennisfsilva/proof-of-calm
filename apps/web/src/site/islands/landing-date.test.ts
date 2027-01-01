@@ -75,6 +75,7 @@ const told = () => {
   return none.textContent || answer.dataset.bought;
 };
 const press = (key: string) => input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const click = () => input().dispatchEvent(new Event('pointerdown', { bubbles: true }));
 /** One step in the browser's field: the key, where one was pressed, the value it has then, and its two events. */
 function give(value: string, key?: string) {
   if (key !== undefined) press(key);
@@ -259,12 +260,11 @@ describe('the field on the page', () => {
       give(`2024-06-0${index + 1}`);
       expect(told(), `a day chosen after "${key}"`).toBe(`2024-06-0${index + 1}`);
     }
-    give('2024-04-04', '4');
-    input().dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    click();
     give('2024-07-01');
     expect(told(), 'the picker under a pointer').toBe('2024-07-01');
     vi.advanceTimersByTime(5000);
-    expect(told(), 'and the digit’s own wait is over').toBe('2024-07-01');
+    expect(told(), 'and no digit’s wait comes after it').toBe('2024-07-01');
     give('2024-07-02');
     expect(told(), 'a wheel').toBe('2024-07-02');
     press('Control');
@@ -272,6 +272,44 @@ describe('the field on the page', () => {
     expect(told(), 'a paste').toBe('2024-07-03');
     give('');
     expect(told(), 'the picker’s own "Clear"').toBe(SAID.en.empty);
+  });
+
+  it.each([
+    ['Tab', () => press('Tab')],
+    ['a click on the year', click],
+  ])('waits for the year when a day of one digit, which Firefox held back, comes with %s', (_, leave) => {
+    for (const [pause, answered] of [
+      [250, EXAMPLE],
+      [1000, '2024-03-03'],
+    ] as const) {
+      open();
+      typed([['3', '2024-03-03'], ['2']]);
+      vi.advanceTimersByTime(pause - 250);
+      expect(told(), `${pause} ms after the 2`).toBe(answered);
+      leave();
+      give('2024-03-02');
+      const after = [told(), ...typed([['2'], ['0'], ['2'], ['1', '2021-03-02']])];
+      expect(new Set(after), 'no answer on the way').toEqual(new Set([answered]));
+      vi.advanceTimersByTime(650);
+      expect(told()).toBe('2021-03-02');
+      document.body.replaceChildren();
+    }
+  });
+
+  it('answers a date chosen with a pointer 900 ms after it where digits came before, and at once in a new visit', () => {
+    open();
+    typed([['3', '2024-03-03']]);
+    vi.advanceTimersByTime(5000);
+    click();
+    give('2024-07-01');
+    expect(told()).toBe('2024-03-03');
+    vi.advanceTimersByTime(900);
+    expect(told()).toBe('2024-07-01');
+    input().blur();
+    input().focus();
+    click();
+    give('2024-07-02');
+    expect(told()).toBe('2024-07-02');
   });
 
   it('still counts as typing over the keys that only move', () => {
