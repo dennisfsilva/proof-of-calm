@@ -7,7 +7,7 @@ paths:
   - "**/apps/web/messages/**"
 tier: 2
 security: true
-proof: the request tests of every address the branch touches (status, noindex, canonical, the other language, sitemap) and its pages on desktop and iphone in both languages, with the run id
+proof: the request tests of every address the branch touches (status, noindex, canonical, the other language, sitemap) and its pages on all seven projects in both languages, with the run id
 docs:
   - path: docs/UX.md
     sections: §3 (the public site); §12 (what is settled)
