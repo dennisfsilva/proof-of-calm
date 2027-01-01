@@ -48,7 +48,7 @@ export function Answer({ language, date, today }: AnswerProps) {
     </span>
   );
   const small = (words: ReactNode) => (
-    <span className="mt-3.25 block whitespace-nowrap font-semibold text-[length:min(2.125rem,14cqi)] leading-[1.1] tracking-[-0.02em]">
+    <span className="mt-3.25 block whitespace-nowrap font-semibold text-[length:min(2.125rem,14cqi)] leading-[1.1] tracking-[-0.02em] min-[56.25rem]:text-[length:min(2.5rem,14cqi)]">
       {words}
     </span>
   );
@@ -74,7 +74,7 @@ export function Answer({ language, date, today }: AnswerProps) {
               })
             : big(first)}
         </p>
-        <p className={cn('pb-4 text-[length:1.125rem] leading-6.5', both ? 'mt-3' : 'mt-8.5')}>
+        <p className={cn('text-[length:1.125rem] leading-6.5', both ? 'mt-3 min-[56.25rem]:mt-4' : 'mt-8.5')}>
           {unbroken(t('date.bought', { day: longDate(language)(date) }))}
         </p>
       </div>
