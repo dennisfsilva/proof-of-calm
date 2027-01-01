@@ -131,11 +131,15 @@ describe('the landing page before the app opens', () => {
       [true, 'h-hard', 'See it on a hard day'],
       [true, 'h-date', 'Try it with one date'],
       [true, 'h-plain', 'What it will do and what it won’t'],
+      [true, 'h-private', 'It stays with you'],
+      [true, 'h-maker', 'Who makes it'],
     ]);
     expect(headings(page('pt-PT'))).toEqual([
       [true, 'h-hard', 'Vê como fica num dia difícil'],
       [true, 'h-date', 'Experimenta com uma data'],
       [true, 'h-plain', 'O que vai fazer e o que não vai'],
+      [true, 'h-private', 'Fica contigo'],
+      [true, 'h-maker', 'Quem o faz'],
     ]);
     for (const language of LANGUAGES)
       expect([...page(language).matchAll(/href="#([^"]*)"/g)].map(([, id]) => id)).toEqual(['h-hard']);

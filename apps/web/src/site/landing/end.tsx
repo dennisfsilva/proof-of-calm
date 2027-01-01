@@ -1,7 +1,123 @@
+import { TextLink } from '@proofofcalm/ui/components/text-link';
 import type { ReactNode } from 'react';
+import { APP_OPENS } from '../../../lib/site/opening';
+import { type PageLanguage, pageLink } from '../../../lib/site/pages';
+import { siteTranslator } from '../../../lib/site-messages';
+import { WhatLeaves } from '../leaves';
+import { longDate } from '../long-date';
+import { OpeningDay } from '../opening-day';
+import { together } from '../page';
 import type { PartProps } from './hard-day';
+import { Part } from './part';
 
-/** What stays on the device, who makes it, and how the page ends (docs/UX.md §3): nothing of it is here yet. */
-export function Ending(_: PartProps): ReactNode {
-  return null;
+// How the landing page ends (docs/UX.md §3): what stays on the device and what leaves it, who makes the app, and, over
+// the whole width, the day it opens and what works before that day.
+
+/** What a part holds beside its heading. */
+const BESIDE =
+  'wrap-break-word px-pad pt-3.5 min-[56.25rem]:@min-[49rem]/page:pt-1.5 min-[56.25rem]:@min-[49rem]/page:pl-0';
+/** The first sentence of a part: what somebody takes from it who reads no further. */
+const LARGE =
+  'text-pretty font-serif text-[length:min(1.3125rem,10vw)] leading-[1.38] tracking-[-0.014em] min-[56.25rem]:text-[length:min(1.6875rem,10vw)] min-[56.25rem]:leading-[1.32]';
+
+function Topic({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="font-sans font-strong text-body tracking-normal print:break-after-avoid">{title}</h3>
+      <div className="mt-1 [&>p+p]:mt-2.5 [&>p]:text-pretty">{children}</div>
+    </div>
+  );
+}
+
+function Private({ language }: { language: PageLanguage }) {
+  const t = siteTranslator('landing', language);
+  return (
+    <Part id="h-private" title={t('private.title')}>
+      <div className={BESIDE}>
+        <p className={LARGE}>{t('private.p1')}</p>
+        <div className="mt-5 grid gap-4.5 min-[56.25rem]:@min-[49rem]/page:mt-7 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-12">
+          <Topic title={t('private.leaves')}>
+            <WhatLeaves page="landing" language={language} />
+          </Topic>
+          <Topic title={t('private.asks.title')}>
+            <p>{t('private.asks.text')}</p>
+          </Topic>
+        </div>
+      </div>
+    </Part>
+  );
+}
+
+function Maker({ language }: { language: PageLanguage }) {
+  const t = siteTranslator('landing', language);
+  const about = pageLink('about', language);
+  return (
+    <Part id="h-maker" title={t('maker.title')}>
+      <div className={BESIDE}>
+        <p className={LARGE}>{t('maker.p1')}</p>
+        <p className="mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead">{t('maker.p2')}</p>
+        {about && (
+          <p className="mt-3.5">
+            {/* Room at the sides makes a short word a target of 44 px in both directions. */}
+            <TextLink href={about} className="-mx-2 px-2">
+              {siteTranslator('site', language)('frame.about')}
+            </TextLink>
+          </p>
+        )}
+      </div>
+    </Part>
+  );
+}
+
+/** What already works: each page that is built, with what it is for. */
+function Works({ language }: { language: PageLanguage }) {
+  const t = siteTranslator('landing', language);
+  const site = siteTranslator('site', language);
+  return (
+    <>
+      <h2 className="mt-6 font-sans font-semibold text-[length:1rem] text-ink-2 leading-[1.4] tracking-normal print:break-after-avoid">
+        {t('end.works')}
+      </h2>
+      <ul className="mt-0.5 grid gap-2.5">
+        {(['keep', 'guide'] as const).map((name) => {
+          const href = pageLink(name, language);
+          return (
+            href && (
+              <li key={name} className="print:break-inside-avoid">
+                <TextLink href={href} className="text-[length:1.125rem]">
+                  {site(`frame.${name}`)}
+                </TextLink>
+                <p className="max-w-[32em] text-pretty">{t(`end.${name}`)}</p>
+              </li>
+            )
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+export function Ending({ language }: PartProps) {
+  const t = siteTranslator('landing', language);
+  return (
+    <>
+      <Private language={language} />
+      <Maker language={language} />
+      <div className="wrap-break-word mt-18 min-[56.25rem]:mt-28 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] print:mt-10 print:break-inside-avoid">
+        {/* The field of a strip with no purchase in it: the first shade, as pale. */}
+        <div className="flex min-h-44 items-end bg-age-0/26 px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0">
+          <p className="text-balance font-serif font-strong text-[length:min(2.125rem,(100cqi-2.5rem)/9.4)] leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/9.4)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/9.4)] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]">
+            {t.rich('end.say', { br: () => <br /> })}
+          </p>
+        </div>
+        <div className="px-pad min-[56.25rem]:@min-[49rem]/page:self-end min-[56.25rem]:@min-[49rem]/page:pb-6.5 min-[56.25rem]:@min-[49rem]/page:pl-12">
+          <p className="text-balance pt-5 pb-3.5 font-serif font-strong text-[length:min(1.375rem,(100cqi-2.5rem)/10)] leading-tight tracking-[-0.014em]">
+            {t.rich('first.opens', { date: longDate(language)(APP_OPENS), nw: together })}
+          </p>
+          <OpeningDay language={language} />
+          <Works language={language} />
+        </div>
+      </div>
+    </>
+  );
 }
