@@ -128,7 +128,7 @@ export function SiteFrame(props: SiteFrameProps) {
   );
   return (
     <div className="flex min-h-screen flex-col print:block print:min-h-0 min-[56.25rem]:[--pad:3.5rem] print:[--ink-2:var(--ink)] print:[--line:var(--line-2)]">
-      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:items-baseline-last print:gap-y-1 print:px-0 print:pt-0 print:pb-3.5">
+      <header className="relative flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:items-baseline-last print:gap-y-1 print:px-0 print:pt-0 print:pb-3.5">
         <a
           href={frontPage(language)}
           aria-current={page !== null && pageLink(page, language) === frontPage(language) ? 'page' : undefined}

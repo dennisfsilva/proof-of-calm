@@ -29,9 +29,15 @@ const RAISED = '2020-03-13';
  * The headline's size, for its longest line: a part of the window on a phone; beside the second column a part of what
  * is left of the page, which is `100cqi` without both sides, the column, its gap and 10 px of air (35.625rem). Larger
  * text leaves it no smaller than the lead.
+ *
+ * In English the p of one line stands over the b of the next wherever it takes three lines, so those stand further apart.
+ * The third line goes away on a page of 37.669rem in one column, or 42.169rem from 900 px, where its sides are wider, and
+ * of 63.136rem beside the second column, measured in Chromium and WebKit at every size of text; on paper, where the sheet
+ * is asked and not the page, the sides fall away. On a phone the margin over it gives that room back, so the strip keeps
+ * its height. The letters' boxes then reach over the links above, which the frame keeps on top.
  */
 const HEADLINE = {
-  en: 'text-[length:min(3.125rem,max(11vw,min(1.9rem,12vw)))] leading-[1.04] min-[56.25rem]:@min-[49rem]/page:text-[length:clamp(2.5rem,(100cqi-35.625rem)/11.5,5.25rem)] min-[56.25rem]:@min-[49rem]/page:leading-none',
+  en: 'text-[length:min(3.125rem,max(11vw,min(1.9rem,12vw)))] leading-[1.04] @max-[37.67rem]/page:-mt-[0.37em] @max-[37.67rem]/page:leading-[1.16] min-[56.25rem]:@max-[42.17rem]/page:leading-[1.16] min-[56.25rem]:@min-[49rem]/page:text-[length:clamp(2.5rem,(100cqi-35.625rem)/11.5,5.25rem)] min-[56.25rem]:@min-[49rem]/page:leading-[1.16] min-[56.25rem]:@min-[63.14rem]/page:leading-none print:max-[35.17rem]:leading-[1.16]',
   'pt-PT':
     'text-[length:min(3.75rem,max(13.2vw,min(1.9rem,12vw)))] leading-none min-[56.25rem]:@min-[49rem]/page:text-[length:clamp(2.75rem,(100cqi-35.625rem)/9,6rem)] min-[56.25rem]:@min-[49rem]/page:leading-[0.98]',
 };
@@ -81,7 +87,7 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
         <h1
           className={`${HEADLINE[language]} -ml-[0.03em] font-serif font-strong tracking-[-0.034em] min-[56.25rem]:pb-[0.22em]`}
         >
-          {t.rich('first.title', { br: () => <br /> })}
+          {t.rich('first.title', { br: () => <br />, nw: whole })}
         </h1>
         <div>
           <p className="mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-3.25">

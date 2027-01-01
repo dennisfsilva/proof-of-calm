@@ -44,6 +44,10 @@ describe('the landing page before the app opens', () => {
   it('opens with its title, one sentence, the way to a sample and the day the app opens', () => {
     const [en, pt] = LANGUAGES.map((language) => page(language));
     expect(each(en ?? '', 'h1')).toEqual(['Your crypto, purchase by purchase.']);
+    // Where its second line does not hold them all, the last words go to a third one together.
+    const last = (html = '') => /<h1\b.*?<br\/>(.*?)<\/h1>/s.exec(html)?.[1];
+    expect(last(en)).toBe('purchase <span class="inline-block">by purchase.</span>');
+    expect(last(pt)).toBe('compra <span class="inline-block">a compra.</span>');
     expect(each(pt ?? '', 'h1')).toEqual(['A tua cripto, compra a compra.']);
     expect(each(en ?? '', 'p').slice(0, 3)).toEqual([
       'A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.',
