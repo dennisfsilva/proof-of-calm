@@ -14,6 +14,8 @@ const PAGES = [
     later: '15 years, 2 months',
     weeks: ['€50', '€25', '€50'],
     names: ['Three weeks', 'Three years', 'Eleven years'],
+    // Where the three sentences, on Windows, take one line more or fewer by an age's width.
+    edges: [344, 1131, 1143, 1152, 1155, 1158],
   },
   {
     path: pageLink('landing', 'pt-PT'),
@@ -22,6 +24,7 @@ const PAGES = [
     later: '15 anos e 2 meses',
     weeks: ['50 €', '25 €', '50 €'],
     names: ['Três semanas', 'Três anos', 'Onze anos'],
+    edges: [333, 344, 1105, 1124, 1128, 1133],
   },
 ] as const satisfies readonly { path: ReturnType<typeof pageLink>; [key: string]: unknown }[];
 
@@ -53,7 +56,24 @@ const choose = (page: Page, name: string) =>
   page.locator('section[aria-labelledby="h-hard"] label').filter({ hasText: name }).click();
 const taken = (strips: Strips) => expect(strips.strip.locator('li > button').first()).toBeAttached();
 
-for (const { path, raised, before, later, weeks, names } of PAGES) {
+/** Every stripe of a strip read by turns: how far each moves the strip from where it stood at rest, and what is too wide. */
+const readAll = ({ strip }: Strips) =>
+  strip.evaluate((root) => {
+    const readout = root.parentElement?.querySelector<HTMLElement>('[data-readout]');
+    const lines = readout?.querySelector('[data-said]');
+    if (!readout || !lines) throw new Error('no readout');
+    const top = () => root.getBoundingClientRect().top - readout.getBoundingClientRect().top;
+    const start = top();
+    const [moves, over] = [new Set([0]), new Set<string>()];
+    for (const button of root.querySelectorAll('button')) {
+      button.focus({ preventScroll: true });
+      moves.add(Math.round(top() - start));
+      if (lines.scrollWidth > lines.clientWidth + 1) over.add(button.textContent ?? '');
+    }
+    return { moved: [...moves].toSorted((a, b) => a - b), wide: [...over] };
+  });
+
+for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
   if (path == null) throw new Error('the landing page has no address');
 
   test.describe(`${path} without a script`, () => {
@@ -247,20 +267,7 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
               await page.getByRole('radio', { name, exact: true }).evaluate((one: HTMLInputElement) => one.click());
             const strips = sample === null ? firstOf(page) : sampleOf(page, sample);
             await taken(strips);
-            const { moved, wide } = await strips.strip.evaluate((root) => {
-              const readout = root.parentElement?.querySelector<HTMLElement>('[data-readout]');
-              const lines = readout?.querySelector('[data-said]');
-              if (!readout || !lines) throw new Error('no readout');
-              const top = () => root.getBoundingClientRect().top - readout.getBoundingClientRect().top;
-              const start = top();
-              const [moves, over] = [new Set([0]), new Set<string>()];
-              for (const button of root.querySelectorAll('button')) {
-                button.focus({ preventScroll: true });
-                moves.add(Math.round(top() - start));
-                if (lines.scrollWidth > lines.clientWidth + 1) over.add(button.textContent ?? '');
-              }
-              return { moved: [...moves].toSorted((a, b) => a - b), wide: [...over] };
-            });
+            const { moved, wide } = await readAll(strips);
             const at = `${sample ?? 'the first strip'}, ${width} px with the text at ${size}`;
             expect(wide, `nothing sideways, ${at}`).toEqual([]);
             // With the text at twice its size on the narrowest windows one line may be added, once.
@@ -272,6 +279,26 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
           }
         }
     });
+
+  test(`${path}: on a page that was built ten months ago too, no stripe moves the first strip`, async ({ page }) => {
+    test.slow();
+    const html = await (await page.request.get(path)).text();
+    const built = /<meta name="build-date" content="([^"]+)"/.exec(html)?.[1];
+    if (!built) throw new Error('the page does not say when it was built');
+    const [year = 0, month = 0, day = 0] = built.split('-').map(Number);
+    await page.clock.setFixedTime(new Date(Date.UTC(year, month - 1 + 10, day, 12)));
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const first = firstOf(page);
+    await taken(first);
+    for (const width of [320, 390, 768, ...edges]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => document.dispatchEvent(new Event('pointerdown')));
+      await resting(first, 'before a stripe is read');
+      const { moved, wide } = await readAll(first);
+      expect({ moved, wide }, `${width} px`).toEqual({ moved: [0], wide: [] });
+    }
+  });
 
   test(`${path}: on a phone the age is smaller the longer it is`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

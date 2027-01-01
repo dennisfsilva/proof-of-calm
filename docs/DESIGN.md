@@ -698,9 +698,10 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it.
   That place, as the one on the first screen, holds the room of every stripe's words from the start (`Readout` and
-  `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The chart
-  answers no finger, and its words are those the server draws. In a browser that lacks `:has()` the buttons are
-  away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
+  `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
+  screen's holds the ages of the twelve months after the build too (`yearOfFills`), since they are counted to the reader's
+  day. The chart answers no finger, and its words are those the server draws. In a browser that lacks `:has()` the
+  buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
   read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
 - **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 308
   px high at the least, and 330 px on a page under 20.5 rem and from 900 px, so that one line and two have the same height

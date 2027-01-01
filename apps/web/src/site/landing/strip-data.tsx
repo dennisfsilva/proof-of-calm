@@ -1,7 +1,7 @@
 import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { stripeText } from '@proofofcalm/app/lib/worth';
-import { type CalendarDate, daysBetween, type Money, round, type Stripe } from '@proofofcalm/core';
+import { addMonthsClamped, type CalendarDate, daysBetween, type Money, round, type Stripe } from '@proofofcalm/core';
 import type { StripeWords } from '@proofofcalm/ui/lib/strip-words';
 import type { ReactNode } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
@@ -30,17 +30,20 @@ function wordsFor(language: PageLanguage) {
   return { t: appTranslator('worth', language), format: createFormatters(locales.numbers, locales.ui), locales };
 }
 
-/** The same four words that the script puts into a sentence. */
-export function stripeFill(stripe: Stripe, today: CalendarDate, language: PageLanguage): StripeFill {
+/** The same four words that the script puts into a sentence. Made once for a strip: Intl's parts are slow to build. */
+export function stripeFills(language: PageLanguage) {
   const { t, format } = wordsFor(language);
-  const { coin, date, paid, purchases } = stripe;
-  if (coin === null || paid === null || purchases.length > 1)
-    throw new Error(`the sample's stripe of ${date} is not one purchase with a cost`);
-  return {
-    coin: t('coin', { coin, ticker: coin }),
-    age: stripeText(t, format, stripe, today).age,
-    day: longDate(language)(date).replaceAll('\u00a0', ' '),
-    paid: format.money(paid, 'EUR'),
+  const dayOf = longDate(language);
+  return (stripe: Stripe, today: CalendarDate): StripeFill => {
+    const { coin, date, paid, purchases } = stripe;
+    if (coin === null || paid === null || purchases.length > 1)
+      throw new Error(`the sample's stripe of ${date} is not one purchase with a cost`);
+    return {
+      coin: t('coin', { coin, ticker: coin }),
+      age: stripeText(t, format, stripe, today).age,
+      day: dayOf(date).replaceAll('\u00a0', ' '),
+      paid: format.money(paid, 'EUR'),
+    };
   };
 }
 
@@ -172,6 +175,16 @@ export function widestFills(fills: readonly StripeFill[]): readonly StripeFill[]
       return at !== index && wider.every((by) => by >= 0) && (at < index || wider.some((by) => by > 0));
     });
   });
+}
+
+/**
+ * What the stripes say on `today` and in the twelve months after it, for a page that is read long after its build. An age
+ * changes once a month, so a day in each month finds every one.
+ */
+export function yearOfFills(stripes: readonly Stripe[], today: CalendarDate, language: PageLanguage) {
+  const fill = stripeFills(language);
+  const days = Array.from({ length: 13 }, (_, month) => addMonthsClamped(today, month));
+  return stripes.flatMap((stripe) => days.map((day) => fill(stripe, day)));
 }
 
 type ReadoutProps = {
