@@ -4,7 +4,7 @@ import { cspViolations, recordCspViolations, test } from './support';
 
 // "Try it with one date" on the landing page (docs/UX.md §3): the reader gives the day of a purchase and reads how old it
 // is. Here: the field in real browsers, what stands there without its script, on paper and after a reload, and that no
-// part under it moves. What each value is, and the wait between two digits: src/site/islands/landing-date.test.ts.
+// part under it moves. What each value is, and the wait for who is typing: src/site/islands/landing-date.test.ts.
 
 /** The reader's day, later than any build's, so no answer here depends on the day of the build. */
 const TODAY = '2035-06-01';
@@ -152,7 +152,7 @@ for (const { path, label, example, answers, none } of PAGES) {
     await expect(field).toHaveValue('2035-06-02');
   });
 
-  test(`${path}: a date typed digit by digit is answered when it is whole, and no sentence comes before`, async ({
+  test(`${path}: a date typed digit by digit is answered once, and no sentence comes before`, async ({
     page,
     browserName,
     hasTouch,
@@ -170,14 +170,22 @@ for (const { path, label, example, answers, none } of PAGES) {
       const count = () => told.push(answer?.dataset.bought ?? '');
       if (answer) new MutationObserver(count).observe(answer, { attributeFilter: ['data-bought'] });
     });
-    // The same in whatever order the browser writes a date.
+    // The same in whatever order the browser writes a date. The answer comes when no digit has come for a while.
     await field.focus();
     await field.pressSequentially('11112031', { delay: 60 });
     await expect(field).toHaveValue('2031-11-11');
     await expect(answer).toHaveAttribute('data-bought', '2031-11-11');
     const told = await page.evaluate(() => (window as unknown as { told: string[] }).told);
     expect(told, 'one answer, and no sentence').toEqual(['2031-11-11']);
-    // And a date left without its day is no date.
+    // Who clears a part first and then types hears of no missing date either.
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type('2033', { delay: 60 });
+    await expect(answer).toHaveAttribute('data-bought', '2033-11-11');
+    expect(await page.evaluate(() => (window as unknown as { told: string[] }).told)).toEqual([
+      '2031-11-11',
+      '2033-11-11',
+    ]);
+    // And a date left without its year is no date.
     await page.keyboard.press('Backspace');
     await expect(sentence).toHaveText(none['']);
   });
