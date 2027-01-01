@@ -99,6 +99,8 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
   test(`${path}: the first screen ends where the window does, and holds its picture where it cannot`, async ({
     page,
   }) => {
+    // WebKit takes some four seconds to draw the strip's purchases anew at each of the five sizes.
+    test.slow();
     await page.goto(path);
     await textAt(page, '100%');
     await page.evaluate(() => document.fonts.ready);
