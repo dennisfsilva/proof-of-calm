@@ -43,30 +43,34 @@ describe('watchPicture', () => {
     expect(redraw).toHaveBeenCalledTimes(2);
   });
 
-  it('asks for one when the dots per pixel change, each time, and leaves nothing listening', () => {
+  it('asks for one when the dots per pixel change and for paper, each time, and leaves nothing listening', () => {
     // As a browser answers: a query tells only when its own answer changes.
-    let ratio = 1;
-    const queries: { min: number; target: EventTarget }[] = [];
+    let now = { dots: 1, print: false };
+    const queries: { answer: (at: typeof now) => boolean; target: EventTarget }[] = [];
     vi.stubGlobal('matchMedia', (query: string) => {
       const target = new EventTarget();
-      queries.push({ min: Number(/^\(min-resolution: ([\d.]+)dppx\)$/.exec(query)?.[1]), target });
+      const [, min] = /^\(min-resolution: ([\d.]+)dppx\)$/.exec(query) ?? [];
+      if (min === undefined && query !== 'print') throw new Error(`a question no browser was asked before: ${query}`);
+      queries.push({ answer: ({ dots, print }) => (min === undefined ? print : dots >= Number(min)), target });
       return target;
     });
-    const move = (to: number) => {
-      const from = ratio;
-      ratio = to;
-      for (const { min, target } of queries) if (from >= min !== to >= min) target.dispatchEvent(new Event('change'));
+    const move = (to: Partial<typeof now>) => {
+      const from = now;
+      now = { ...now, ...to };
+      for (const { answer, target } of queries)
+        if (answer(from) !== answer(now)) target.dispatchEvent(new Event('change'));
     };
     const redraw = vi.fn();
     const end = watchPicture(document.body, redraw);
-    const calls = [2, 3, 2, 1, 1.25].map((to) => {
+    const callsAfter = (to: Partial<typeof now>) => {
       move(to);
       return redraw.mock.calls.length;
-    });
-    expect(calls).toEqual([1, 2, 3, 4, 4]);
+    };
+    expect([2, 3, 2, 1, 1.25].map((dots) => callsAfter({ dots }))).toEqual([1, 2, 3, 4, 4]);
+    expect([true, false].map((print) => callsAfter({ print }))).toEqual([5, 6]);
 
     end();
-    move(3);
-    expect(redraw).toHaveBeenCalledTimes(4);
+    move({ dots: 3, print: true });
+    expect(redraw).toHaveBeenCalledTimes(6);
   });
 });

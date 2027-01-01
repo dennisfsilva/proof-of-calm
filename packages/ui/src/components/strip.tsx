@@ -64,7 +64,7 @@ type StripProps = {
 /**
  * The purchases by name, unseen, over the picture and its years. Never one hidden pixel in a corner: WebKit would scroll
  * the strip out of sight. A link covers all of it until the script lays it over its own stripe, and may then reach past
- * the list, which `clip` cuts without a scroll to it.
+ * the list, which `clip` cuts without a scroll to it. The ring round the list is the screen's: Chromium would print it.
  */
 type ListProps = Pick<StripProps, 'stripes' | 'label' | 'plain'> & { years: boolean; resting: number };
 
@@ -79,7 +79,7 @@ function StripList({ stripes, label, plain, years, resting }: ListProps) {
       aria-label={label}
       hidden={stripes.length === 0}
       className={cn(
-        'absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid',
+        'absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] not-print:has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus not-print:has-focus-visible:outline-solid',
         LINKS,
         LIST_HEIGHTS[years ? 1 : 0],
       )}

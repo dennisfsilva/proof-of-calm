@@ -300,6 +300,44 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     }
   });
 
+  test(`${path}: the strips are drawn as wide as the sheet, and as wide as the screen after it`, async ({
+    page,
+    browserName,
+  }) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
+    test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const strips of [firstOf(page), sampleOf(page, 'threeYears')]) await taken(strips);
+    // Chromium asks the media questions again while the page is as wide as the sheet, and tells no observer of a size.
+    const widths = await page.evaluateHandle(() => {
+      const seen: { paper: boolean; strips: number[][] }[] = [];
+      const note = (paper: boolean) => {
+        const shown = [...document.querySelectorAll('[data-slot="strip"]')].filter((strip) => strip.clientWidth > 0);
+        const strips = shown.map((strip) => {
+          const { left, width } = strip.getBoundingClientRect();
+          const drawn = strip.querySelectorAll('[data-slot="strip-picture"] > svg > :not([data-slot])');
+          const end = Math.max(...Array.from(drawn, (stripe) => stripe.getBoundingClientRect().right));
+          return [Math.round(width), Math.round(end - left)];
+        });
+        seen.push({ paper, strips });
+      };
+      note(false);
+      matchMedia('print').addEventListener('change', ({ matches }) => note(matches));
+      return seen;
+    });
+    await page.pdf({ format: 'A4' });
+    await expect.poll(() => widths.evaluate((seen) => seen.map(({ paper }) => paper))).toEqual([false, true, false]);
+    const [before, paper, after] = await widths.jsonValue();
+    for (const { strips } of [before, paper, after].flatMap((one) => one ?? [])) {
+      expect(strips).toHaveLength(2);
+      for (const [width = 0, drawn = 0] of strips)
+        expect(Math.abs(drawn - width), `${drawn} of ${width} px`).toBeLessThan(2);
+    }
+    expect(paper?.strips).not.toEqual(before?.strips);
+    expect(after).toEqual(before);
+  });
+
   test(`${path}: on a phone the age is smaller the longer it is`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);

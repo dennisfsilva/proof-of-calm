@@ -564,9 +564,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   purchase is, a click is the browser's own, and the focus brings the strip into sight. The one Tab stop is at first the
   stripe that always stands taller, else the newest. A `plain` strip is for a page whose script comes later: its stripes
   are words, with no button and no Tab stop, until `scriptStrip` makes a button of each. The focus ring goes round the
-  whole list, 1 px outside, since ink on the darkest shades cannot be seen. On paper every link and button covers the whole
-  list, as before the script: laid out for the window they would reach past the sheet, and the whole page would be printed
-  smaller. In `packages/ui/src/lib`, `strip-layout.ts`,
+  whole list, 1 px outside, since ink on the darkest shades cannot be seen. On paper the picture is drawn for the sheet,
+  there is no ring, and every link and button covers the whole list, as before the script: laid out for the window they
+  would reach past the sheet, and the whole page would be printed smaller. In `packages/ui/src/lib`, `strip-layout.ts`,
   `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands, `strip-measure.ts` what the
   browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers (`docs/UX.md` §10). A page without
   React carries the markup that this component renders when the page is built, and can call `scriptStrip` of
@@ -701,8 +701,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
   screen's holds the ages of the twelve months after the build too (`yearOfFills`), since they are counted to the reader's
   day. The chart answers no finger, and its words are those the server draws. In a browser that lacks `:has()` the
-  buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
-  read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
+  buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone, and no
+  sheet parts the figure from the words around it. The closes are read when the page is built
+  (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
 - **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 308
   px high at the least, and 330 px on a page under 20.5 rem and from 900 px, so that one line and two have the same height
   (`LEAST` in `apps/web/src/site/landing/answer-lines.ts`), with the age on it in words and the ruler of its years at the foot. The

@@ -932,7 +932,7 @@ test.describe('the landing page’s plain parts and its end', () => {
       await expect(purchases.locator('> p')).toHaveCount(1);
     });
 
-    test(`${path}: on sheets of any height every heading is whole, and the six purchases stand under theirs`, async ({
+    test(`${path}: on sheets of any height headings, what a sample is worth and the six purchases stay whole`, async ({
       page,
       browserName,
     }) => {
@@ -952,6 +952,12 @@ test.describe('the landing page’s plain parts and its end', () => {
         expect(six.map(({ kind }) => kind)).toEqual(['H2', 'P', 'L', ...Array(6).fill('LI')]);
         const sheets = [...new Set(six.flatMap((part) => part.sheets))];
         if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
+        // Under the heading of the hard day two sentences, and then the three lines over the sample's strip.
+        const hard = parts.findIndex(({ kind }) => kind === 'H2');
+        const worth = parts.slice(hard + 3, hard + 6);
+        expect(worth.map(({ kind }) => kind)).toEqual(['P', 'P', 'P']);
+        const on = [...new Set(worth.flatMap((part) => part.sheets))];
+        if (on.length > 1) torn.push(`what the sample is worth on ${on.join(' and ')}, ${at}`);
       });
       expect(torn).toEqual([]);
     });
@@ -963,15 +969,20 @@ test.describe('the landing page’s plain parts and its end', () => {
       // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
       test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
       const first = page.locator('main > :has(h1)');
-      const sheetsFrom = async (width: number, format: string, read: boolean) => {
+      const sheetsFrom = async (width: number, format: string, reader: 'nobody' | 'a mouse' | 'the keys') => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         // What the script lays over each strip is as wide as the window, and a sheet is not.
         for (const strip of await page.locator('[data-slot="strip"]:has(+ template)').all())
           if (await strip.isVisible()) await expect(strip.locator('li > button').first()).toBeAttached();
-        if (read) {
-          // By a mouse: after the keys the focus stays, and its ring is printed as a part of its own.
+        if (reader === 'the keys') {
+          // The focus stays on the stripe, and a ring round it would be printed as a part of its own.
+          await first.locator('li > button').last().focus();
+          await page.keyboard.press('ArrowLeft');
+          await expect(first.locator('[data-said]')).toBeVisible();
+        }
+        if (reader === 'a mouse') {
           const list = await first.locator('[data-slot="strip-list"]').boundingBox();
           const [x, y, wide] = [list?.x ?? 0, list?.y ?? 0, list?.width ?? 0];
           await expect(async () => {
@@ -983,12 +994,10 @@ test.describe('the landing page’s plain parts and its end', () => {
         return printed(page, { format }, '0.4in');
       };
       for (const format of ['A4', 'Letter']) {
-        const narrow = await sheetsFrom(390, format, false);
+        const narrow = await sheetsFrom(390, format, 'nobody');
         expect(Math.max(...narrow.flatMap(({ sheets }) => sheets)), format).toBeGreaterThan(1);
-        for (const read of [false, true])
-          expect(await sheetsFrom(1280, format, read), `${format}, ${read ? 'a stripe is read' : 'at rest'}`).toEqual(
-            narrow,
-          );
+        for (const reader of ['nobody', 'a mouse', 'the keys'] as const)
+          expect(await sheetsFrom(1280, format, reader), `${format}, read by ${reader}`).toEqual(narrow);
       }
     });
 
