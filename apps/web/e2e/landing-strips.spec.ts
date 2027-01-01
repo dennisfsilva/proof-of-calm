@@ -1,0 +1,289 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { pageLink } from '../lib/site/pages';
+import { test } from './support';
+
+// The strips of the landing page (docs/UX.md §3 and §10): a list of words until the page's script has drawn them, and
+// from then on read by a finger, a mouse and the keys, in the place of the text over them. What each stripe says is
+// held by src/site/landing/strip-data.test.ts.
+
+const PAGES = [
+  {
+    path: pageLink('landing', 'en'),
+    raised: /^Bitcoin, held for .*\. Bought 13\sMarch\s2020 for €1,000\.00\.$/,
+    before: /^This one is .* old\.$/,
+    later: '15 years, 2 months',
+    weeks: ['€50', '€25', '€50'],
+    names: ['Three weeks', 'Three years', 'Eleven years'],
+  },
+  {
+    path: pageLink('landing', 'pt-PT'),
+    raised: /^Bitcoin, contigo há .*\. Compra de 13\sde\smarço\sde\s2020, por 1000,00\s€\.$/,
+    before: /^Esta tem .*\.$/,
+    later: '15 anos e 2 meses',
+    weeks: ['50 €', '25 €', '50 €'],
+    names: ['Três semanas', 'Três anos', 'Onze anos'],
+  },
+] as const satisfies readonly { path: ReturnType<typeof pageLink>; [key: string]: unknown }[];
+
+type Strips = { readonly strip: Locator; readonly place: Locator };
+const firstOf = (page: Page): Strips => partsIn(page.locator('main > :has(h1)'));
+const sampleOf = (page: Page, name: string): Strips => partsIn(page.locator(`div[data-sample="${name}"]`));
+const partsIn = (within: Locator): Strips => ({
+  strip: within.locator('[data-slot="strip"]'),
+  place: within.locator('[data-readout]'),
+});
+const rest = ({ place }: Strips) => place.locator('[data-rest]');
+const said = ({ place }: Strips) => place.locator('[data-said]');
+const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+
+const resting = async (strips: Strips, why: string) => {
+  await expect(rest(strips), why).toBeVisible();
+  await expect(said(strips), why).toBeHidden();
+};
+const reading = async (strips: Strips, why: string) => {
+  await expect(said(strips), why).toBeVisible();
+  await expect(rest(strips), why).toBeHidden();
+};
+/** The name of the stripe that the readout speaks of, in the three lines of a sample. */
+const wordsRead = async ({ place }: Strips) => {
+  const [name = '', age = '', bought = ''] = await place.locator('[data-said] [data-line]').allTextContents();
+  return plain(`${name} ${age}. ${bought}`);
+};
+const choose = (page: Page, name: string) =>
+  page.locator('section[aria-labelledby="h-hard"] label').filter({ hasText: name }).click();
+const taken = (strips: Strips) => expect(strips.strip.locator('li > button').first()).toBeAttached();
+
+for (const { path, raised, before, later, weeks, names } of PAGES) {
+  if (path == null) throw new Error('the landing page has no address');
+
+  test.describe(`${path} without a script`, () => {
+    test.use({ javaScriptEnabled: false });
+    test('names every purchase in a list, with no button, no stop of the Tab key and one text', async ({ page }) => {
+      await page.goto(path);
+      for (const strips of [firstOf(page), sampleOf(page, 'threeYears')]) {
+        await expect(strips.strip.getByRole('list')).toHaveCount(1);
+        expect(await strips.strip.getByRole('listitem').count()).toBeGreaterThan(20);
+        await expect(strips.strip.locator('button, a, [tabindex]')).toHaveCount(0);
+        await resting(strips, 'the text at rest stands alone');
+        expect(await said(strips).evaluate((one) => getComputedStyle(one).display)).toBe('none');
+      }
+      await expect(firstOf(page).strip.getByRole('listitem').filter({ hasText: raised })).toHaveCount(1);
+    });
+  });
+
+  test(`${path}: the script takes the strips over and moves nothing outside them`, async ({ page }) => {
+    // A clock behind the build: the page's day is the build's, so no age changes either.
+    await page.clock.setFixedTime(new Date('2019-06-01T12:00:00Z'));
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/assets/islands/landing-*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    // The page is loaded only once its script is.
+    await page.goto(path, { waitUntil: 'commit' });
+    await page.locator('[data-slot="foot"], footer').last().waitFor();
+    // Not `fonts.ready`, which waits in WebKit for a page that has loaded.
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+    const places = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('main *')]
+          .filter((one) => !one.closest('[data-slot="strip-list"], [data-slot="strip"] svg, template'))
+          .filter((one) => !one.closest('.is-one'))
+          .map((one) => {
+            const { left, top, width, height } = one.getBoundingClientRect();
+            return `${one.tagName} ${[left, top + window.scrollY, width, height].map(Math.round).join(' ')}`;
+          }),
+      );
+    const first = firstOf(page);
+    await expect(first.strip.locator('button')).toHaveCount(0);
+    const was = await places();
+    release();
+    await taken(first);
+    await taken(sampleOf(page, 'threeYears'));
+    expect(await places()).toEqual(was);
+    // One stop of the Tab key in each, and the first one's is the purchase that stands up.
+    await expect(first.strip.locator('[tabindex="0"]')).toHaveCount(1);
+    expect(plain(await first.strip.locator('[tabindex="0"]').textContent())).toMatch(raised);
+  });
+
+  test(`${path}: the first strip's names are counted to the reader's day`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2035-06-01T12:00:00Z'));
+    await page.goto(path);
+    const first = firstOf(page);
+    await taken(first);
+    await expect(first.strip.locator('[tabindex="0"]')).toContainText(later);
+  });
+
+  test(`${path}: a mouse reads the stripe under it, and leaves the text as it was`, async ({ page }) => {
+    await page.goto(path);
+    const first = firstOf(page);
+    await taken(first);
+    await first.strip.scrollIntoViewIfNeeded();
+    // Its picture is uncovered from the left, and answers where it can be seen.
+    await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
+    const was = await rest(first).innerHTML();
+    const list = first.strip.locator('[data-slot="strip-list"]');
+    const { x = 0, y = 0, width = 0 } = (await list.boundingBox()) ?? {};
+    const spoken = new Set<string>();
+    for (const part of [0.3, 0.6, 0.97]) {
+      await page.mouse.move(x + width * part, y + 40);
+      await reading(first, `at ${part} of the strip`);
+      const name = plain(await first.strip.locator('button[data-over]').textContent());
+      const [, age = '', bought = ''] = (await said(first).locator('div > *').allTextContents()).map(plain);
+      expect(age).toMatch(before);
+      const held = plain(await said(first).locator('[data-fill="age"]').textContent());
+      const day = plain(await said(first).locator('[data-fill="day"]').textContent());
+      expect(name).toContain(held);
+      expect(name).toContain(day);
+      expect(bought).toContain(day);
+      spoken.add(name);
+    }
+    expect(spoken.size).toBe(3);
+    await page.mouse.move(x + width / 2, 1);
+    await resting(first, 'once the mouse has left');
+    expect(await rest(first).innerHTML()).toBe(was);
+  });
+
+  test(`${path}: the keys walk a sample's stripes, and Escape, paper and another sample end it`, async ({ page }) => {
+    await page.goto(path);
+    const sample = sampleOf(page, 'threeYears');
+    await taken(sample);
+    const buttons = sample.strip.locator('button');
+    const count = await buttons.count();
+    const nameOf = async (at: number) => plain(await buttons.nth(at).textContent());
+    await expect(buttons.nth(count - 1)).toHaveAttribute('tabindex', '0');
+    await buttons.nth(count - 1).focus();
+    await reading(sample, 'the newest has the focus');
+    expect(await wordsRead(sample)).toBe(await nameOf(count - 1));
+    await page.keyboard.press('ArrowLeft');
+    await expect(buttons.nth(count - 2)).toBeFocused();
+    expect(await wordsRead(sample)).toBe(await nameOf(count - 2));
+    await page.keyboard.press('Escape');
+    await resting(sample, 'after Escape');
+
+    await page.keyboard.press('Home');
+    expect(await wordsRead(sample)).toBe(await nameOf(0));
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    await resting(sample, 'on paper');
+
+    await page.keyboard.press('ArrowRight');
+    await reading(sample, 'a key again');
+    // Changed without a press or a focus, as by a script or a voice.
+    await page.getByRole('radio', { name: names[2], exact: true }).evaluate((one: HTMLInputElement) => one.click());
+    await expect(sampleOf(page, 'elevenYears').place).toBeVisible();
+    await page.getByRole('radio', { name: names[1], exact: true }).evaluate((one: HTMLInputElement) => one.click());
+    await resting(sample, 'after another sample');
+  });
+
+  test(`${path}: a finger chooses a stripe, and a press elsewhere puts it down`, async ({ page, hasTouch }) => {
+    await page.goto(path);
+    const first = firstOf(page);
+    await taken(first);
+    const list = first.strip.locator('[data-slot="strip-list"]');
+    await list.scrollIntoViewIfNeeded();
+    await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
+    const { x = 0, y = 0, width = 0 } = (await list.boundingBox()) ?? {};
+    /** A touch of the screen, or the events of one where the window has none. */
+    const tap = (at: number, down: number) =>
+      hasTouch
+        ? page.touchscreen.tap(at, down)
+        : page.evaluate(
+            ([clientX = 0, clientY = 0]) => {
+              const touch = { clientX, clientY, pointerType: 'touch', bubbles: true };
+              const target = document.elementFromPoint(clientX, clientY);
+              for (const type of ['pointerdown', 'pointerup']) target?.dispatchEvent(new PointerEvent(type, touch));
+            },
+            [at, down],
+          );
+    await tap(x + width * 0.3, y + 40);
+    await reading(first, 'after a tap');
+    const one = plain(await said(first).textContent());
+    await tap(x + width * 0.7, y + 40);
+    await expect.poll(async () => plain(await said(first).textContent())).not.toBe(one);
+    await reading(first, 'after the next tap');
+    await tap(x + width / 2, y - 40);
+    await resting(first, 'after a tap elsewhere');
+  });
+
+  for (const { widths, sizes } of [
+    { widths: [300, 320], sizes: ['100%', '200%'] },
+    { widths: [340, 360], sizes: ['125%', '200%'] },
+    { widths: [430, 768], sizes: ['100%', '200%'] },
+    { widths: [900, 1440], sizes: ['125%', '150%'] },
+  ])
+    test(`${path}: no stripe says more than the room over its strip holds at ${widths.join(' and ')} px`, async ({
+      page,
+    }) => {
+      // Every stripe of the four strips, each time.
+      test.slow();
+      for (const width of widths)
+        for (const size of sizes) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.goto(path);
+          // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
+          await page.evaluate((fontSize) => {
+            document.documentElement.style.fontSize = fontSize;
+            for (const one of document.querySelectorAll<HTMLElement>('[data-readout]'))
+              one.style.letterSpacing = '0.5px';
+          }, size);
+          await page.evaluate(() => document.fonts.ready);
+          for (const [name, sample] of [
+            [null, null],
+            [names[0], 'weeks'],
+            [names[1], 'threeYears'],
+            [names[2], 'elevenYears'],
+          ] as const) {
+            if (name !== null)
+              await page.getByRole('radio', { name, exact: true }).evaluate((one: HTMLInputElement) => one.click());
+            const strips = sample === null ? firstOf(page) : sampleOf(page, sample);
+            await taken(strips);
+            const { moved, wide } = await strips.strip.evaluate((root) => {
+              const readout = root.parentElement?.querySelector<HTMLElement>('[data-readout]');
+              const lines = readout?.querySelector('[data-said]');
+              if (!readout || !lines) throw new Error('no readout');
+              const top = () => root.getBoundingClientRect().top - readout.getBoundingClientRect().top;
+              const start = top();
+              const [moves, over] = [new Set([0]), new Set<string>()];
+              for (const button of root.querySelectorAll('button')) {
+                button.focus({ preventScroll: true });
+                moves.add(Math.round(top() - start));
+                if (lines.scrollWidth > lines.clientWidth + 1) over.add(button.textContent ?? '');
+              }
+              return { moved: [...moves].toSorted((a, b) => a - b), wide: [...over] };
+            });
+            const at = `${sample ?? 'the first strip'}, ${width} px with the text at ${size}`;
+            expect(wide, `nothing sideways, ${at}`).toEqual([]);
+            // With the text at twice its size on the narrowest windows one line may be added, once.
+            const line = sample === null ? 44 : 56;
+            if (width < 360 && size === '200%') {
+              expect(moved.length, `one move at most, ${at}`).toBeLessThanOrEqual(2);
+              expect(moved.at(-1), `of one line, ${at}`).toBeLessThanOrEqual(line + 1);
+            } else expect(moved, `nothing moves, ${at}`).toEqual([0]);
+          }
+        }
+    });
+
+  test(`${path}: the three stripes of three weeks keep their words with larger text`, async ({ page }) => {
+    for (const { width, size, said } of [
+      { width: 390, size: '100%', said: weeks },
+      // The stripe of the smaller purchase has no room for a word of this size in such a window.
+      { width: 390, size: '200%', said: [weeks[0], weeks[2]] },
+      { width: 1280, size: '200%', said: weeks },
+    ]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
+      await choose(page, names[0]);
+      const { strip } = sampleOf(page, 'weeks');
+      await expect(strip.locator('li > button')).toHaveCount(3);
+      const sums = strip.locator('svg text').filter({ hasText: /€/ });
+      const at = `${width} px with the text at ${size}`;
+      await expect.poll(async () => (await sums.allTextContents()).map(plain), at).toEqual([...said]);
+    }
+  });
+}

@@ -1,6 +1,6 @@
 import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
-import { type StripeText, stripeText } from '@proofofcalm/app/lib/worth';
+import { stripeText } from '@proofofcalm/app/lib/worth';
 import { type CalendarDate, daysBetween, type Money, round, type Stripe } from '@proofofcalm/core';
 import type { StripeWords } from '@proofofcalm/ui/lib/strip-words';
 import type { ReactNode } from 'react';
@@ -79,10 +79,10 @@ export const SaidLines = ({ language, fill }: { language: PageLanguage; fill: St
       <div data-line="name" className="text-lead leading-6.5">
         {name}
       </div>
-      {/* As high as the figure it stands in for, and as large as leaves "10 years, 11 months" on its line. */}
+      {/* As high as the figure it stands in for, and as large as its letters leave it on one line: 19 at the most. */}
       <div
         data-line="age"
-        className="-ml-[0.03em] whitespace-nowrap font-serif font-strong text-[length:min(2.625rem,9.6cqi)] lining-nums leading-[calc(min(var(--type-figure),19.6cqi)*var(--type-figure-leading))] tracking-[-0.024em] min-[56.25rem]:text-[length:min(3.75rem,9.6cqi)]"
+        className="-ml-[0.03em] whitespace-nowrap font-serif font-strong text-[length:min(2.625rem,18cqi,182cqi/var(--letters,19))] lining-nums leading-[calc(min(var(--type-figure),19.6cqi)*var(--type-figure-leading))] tracking-[-0.024em] min-[56.25rem]:text-[length:min(3.75rem,18cqi,182cqi/var(--letters,19))]"
       >
         {age}
       </div>
@@ -152,24 +152,26 @@ export function StripData({ stripes, today, language, raised, words }: StripData
   );
 }
 
-/** Letter widths in hundredths of the text's size, near enough to tell which of two sentences is wider. */
-const NARROW = { width: 29, letters: new Set(" \u00a0.,'’ijlIftr") };
+/** Letter widths in hundredths of the text's size, near enough to tell which of two words is wider. */
+const NARROW = { width: 29, letters: new Set(" \u00a0.,'’1ijlIftr") };
 const WIDE = { width: 84, letters: new Set('mwMW€') };
-const widthOf = ({ aloud }: StripeText): number =>
-  [...aloud].reduce((sum, letter) => sum + ([NARROW, WIDE].find(({ letters }) => letters.has(letter))?.width ?? 55), 0);
+const widthOf = (text: string): number =>
+  [...text].reduce((sum, letter) => sum + ([NARROW, WIDE].find(({ letters }) => letters.has(letter))?.width ?? 55), 0);
 
-/** The texts whose room is enough for all: the three widest, and the longest, each once. */
-export function widestTexts(texts: readonly StripeText[]): readonly StripeText[] {
-  const different = [...new Map(texts.map((text) => [text.aloud, text])).values()];
-  const by = (size: (text: StripeText) => number) => different.toSorted((a, b) => size(b) - size(a));
-  return [...new Set([...by(widthOf).slice(0, 3), ...by(({ aloud }) => aloud.length).slice(0, 1)])];
-}
-
-/** The stripes that say the widest texts. */
-export function widestStripes(stripes: readonly Stripe[], today: CalendarDate, language: PageLanguage) {
-  const { t, format } = wordsFor(language);
-  const texts = stripes.map((stripe) => stripeText(t, format, stripe, today));
-  return widestTexts(texts).flatMap((text) => stripes[texts.indexOf(text)] ?? []);
+/**
+ * The stripes whose room holds every other: each but those that another is as wide as in every place. A sentence of wider
+ * words never breaks into fewer lines, so what is left out needs no more; the widest sentence alone does not hold them all.
+ */
+export function widestFills(fills: readonly StripeFill[]): readonly StripeFill[] {
+  const sizes = fills.map(({ coin, age, day, paid }) => [coin, age, day, paid].map(widthOf));
+  return fills.filter((_, index) => {
+    const size = sizes[index] ?? [];
+    return !sizes.some((other, at) => {
+      const wider = size.map((width, place) => (other[place] ?? 0) - width);
+      // Of several that are as wide as each other the first stays.
+      return at !== index && wider.every((by) => by >= 0) && (at < index || wider.some((by) => by > 0));
+    });
+  });
 }
 
 type ReadoutProps = {

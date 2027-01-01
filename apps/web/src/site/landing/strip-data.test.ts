@@ -2,7 +2,7 @@
 import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { SAMPLE_DAY, samplePurchases } from '@proofofcalm/app/lib/sample';
-import { type StripeText, stripeText, stripeWords } from '@proofofcalm/app/lib/worth';
+import { stripeText, stripeWords } from '@proofofcalm/app/lib/worth';
 import { ageOn, type CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -12,7 +12,7 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import { readStripData } from '../islands/landing-strips';
 import { readAgeWords } from '../islands/landing-today';
 import { AgeWords } from './age-words';
-import { StripData, widestTexts } from './strip-data';
+import { StripData, widestFills } from './strip-data';
 
 // What the page gives its script about a strip (docs/UX.md §3): every purchase in one attribute and the app's sentences
 // around it. What the script says of a stripe is compared with what the app's own functions say.
@@ -102,17 +102,31 @@ describe('the data of a strip', () => {
   });
 });
 
-describe('the widest texts', () => {
-  const text = (aloud: string): StripeText => ({ name: '', age: '', bought: '', aloud });
+describe('the words that hold the room', () => {
+  const fill = (coin: string, age: string, day: string, paid: string) => ({ coin, age, day, paid });
 
-  it('are the three widest by their letters, and the longest', () => {
-    const [wide, wider, widest, longest, short] = ['mmmmmm', 'mmmmmmm', 'mmmmmmmm', 'iiiiiiiiiiii', 'ii'].map(text);
-    const all = [short, wide, longest, widest, wider] as StripeText[];
-    expect(widestTexts(all)).toEqual([widest, wider, wide, longest]);
+  // Where a line breaks depends on each word, so the widest sentence of the strip is not enough.
+  it('are those of each stripe that no other is as wide as in every place', () => {
+    const march = fill('Bitcoin', '6 years', '13 March 2020', '€1,000.00');
+    const september = fill('Ether', '10 years, 10 months', '28 September 2022', '€50.00');
+    const may = fill('Ether', '9 years', '28 May 2022', '€50.00');
+    expect(widestFills([may, march, september])).toEqual([march, september]);
+    expect(widestFills([september, may, march])).toEqual([september, march]);
   });
 
-  it('are each there once', () => {
-    const [one, two] = [text('mmmm'), text('ii')];
-    expect(widestTexts([two, one, text('mmmm')])).toEqual([one, two]);
+  it('are there once when several are as wide', () => {
+    const [one, two] = [
+      fill('Ether', '9 years', '28 May 2022', '€50.00'),
+      fill('Ether', '8 years', '26 May 2023', '€75.00'),
+    ];
+    expect(widestFills([one, two, one])).toEqual([one]);
+  });
+
+  it('are measured by their letters, and a 1 is narrow', () => {
+    const [narrow, wide] = [
+      fill('illi', '11 days', '11 May 2021', '€1.11'),
+      fill('mmm', '20 days', '20 May 2022', '€2.00'),
+    ];
+    expect(widestFills([narrow, wide])).toEqual([wide]);
   });
 });

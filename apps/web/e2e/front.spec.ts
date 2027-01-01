@@ -124,15 +124,15 @@ for (const { path, language, title, description, list, ends, later, answers } of
   });
 
   // The page's day is the later of the build's and the reader's, so neither clock here depends on the day of the build.
-  test(`${path}: the ages in the first screen and of the six purchases move together to the reader's day, and nothing else but the answer does`, async ({
+  test(`${path}: the ages in the first screen and of the six purchases move together to the reader's day, and nothing else but the answer and the names in the strip does`, async ({
     page,
   }) => {
     const ages = page.locator('[data-since]');
-    /** Every word of the page but the ages that are counted and the answer to one date, which has a test of its own. */
+    /** Every word of the page but the ages that are counted, and the answer to one date and the strip's names, which have tests of their own. */
     const rest = () =>
       page.locator('main').evaluate((main) => {
         const copy = main.cloneNode(true) as HTMLElement;
-        for (const age of copy.querySelectorAll('[data-since], [data-bought]')) age.remove();
+        for (const age of copy.querySelectorAll('[data-since], [data-bought], [data-slot="strip-list"]')) age.remove();
         return copy.textContent;
       });
     const html = await (await page.request.get(path)).text();
@@ -462,7 +462,7 @@ test.describe('the samples on a hard day', () => {
                 .evaluate((one: HTMLInputElement) => one.click());
               const at = `${name}, ${width} px with the text at ${size}`;
               expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
-              const standing = '[data-sample] > .\\@container > p';
+              const standing = 'div[data-sample] [data-rest] > p';
               expect(await room(page, standing, 'body'), `the figure at ${at}`).toBeGreaterThanOrEqual(6);
               if (name !== names[0])
                 expect(

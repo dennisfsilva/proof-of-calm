@@ -25,6 +25,9 @@ export function startReadout(place: HTMLElement): (said: Said | null) => void {
         line.replaceChildren(...(words?.childNodes ?? []));
       }
       fillPlaces(reading, said.fill);
+      // A line that never breaks takes its size from how long it is.
+      for (const line of reading.querySelectorAll<HTMLElement>('[data-line]'))
+        line.style.setProperty('--letters', String(line.textContent?.length));
     }
     rest.classList.toggle('invisible', said !== null);
     reading.classList.toggle('invisible', said === null);

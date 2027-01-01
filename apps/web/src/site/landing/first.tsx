@@ -15,7 +15,7 @@ import { longDate } from '../long-date';
 import { unbroken } from '../long-text';
 import { together, whole } from '../page';
 import { AgeWords } from './age-words';
-import { places, Readout, StripData, type StripeFill, sentence, stripeFill, widestStripes } from './strip-data';
+import { places, Readout, StripData, type StripeFill, sentence, stripeFill, widestFills } from './strip-data';
 
 // The first screen of the landing page (docs/UX.md §3): what it is, one button, and eleven years of a sample's purchases
 // to the end of the window, one of them raised and spoken of. Every age is counted to the day of the build, and the
@@ -118,9 +118,9 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
               </span>
             </p>
           }
-          said={widestStripes(stripes, today, language).map((stripe) => (
-            <div key={stripe.id} className={SENTENCES}>
-              <SaidOfOne language={language} fill={stripeFill(stripe, today, language)} />
+          said={widestFills(stripes.map((stripe) => stripeFill(stripe, today, language))).map((fill) => (
+            <div key={Object.values(fill).join()} className={SENTENCES}>
+              <SaidOfOne language={language} fill={fill} />
             </div>
           ))}
         />
