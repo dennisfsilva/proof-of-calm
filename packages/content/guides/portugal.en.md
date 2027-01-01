@@ -22,8 +22,8 @@ This explains the law in general. Your own case is for a certified accountant (c
 
 ## The 365 days <!-- #g-days -->
 
-In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.
-<!-- T1.q1 -->
+In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted.
+<!-- T1.q1, T1.q3 -->
 
 > «São excluídos os ganhos obtidos, bem como as perdas incorridas, […] detidos por um período igual ou superior a 365 dias.»
 <!-- T1.q1 (the law's own words, in Portuguese in both languages) -->

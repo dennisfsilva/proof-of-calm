@@ -92,7 +92,7 @@ its order or its look, but for one shade.
 
 | Where | Now | Why |
 |---|---|---|
-| Portugal's rule in one sentence | "In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted." «Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.» | "No longer count" could be read as good news |
+| Portugal's rule in one sentence | "In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted." «Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.» | The old words, "no longer count", could be read as good news. On 1 January 2027 "under some conditions" «com algumas condições» was added, because without it the sentence is not true for every sale (`docs/LEGAL.md` §4) |
 | "Conditions and source" | Short paragraphs, each with its number in the law: both sides of the sale, and countries with an agreement on tax information as well; an untaxed sale is still declared; which tokens are outside the rule; what losing tax residence does; and the two things the articles do not say, about a wallet of one's own and about a swap | The text of the law (`docs/LEGAL.md` §4) |
 | "What leaves this device" «O que sai deste dispositivo», on the landing page and on About; before, "What travels" | Three things: the question for the price of the coins, the internet address, and the counts of opened pages and of devices a day. Then a link to the privacy notice for the whole list | What is said about privacy has to be complete |
 | The risk, in the foot and on About | "almost all its value", before "most of its value" | Ether lost 94 % in 2018, and the Portuguese already said «quase todo» |
@@ -585,8 +585,7 @@ M4), and the sessions build from it. Three points and four decisions had been se
    crypto …" «Em Portugal, com algumas condições, os ganhos com cripto …». The rule holds when both sides of the sale are
    tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information with it.
    That stands one tap away, and without the new words the sentence is not true when the other side of the sale is in any
-   other country. `docs/LEGAL.md` §4 owns the sentence, and a change of its own brings the words there and wherever it is
-   copied.
+   other country. `docs/LEGAL.md` §4 owns the sentence and has the words, as the drawing does.
 3. **Coins given away or lost** get a quiet choice in the sale's form, "I gave it away or lost it", with no amount. The
    record keeps which of the two it was, and the exports say it, because some countries tax whoever gives crypto away and
    others do not (`docs/JURISDICTIONS.md` §7). It is not drawn yet: it is drawn this way and shown to the owner before it

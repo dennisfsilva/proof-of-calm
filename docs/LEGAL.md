@@ -184,9 +184,10 @@ source and the day it was checked. The words belong in the country's profile. Po
 (`packages/content/jurisdictions/pt.json`, reviewed on 5 November 2026) does not name the agreements to exchange tax
 information yet, and the build brings it in line with these.
 
-The sentence: "In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be
-deducted." «Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se
-podem abater.»
+The sentence: "In Portugal, under some conditions, a gain on crypto held for 365 days or more is not taxed, and a loss
+on it cannot be deducted." «Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não
+pagam IRS, e as perdas também não se podem abater.» It says that there are conditions, because without them it is not
+true when the other side of the sale is a tax resident of any country the rule leaves out.
 
 Behind "Conditions and source", a short paragraph each:
 

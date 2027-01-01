@@ -22,8 +22,8 @@ Isto explica a lei em geral. Um caso concreto é com um contabilista certificado
 
 ## Os 365 dias <!-- #g-days -->
 
-Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.
-<!-- T1.q1 -->
+Em Portugal, com algumas condições, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater.
+<!-- T1.q1, T1.q3 -->
 
 > «São excluídos os ganhos obtidos, bem como as perdas incorridas, […] detidos por um período igual ou superior a 365 dias.»
 <!-- T1.q1 (the law's own words, in Portuguese in both languages) -->
