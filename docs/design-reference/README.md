@@ -606,7 +606,7 @@ Four things were decided while drawing. To change one, say its letter and what s
 - The email address under "Missing a coin?", a blank (ADR-0052).
 - The sentence of Portugal's rule: point 2 of what the owner is asked for.
 - The bar of the early version. No early version opens to people. Somebody who finds `/app` before the switch, planned for
-  the week of 22 March 2027, types into a record that the finished app does not open. Only a backup saved before the
+  the second half of February 2027, types into a record that the finished app does not open. Only a backup saved before the
   switch carries it over (ADR-0071 items 6 and 7, Consequences).
 - A network fee, two cases that are not drawn (ADR-0072 item 14). When an earlier sale took part of the purchase, only what
   was left passes on: "What was left of its cost, €12.00, now counts in …". When no purchase can take it: "What was left of
