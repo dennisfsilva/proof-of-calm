@@ -536,11 +536,11 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   our own, the same in every browser: 20 px, 28 px with text at 200 %, in the ink of the text, also while the field is
   empty or has the focus. It is a picture, hidden from a screen reader, and presses go through it. Chromium's own
   button keeps its place under it, its press and its Tab stop, and has no picture; Firefox's lies covered. The words
-  and the mark share a line where it holds both, and where it does not the mark gives its place to the words: their
-  own width decides, and no width of the window. At the usual text size every day has room beside the mark from a page
-  of 300 px on. The words wrap and the box grows with them. With text at 200 % and two fields side by side on a phone,
-  a long month is wider than its place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in
-  a cell of 162 px or more.
+  and the calendar share a line where it holds both, and where it does not the calendar gives its place to the words:
+  their own width decides, and no width of the window. While the words are away under the focus, it is always there. At
+  the usual text size every day has room beside the calendar from a page of 300 px on. The words wrap and the box grows
+  with them. With text at 200 % and two fields side by side on a phone, a long month is wider than its place, so there
+  the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 - **Strip**: the purchases still held, one stripe each, the oldest at the left, with the `line` that explains it. Above
   400 purchases a stripe is a month (`docs/DOMAIN.md` §3.16): its name says the month and how many purchases, and it
