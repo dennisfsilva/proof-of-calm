@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-import { pageLink } from '../lib/site/pages';
+import { frontPage, pageLink } from '../lib/site/pages';
 import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
@@ -23,7 +23,9 @@ const ABOUT = { en: '/en/about', pt: '/pt/sobre' };
 const ANSWERS = ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'];
 const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
 const GUIDE = [guide('en'), guide('pt-PT')].flat();
+const LANDING = (['en', 'pt-PT'] as const).flatMap((language) => pageLink('landing', language) ?? []);
 const PAGES = [
+  ...LANDING,
   ...WRONG,
   ...LEGAL_PAGES,
   PRICING.en,
@@ -54,19 +56,19 @@ const NOTHING_EN = {
   lang: 'en',
   title: 'Nothing here',
   ways: 'Where to go next',
-  next: [KEEP.en, guide('en'), '/'].flat(),
+  next: [KEEP.en, guide('en'), frontPage('en')].flat(),
 };
 const NOTHING_PT = {
   lang: 'pt-PT',
   title: 'Aqui não há nada',
   ways: 'Por onde seguir',
-  next: [KEEP.pt, guide('pt-PT'), '/pt/record'].flat(),
+  next: [KEEP.pt, guide('pt-PT'), frontPage('pt-PT')].flat(),
 };
 // `/pt` is a wrong address until the landing page is built (lib/site/pages.ts).
 for (const { path, lang, title, ways, next } of [
   { path: '/no-such-page', ...NOTHING_EN },
   { path: '/pt/nada-aqui', ...NOTHING_PT },
-  { path: '/pt', ...NOTHING_PT },
+  ...(LANDING.length > 0 ? [] : [{ path: '/pt', ...NOTHING_PT }]),
 ])
   test(`${path}, a wrong address, answers 404 with the page in the new look, no script and no broken policy rule`, async ({
     page,
@@ -330,19 +332,31 @@ for (const { path, title } of [
   });
 
 for (const { path, name, home, phone, wide } of [
-  { path: '/pt/acoes-e-etfs/sim', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
-  { path: '/pt/acoes-e-etfs/nao', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
+  {
+    path: '/pt/acoes-e-etfs/sim',
+    name: 'Este site',
+    home: frontPage('pt-PT'),
+    phone: ['Preço'],
+    wide: ['Preço', 'Ajuda'],
+  },
+  {
+    path: '/pt/acoes-e-etfs/nao',
+    name: 'Este site',
+    home: frontPage('pt-PT'),
+    phone: ['Preço'],
+    wide: ['Preço', 'Ajuda'],
+  },
   {
     path: HELP.pt,
     name: 'Este site',
-    home: '/pt/record',
+    home: frontPage('pt-PT'),
     phone: ['Preço', 'English'],
     wide: ['Preço', 'Ajuda', 'English'],
   },
   {
     path: HELP.en,
     name: 'This site',
-    home: '/',
+    home: frontPage('en'),
     phone: ['Pricing', 'Português'],
     wide: ['Pricing', 'Help', 'Português'],
   },
@@ -943,7 +957,9 @@ for (const { path, count } of LARGE)
     );
     const [title = 0, ...sections] = sizes;
     for (const size of sections) expect(size, 'a section under the title').toBeLessThanOrEqual(title);
-    const lead = await page.locator('main h1 + p').evaluate((element) => getComputedStyle(element).fontSize);
+    const lead = await page
+      .locator('main :is(h1 + p, h1 + div > p:first-child)')
+      .evaluate((element) => getComputedStyle(element).fontSize);
     expect(Number(lead.replace('px', '')), 'the sentence under the title').toBeLessThanOrEqual(title);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });

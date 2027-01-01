@@ -412,6 +412,31 @@
       }
     }
   },
+  "landing": {
+    "title": "Proof of Calm: your crypto, purchase by purchase",
+    "description": "A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.",
+    "first": {
+      "title": "Your crypto, <br></br>purchase by purchase.",
+      "lead": "A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.",
+      "sample": "See a sample",
+      "opens": "The app opens on <nw>{date}.</nw>",
+      "joke": "No joke.",
+      "each": "Each stripe is one purchase, <piece>a shade deeper for every year held.</piece>",
+      "age": "This one is {age} old.",
+      "bought": "{coin}, bought {day} for {paid}.",
+      "foot": "A sample. Yours starts with one.",
+      "purchases": "The sample’s purchases, oldest first"
+    },
+    "hard": {
+      "title": "See it on a hard day"
+    },
+    "date": {
+      "title": "Try it with one date"
+    },
+    "plain": {
+      "title": "What it will do <br></br>and what it won’t"
+    }
+  },
   "about": {
     "title": "About Proof of Calm",
     "lead": "A private record of the crypto you bought: what you paid, what it is worth, and how long you have held it. The app opens on {date}.",

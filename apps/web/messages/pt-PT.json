@@ -402,6 +402,31 @@
       }
     }
   },
+  "landing": {
+    "title": "Proof of Calm: a tua cripto, compra a compra",
+    "description": "Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.",
+    "first": {
+      "title": "A tua cripto, <br></br>compra a compra.",
+      "lead": "Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.",
+      "sample": "Ver um exemplo",
+      "opens": "A aplicação abre a <nw>{date}.</nw>",
+      "joke": "E não é mentira.",
+      "each": "Cada risca é uma compra <piece>e escurece um tom a cada ano que passa.</piece>",
+      "age": "Esta tem {age}.",
+      "bought": "{coin}, compra de {day}, por {paid}.",
+      "foot": "Um exemplo. O teu começa com uma compra.",
+      "purchases": "As compras do exemplo, da mais antiga à mais recente"
+    },
+    "hard": {
+      "title": "Vê como fica num dia difícil"
+    },
+    "date": {
+      "title": "Experimenta com uma data"
+    },
+    "plain": {
+      "title": "O que vai fazer <br></br>e o que não vai"
+    }
+  },
   "about": {
     "title": "Sobre o Proof of Calm",
     "lead": "Um registo privado da cripto que compraste: quanto pagaste, quanto vale e há quanto tempo a tens. A aplicação abre a {date}.",

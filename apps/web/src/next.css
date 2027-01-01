@@ -12,3 +12,27 @@
 @source not "../**/*.test.{ts,tsx}";
 @source not "../e2e";
 @source not "../../../packages/ui/src/**/*.{stories,test,testing}.{ts,tsx}";
+
+/*
+ * The first screen of the landing page, once per visit and only for a reader who has motion on: the strip appears from
+ * its oldest purchase to its newest, and then what is said of one of them.
+ */
+@theme {
+  --animate-unveil: unveil 950ms cubic-bezier(0.4, 0.05, 0.3, 1) 60ms backwards;
+  --animate-tell: tell 360ms var(--easing-enter) 1010ms backwards;
+
+  @keyframes unveil {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes tell {
+    from {
+      opacity: 0;
+    }
+  }
+}
