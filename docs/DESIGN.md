@@ -695,7 +695,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   its age line and the key, the chart of the whole record or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age and its day stand in the place of the figure and the words around it. That place, as
-  the one on the first screen, holds the room of the strip's widest coin, age, day and sum from the start (`Readout` in
+  the one on the first screen, holds the room of every stripe's words from the start (`Readout` and `widestFills` in
   `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The chart answers no finger,
   and its words are those the server draws. In a browser that lacks `:has()` the buttons are
   away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are

@@ -26,7 +26,7 @@ import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { whole } from '../page';
-import { Readout, SaidLines, StripData, stripeFill, widestStripes } from './strip-data';
+import { Readout, SaidLines, StripData, stripeFill, widestFills } from './strip-data';
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
 // worth over time, or the calendar of a record in its first month. The strip answers a finger (islands/landing-strips.ts).
@@ -86,8 +86,8 @@ export function Sample({ name, language, closes }: SampleProps) {
               </p>
             </>
           }
-          said={widestStripes(stripes, day, language).map((stripe) => (
-            <SaidLines key={stripe.id} language={language} fill={stripeFill(stripe, day, language)} />
+          said={widestFills(stripes.map((stripe) => stripeFill(stripe, day, language))).map((fill) => (
+            <SaidLines key={Object.values(fill).join()} language={language} fill={fill} />
           ))}
         />
       </div>
