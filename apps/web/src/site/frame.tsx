@@ -18,7 +18,7 @@ import { whole } from './page';
 // public pages, so a link appears on every page once its page is built, and a row of links is there only at a width that
 // shows one of them. Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
 // On paper only the site's name stays of the two, all text is in ink, and the lines are the darker ones. The pages that ask
-// for it end there with their address and the foot's sentence.
+// for it have their address there too, at the right of the name.
 
 type FrameLink = { href: string; label: string; current?: boolean; className?: string };
 
@@ -76,7 +76,7 @@ type SiteFrameProps = {
   motto?: boolean;
   /** False where the page has the two tools just above its foot, as the landing page does until the app opens. */
   tools?: boolean;
-  /** One line at the end of the page on paper alone, which says where the sheets come from. */
+  /** The page's address in the header, on paper alone: where the sheets come from. */
   source?: boolean;
   children: ReactNode;
 };
@@ -124,7 +124,7 @@ export function SiteFrame(props: SiteFrameProps) {
   );
   return (
     <div className="flex min-h-screen flex-col print:block print:min-h-0 min-[56.25rem]:[--pad:3.5rem] print:[--ink-2:var(--ink)] print:[--line:var(--line-2)]">
-      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:px-0 print:pt-0 print:pb-3.5">
+      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:items-baseline-last print:gap-y-1 print:px-0 print:pt-0 print:pb-3.5">
         <a
           href={frontPage(language)}
           aria-current={page !== null && pageLink(page, language) === frontPage(language) ? 'page' : undefined}
@@ -142,14 +142,12 @@ export function SiteFrame(props: SiteFrameProps) {
             {!alone && otherLanguage(HEADER_LINK)}
           </nav>
         )}
+        {/* Not displayed on a screen, so no screen reader meets it there. Where the row has no room for both, it goes under the name. */}
+        {address !== null && (
+          <div className="hidden text-small leading-none print:block">{new URL(BRAND.origin).host + address}</div>
+        )}
       </header>
       {children}
-      {/* Not displayed on a screen, so no screen reader meets it there. */}
-      {address !== null && (
-        <p className="hidden text-small print:mt-5 print:block print:break-inside-avoid print:break-before-avoid">
-          {`${new URL(BRAND.origin).host}${address} · ${t('frame.foot')}`}
-        </p>
-      )}
       <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10 print:hidden">
         {/* From 900 px one row, until larger text leaves the longest sentence of the motto less than its width: then the links go under it as a whole. */}
         <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-center">

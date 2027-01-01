@@ -210,21 +210,22 @@ describe('the frame of the public site', () => {
     expect(motto.replace(/<[^>]*>/g, '')).toBe('Proof of work. Proof of stake. Proof of calm.');
   });
 
-  it('ends the sheets of a page that asks for it with its address, from the table, and the sentence of the foot', () => {
-    const line = (page: PageName | null, language: PageLanguage, source = false) =>
-      /<p class="hidden [^"]*\bprint:block\b[^"]*">(.*?)<\/p>/
-        .exec(renderToStaticMarkup(createElement(SiteFrame, { page, language, source, children: 'between' })))?.[1]
-        ?.replace(/<[^>]*>/g, '');
-    const en = 'Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.';
-    const pt = 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.';
-    expect(line('landing', 'en', true)).toBe(`proofofcalm.com/en · ${en}`);
-    expect(line('landing', 'pt-PT', true)).toBe(`proofofcalm.com/pt · ${pt}`);
-    expect(line('help', 'en', true)).toBe(`proofofcalm.com/en/help · ${en}`);
-    expect(line('help', 'pt-PT', true)).toBe(`proofofcalm.com/pt/ajuda · ${pt}`);
-    expect(line('about', 'en', true)).toBe(`proofofcalm.com/en/about · ${en}`);
-    expect(line('about', 'pt-PT', true)).toBe(`proofofcalm.com/pt/sobre · ${pt}`);
-    expect(line('pricing', 'en', true)).toBe(`proofofcalm.com/en/pricing · ${en}`);
-    expect(line('pricing', 'pt-PT', true)).toBe(`proofofcalm.com/pt/preco · ${pt}`);
+  it('gives the header of a page that asks for it the address of the page, from the table, for paper alone', () => {
+    const line = (page: PageName | null, language: PageLanguage, source = false) => {
+      const html = renderToStaticMarkup(createElement(SiteFrame, { page, language, source, children: 'between' }));
+      const [header = '', rest = ''] = html.split('</header>');
+      const printed = /<div class="hidden [^"]*\bprint:block\b[^"]*">(.*?)<\/div>/;
+      expect(rest).not.toMatch(printed);
+      return printed.exec(header)?.[1];
+    };
+    expect(line('landing', 'en', true)).toBe('proofofcalm.com/en');
+    expect(line('landing', 'pt-PT', true)).toBe('proofofcalm.com/pt');
+    expect(line('help', 'en', true)).toBe('proofofcalm.com/en/help');
+    expect(line('help', 'pt-PT', true)).toBe('proofofcalm.com/pt/ajuda');
+    expect(line('about', 'en', true)).toBe('proofofcalm.com/en/about');
+    expect(line('about', 'pt-PT', true)).toBe('proofofcalm.com/pt/sobre');
+    expect(line('pricing', 'en', true)).toBe('proofofcalm.com/en/pricing');
+    expect(line('pricing', 'pt-PT', true)).toBe('proofofcalm.com/pt/preco');
     // The owner approved the sheets of What to keep and of the legal pages without it.
     for (const page of ['keep', 'privacy', null] as const) expect(line(page, 'en')).toBeUndefined();
   });
