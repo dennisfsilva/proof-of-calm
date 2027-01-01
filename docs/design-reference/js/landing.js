@@ -20,7 +20,7 @@ function landingHTML(c) {
         <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
           ${soon ? `<div class="land-go"><a class="btn" href="#h-hard" data-to="h-hard">${c.t('See a sample', 'Ver um exemplo')}</a></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
       <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>
-      <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Yours starts with one.', 'Um exemplo. O teu começa com uma compra.')}</p></div></section>
+      <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Your record starts with one\u00a0purchase.', 'Um exemplo. O teu registo começa com uma\u00a0compra.')}</p></div></section>
 
     <section class="land-hard" aria-labelledby="h-hard"><div class="land-text"><h2 id="h-hard">${c.t('See it on a hard day', 'Vê como fica num dia difícil')}</h2>
         <p><span class="hard-say"></span> ${c.t('We chose a hard year for the sample on purpose.', 'Foi de propósito que escolhemos um ano difícil para o exemplo.')}</p>
@@ -30,7 +30,7 @@ function landingHTML(c) {
       <div class="demo"></div></section>
 
     <section class="land-date" aria-labelledby="h-date"><div class="land-text"><h2 id="h-date">${c.t('Try it with one date', 'Experimenta com uma data')}</h2>
-        <p>${c.t('The day you bought is all it takes. This is how old that purchase is now.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}${c.rule ? c.t(' In Portugal, the tax rule counts the days too.', ' Em Portugal, o IRS também conta os dias.') : ''}</p>
+        <p>${c.t('The day you bought is all it takes to see how old that purchase is.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}${c.rule ? c.t(' In Portugal, the tax rule counts the days too.', ' Em Portugal, o IRS também conta os dias.') : ''}</p>
         <div class="field-row"><label for="tried">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="tried" value="${own.tried}" min="2009-01-03" max="${latest(c)}" aria-describedby="e-tried"></div></div></div>
       <div class="tried" aria-live="polite"></div></section>
 
@@ -47,7 +47,7 @@ function landingHTML(c) {
 /** One purchase of each age from the sample record, as Holdings lists them: a real piece of the app beside the words. */
 function pieceHTML(c) {
   const L = POC.model('long', 'ordinary'), pick = [11, 8, 6, 4, 2, 0].map((n) => L.held.find((p) => p.age.years === n && p.coin === 'BTC')).filter(Boolean);
-  return `<div class="sample-piece"><p class="piece-s">${c.w.sample}</p><ul class="rows">${pick.map((p) => `<li><span class="row"><span class="row-band">${bandHTML(p.age, 76 / 11.1)}</span><span class="row-age">${Cap(c.f.time(p.date, L.today))}</span><span class="row-date">${c.f.date(p.date, { short: true })}</span><span class="row-paid t">${c.f.money(p.paid)}</span></span></li>`).join('')}</ul></div>`;
+  return `<div class="sample-piece"><p class="piece-s"><b>${c.t('Six purchases and what each one cost.', 'Seis compras e quanto custou cada uma.')}</b><br>${c.w.sample}</p><ul class="rows">${pick.map((p) => `<li><span class="row"><span class="row-band">${bandHTML(p.age, 76 / 11.1)}</span><span class="row-age">${Cap(c.f.time(p.date, L.today))}</span><span class="row-date">${c.f.date(p.date, { short: true })}</span><span class="row-paid t">${c.f.money(p.paid)}</span></span></li>`).join('')}</ul></div>`;
 }
 
 function landing(c, page) {
@@ -94,7 +94,7 @@ function landing(c, page) {
     demo?.destroy();
     host.innerHTML = `<div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div>${young ? `<section class="mine"><h3>${Cap(monthsOf(cd, M))}</h3>${monthHTML(cd, M, true)}</section>` : `<div class="chart-host" data-chart="value"></div>${rangesHTML(cd, M)}`}<p class="credit">${creditOf(c, M)}</p></div>`;
     demo = mountPicture(cd, M, host, { sample: true, stripHeight: () => (isWide() ? 104 : 96), labels: isWide() ? 20 : 19, chartHeight: () => (isWide() ? 252 : 206) });
-    $('.hard-say', page).textContent = `${c.f.date(M.today)}${{ new: c.t(': three purchases in, and a third under.', ': três compras, e já valem menos um terço do que custaram.'), ...(day === 'down2' ? { steady: c.t(': almost three years in, and 11\u00a0% under.', ': quase três anos a comprar, e tudo vale menos 11\u00a0% do que custou.'), long: c.t(', the same day: almost eleven years in.', ', o mesmo dia: quase onze anos a comprar.') } : { steady: c.t(': three years in, and a third under.', ': três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t(', the same day: eleven years in.', ', o mesmo dia: onze anos a comprar.') }) }[own.demo]}`;
+    $('.hard-say', page).textContent = `${c.f.date(M.today)}${{ new: c.t(': three purchases in, and a third under.', ': três compras, e já valem menos um terço do que custaram.'), ...(day === 'down2' ? { steady: c.t(': almost three years in, and 11\u00a0% under.', ': quase três anos a comprar, e tudo vale menos 11\u00a0% do que custou.'), long: c.t(', the same day: almost eleven years in, and worth less than half of what it was at its highest.', ', o mesmo dia: quase onze anos a comprar, e tudo vale menos de metade do que valeu no máximo.') } : { steady: c.t(': three years in, and a third under.', ': três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t(', the same day: eleven years in, and worth less than half of what it was at its highest.', ', o mesmo dia: onze anos a comprar, e tudo vale menos de metade do que valeu no máximo.') }) }[own.demo]}`;
     if (c.app !== 'soon') $('.land-open', page).innerHTML = `<a class="link" href="#home?person=${own.demo}&amp;day=${day}&amp;sample=1">${c.t('Open this record in the app', 'Abrir este registo na aplicação')}</a>`;
     for (const b of $$('[data-demo]', page)) b.setAttribute('aria-pressed', b.dataset.demo === own.demo);
   };

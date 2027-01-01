@@ -174,7 +174,8 @@ list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
 too). Until that day both say "Your record will stay in your browser. It will not be sent to us." «O teu registo vai ficar
-no teu navegador. Não nos vai ser enviado.» for the sentence on what does not leave, and "Tax" stands in the future tense ("The record will count the days and show the rule."), and the
+no teu navegador. Não nos vai ser enviado.» for the sentence on what does not leave, and "Tax" stands in the future
+tense ("The record will count the days and show the rule."), and the
 table above has the words from the opening on. Two more sentences hold only for now. "For now, this site still has an
 older page for recording purchases, and it asks for prices in the same way." stands on About in the place of "Nothing you type on
 this site is sent to us.", which may return only when the old record page at `/` and the planner at `/today` are both

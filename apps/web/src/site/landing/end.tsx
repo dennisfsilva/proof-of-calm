@@ -88,7 +88,7 @@ function Maker({ language }: { language: PageLanguage }) {
 /**
  * The size of the page's last line, which breaks between its two halves and nowhere else. The longer half takes 9.53 times
  * its size in English and 10.5 in Portuguese, so the size is at most the line divided by a little more than that. Where
- * that is less than running text, at 320 px with letters twice as large, it is as large as the text and takes more lines.
+ * that is less than running text, on a phone with letters twice as large, it is as large as the text and takes more lines.
  */
 const SAY = {
   en: 'text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/10.1))] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/10.1)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/10.1)]',

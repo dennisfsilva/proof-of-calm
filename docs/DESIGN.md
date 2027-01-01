@@ -740,8 +740,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   27 px, and never larger than the part's heading: beside it, it is at most the heading's column divided by 11. The page
   ends with a field, as the strip with no purchase in it, in the token `field`: by day the first shade at 26 %, by night the
   shade itself under near-black words, and paper has the day's. The line in it is a paragraph of two lines, which breaks
-  between its halves; its size follows the longer half in each language. Only on a phone of 320 px with the text at 200 %,
-  where that would be smaller than the text, does it take more lines of whole words. Under or beside the field stand the day the app
+  between its halves; its size follows the longer half in each language. Only on a phone with the text at 200 %, where that
+  would be smaller than the text, does it take more lines of whole words. Under or beside the field stand the day the app
   opens, its button and what already works, whose heading is small and in `ink-2`. On paper the field takes only the
   height of its words, which keep 20 px at its left as the answer's do, no row is cut, and the two sentences a part
   opens with stay on one sheet (`apps/web/e2e/front.spec.ts`).
