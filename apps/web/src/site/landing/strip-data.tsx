@@ -17,10 +17,11 @@ const COINS = ['BTC', 'ETH'];
 /** The first purchase's days are counted from it. */
 const START = '1970-01-01' as CalendarDate;
 
-/** What a sentence has places for. The day breaks between its words, since its box keeps it on a line that holds it. */
+/** What a stripe's sentence has places for. The day breaks between its words, since its box keeps it on a line that holds it. */
+type Fill = Readonly<Record<string, string>>;
 export type StripeFill = Readonly<Record<'coin' | 'age' | 'day' | 'paid', string>>;
 
-const cents = (amount: Money): number => {
+export const cents = (amount: Money): number => {
   const [euros = '', rest = ''] = round(amount, 2, 'half-even').split('.');
   return Number(euros + rest.padEnd(2, '0'));
 };
@@ -47,14 +48,14 @@ export function stripeFills(language: PageLanguage) {
   };
 }
 
-/** A text with `{coin}`, `{age}`, `{day}` or `{paid}` in it, each a place for the script, with its words if given. */
-export const places = (text: string, fill?: StripeFill): ReactNode =>
-  text.split(/\{(coin|age|day|paid)\}/).map((part, index) =>
+/** A text with names in braces, each a place for the script, with its words if given. */
+export const places = (text: string, fill?: Fill): ReactNode =>
+  text.split(/\{(\w+)\}/).map((part, index) =>
     index % 2 === 0 ? (
       part
     ) : (
       <span key={part} data-fill={part}>
-        {fill?.[part as keyof StripeFill]}
+        {fill?.[part]}
       </span>
     ),
   );
@@ -162,11 +163,11 @@ const widthOf = (text: string): number =>
   [...text].reduce((sum, letter) => sum + ([NARROW, WIDE].find(({ letters }) => letters.has(letter))?.width ?? 55), 0);
 
 /**
- * The stripes whose room holds every other: each but those that another is as wide as in every place. A sentence of wider
+ * The words whose room holds every other's: each but those that another is as wide as in every place. A sentence of wider
  * words never breaks into fewer lines, so what is left out needs no more; the widest sentence alone does not hold them all.
  */
-export function widestFills(fills: readonly StripeFill[]): readonly StripeFill[] {
-  const sizes = fills.map(({ coin, age, day, paid }) => [coin, age, day, paid].map(widthOf));
+export function widestFills<Of extends Fill>(fills: readonly Of[]): readonly Of[] {
+  const sizes = fills.map((fill) => Object.values(fill).map(widthOf));
   return fills.filter((_, index) => {
     const size = sizes[index] ?? [];
     return !sizes.some((other, at) => {

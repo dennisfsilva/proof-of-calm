@@ -1,5 +1,6 @@
 import { type Age, addDays, ageOn, type CalendarDate, dateParts, parseCalendarDate } from '@proofofcalm/core';
 import { scriptStrip } from '@proofofcalm/ui/lib/script-strip';
+import { euros } from './day-standing';
 import type { CountTo } from './landing-today';
 import { fillPlaces, startReadout } from './readout';
 
@@ -7,9 +8,6 @@ import { fillPlaces, startReadout } from './readout';
 // or the keys. The purchases and the sentences are the page's own (landing/strip-data.tsx).
 
 const NO_BREAK_SPACE = String.fromCharCode(0xa0);
-
-/** Cents as Intl takes an amount exactly: a decimal text. */
-const euros = (cents: number) => String(cents).padStart(3, '0').replace(/..$/, '.$&') as `${number}`;
 
 /** What a page's template says of a strip, on the strip's own day or else on `page`, the page's. */
 export function readStripData(data: HTMLTemplateElement, page: CalendarDate, say: (age: Age) => string) {
