@@ -22,6 +22,16 @@ const LARGE =
 /** The sentence straight under it, in the size of running text. */
 const UNDER = 'mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead';
 
+/** The two sentences a part opens with, on one sheet of paper: the second says what the first leaves out. */
+function Opening({ first, second }: { first: string; second: string }) {
+  return (
+    <div className="print:break-inside-avoid">
+      <p className={LARGE}>{first}</p>
+      <p className={UNDER}>{second}</p>
+    </div>
+  );
+}
+
 function Topic({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <div>
@@ -36,8 +46,7 @@ function Private({ language }: { language: PageLanguage }) {
   return (
     <Part id="h-private" title={t('private.title')}>
       <div className={BESIDE}>
-        <p className={LARGE}>{t('private.p1')}</p>
-        <p className={UNDER}>{t('private.p2')}</p>
+        <Opening first={t('private.p1')} second={t('private.p2')} />
         <div className="mt-6 grid gap-4.5 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-12">
           <Topic title={t('private.leaves')}>
             <WhatLeaves page="landing" language={language} />
@@ -57,8 +66,7 @@ function Maker({ language }: { language: PageLanguage }) {
   return (
     <Part id="h-maker" title={t('maker.title')}>
       <div className={BESIDE}>
-        <p className={LARGE}>{t('maker.p1')}</p>
-        <p className={UNDER}>{t('maker.p2')}</p>
+        <Opening first={t('maker.p1')} second={t('maker.p2')} />
         {about && (
           <p className="mt-3.5">
             {/* Room at the sides makes a short word a target of 44 px in both directions. */}
