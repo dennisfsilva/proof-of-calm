@@ -869,20 +869,23 @@ const widen = (elements: Element[], by: number) => {
 };
 
 for (const path of PAGES) {
-  test(`${path}: with larger text no heading breaks a word on a computer`, async ({ page }) => {
+  test(`${path}: with larger text no heading and no line of the contents list breaks a word on a computer`, async ({
+    page,
+  }) => {
     await page.goto(path);
     await openFolds(page);
     await page.evaluate(() => document.fonts.ready);
     const headings = page.locator('main :is(h1, h2, h3)');
     expect(await headings.count()).toBeGreaterThan(0);
+    const words = headings.or(page.locator('main nav a > span'));
     // Letters half a pixel wider stand for the machines that draw them wider; narrower ones have more room.
     for (const width of [900, 940, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const size of ['150%', '200%']) {
         await textAt(page, size);
-        await headings.evaluateAll(widen, 0.5);
+        await words.evaluateAll(widen, 0.5);
         const at = `${width} px with the text at ${size}, letters 0.5 px wider`;
-        expect.soft(await headings.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+        expect.soft(await words.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
       }
     }
   });
@@ -952,6 +955,64 @@ for (const path of [KEEP.en, KEEP.pt])
         // A word with a hyphen of its own, as «Livro-razão», may break there.
         const broken = (await where.evaluateAll(brokenWords)).filter((word) => !word.includes('-'));
         expect.soft(broken, `${width} px with the text at ${size}`).toEqual([]);
+      }
+  });
+
+for (const path of [KEEP.en, KEEP.pt])
+  test(`${path}: with larger text the button that prints stands beside its sentence only where both have room, and in its column`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const button = page.locator('main button');
+    await expect(button).toBeVisible();
+    const seen = new Set<boolean>();
+    for (const size of ['100%', '150%', '200%'])
+      for (const width of [900, 940, 1024, 1280, 1920]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 800 });
+        const at = `${width} px with the text at ${size}`;
+        // What the page ends with fills the right column, and says where it ends.
+        const { room, past, beside } = await button.evaluate((element) => {
+          const { left, right, top } = element.getBoundingClientRect();
+          const [sentence, column] = [element.previousElementSibling, element.closest('main')?.lastElementChild];
+          const page = element.closest('main')?.firstElementChild?.getBoundingClientRect().width ?? 0;
+          return {
+            room: page / Number(getComputedStyle(document.documentElement).fontSize.replace('px', '')),
+            past: right - (column?.getBoundingClientRect().right ?? 0),
+            beside:
+              left >= (sentence?.getBoundingClientRect().right ?? 0) &&
+              top < (sentence?.getBoundingClientRect().bottom ?? 0),
+          };
+        });
+        seen.add(beside);
+        expect.soft(beside, `beside its sentence at ${at}`).toBe(room >= 42);
+        expect.soft(past, `inside its column at ${at}`).toBeLessThanOrEqual(0.5);
+      }
+    expect(seen.size, 'both ways are seen').toBe(2);
+  });
+
+// The day the app opens is in the button's own words, and a name of two or three short words reads badly on two lines.
+for (const path of ['/en', '/pt', KEEP.en, KEEP.pt])
+  test(`${path}: with larger text the calendar's button keeps the day and its month on one line`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const button = page.locator('main a[href$=".ics"]').last();
+    await expect(button).toBeVisible();
+    for (const size of ['100%', '150%', '200%'])
+      for (const width of [320, 360, 390, 900, 1280]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 800 });
+        const lines = await button.evaluate((element) => {
+          const text = element.firstChild;
+          const day = /1[\s\u00a0](?:de[\s\u00a0])?\p{L}+/u.exec(text?.textContent ?? '');
+          if (!text || !day) throw new Error('the button names no day');
+          const range = document.createRange();
+          range.setStart(text, day.index);
+          range.setEnd(text, day.index + day[0].length);
+          return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+        });
+        expect.soft(lines, `${width} px with the text at ${size}`).toBe(1);
       }
   });
 

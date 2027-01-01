@@ -19,7 +19,8 @@ export function OpeningDay({ language }: { language: PageLanguage }) {
         href={openingDayFile(language)}
         className={`${actionClasses({ variant: 'plain' })} min-w-[min(17.5rem,100%)] max-[56.25rem]:w-full`}
       >
-        {t('add', { day: day.format(new Date(APP_OPENS)) })}
+        {/* No-break spaces, as in `longDate`: the day and its month stay on one line. */}
+        {t('add', { day: day.format(new Date(APP_OPENS)).replaceAll(' ', '\u00a0') })}
       </a>
       <p className="wrap-break-word mt-2 text-pretty text-ink-2 text-small">{t.rich('file', { nw: together })}</p>
     </div>

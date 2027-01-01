@@ -45,10 +45,11 @@ export function OnThisPage({ sections, language }: OnThisPageProps) {
         </nav>
       </Fold>
       {/* The room at its sides and its end moves no letter: it keeps the ring of a link whole where the list scrolls in
-          itself, and `scroll-py` keeps as much between a link that takes the focus and the edge. */}
+          itself, and `scroll-py` keeps as much between a link that takes the focus and the edge. The margin at its right and that room are together the `AIR`
+          of `page.tsx`, so larger text cuts no word of the list. */}
       <nav
         aria-labelledby={heading}
-        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] scroll-py-2 overflow-y-auto px-2 pb-2 min-[56.25rem]:block print:hidden"
+        className="sticky top-6 mt-7.5 mr-[clamp(0.25rem,100cqi/2.4-12.5rem,3.5rem)] -ml-2 hidden max-h-[calc(100vh-3rem)] scroll-py-2 overflow-y-auto px-2 pb-2 min-[56.25rem]:block print:hidden"
       >
         <p id={heading} className="font-semibold text-[1rem] text-ink-2">
           {label}
