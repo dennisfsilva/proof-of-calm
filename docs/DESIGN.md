@@ -698,7 +698,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
   read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
 - **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 308
-  px high at the least, and 330 px on the narrowest phones and from 900 px, so that one line and two have the same height
+  px high at the least, and 330 px on a page under 20.5 rem and from 900 px, so that one line and two have the same height
   (`LEAST` in `apps/web/src/site/landing/answer-lines.ts`), with the age on it in words and the ruler of its years at the foot. The
   years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line
   follows the width by its number of letters, so "11 months" has room too. On paper the field keeps its shade, since its
