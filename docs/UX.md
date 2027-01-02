@@ -442,7 +442,7 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   page takes the touch to scroll. Outside a strip or a chart a finger puts away what is read there only as it lifts, so
   one that scrolls the page up to the words leaves them. Under a mouse a stripe rises by itself and a click opens it. A
   mouse that lies still while the page scrolls a strip or a chart under it reads nothing until it moves or is pressed:
-  what stood there stays, the words at rest or what the keys read.
+  what stood there stays, the words at rest or what the keys or a finger read.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
 - Whatever a finger can drag, a tap and the arrow keys can do.
 - At 320 px and with text at 200 % nothing scrolls sideways and nothing is cut.

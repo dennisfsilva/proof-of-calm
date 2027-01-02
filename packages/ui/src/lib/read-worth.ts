@@ -112,7 +112,11 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   const mouseReading = {
     read: (x: number) => read(under(x)),
     // The input takes no presses, so only a key or a screen reader brings the focus there.
-    leave: () => (document.activeElement === input ? read(chosen) : rest()),
+    leave(hasRead: boolean) {
+      if (!hasRead) return;
+      if (document.activeElement === input) read(chosen);
+      else rest();
+    },
   };
   if (picture) {
     readMouse(picture, mouseReading, end.signal);

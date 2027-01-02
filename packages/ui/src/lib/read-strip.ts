@@ -128,9 +128,9 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
       follow(x);
       raise(under(x));
     },
-    leave() {
+    leave(hasRead: boolean) {
       follow(null);
-      leave();
+      if (hasRead) leave();
     },
   };
   on(list, 'pointerdown', ({ pointerType }) => {

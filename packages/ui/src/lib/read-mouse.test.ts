@@ -34,6 +34,23 @@ it('reads nothing after it lay still while the page moved a picture away from un
   expect([leave.mock.calls.length, enter.mock.calls, read.mock.calls]).toEqual([1, [[50]], []]);
 });
 
+it('says as it leaves whether what stands there is its own', () => {
+  const leaves = (...before: (readonly [type: string, kind?: string])[]) => {
+    leave.mockClear();
+    before.forEach(([type, kind], index) => {
+      pointer(type, 60 + index, 0, kind);
+    });
+    pointer('pointerleave', 70);
+    return leave.mock.calls;
+  };
+  expect(leaves(['pointerenter'])).toEqual([[false]]);
+  expect(leaves(['pointerenter'], ['pointermove'])).toEqual([[true]]);
+  expect(leaves(['pointerenter'], ['pointerdown'])).toEqual([[true]]);
+  expect(leaves(['pointerenter']), 'after one that read').toEqual([[false]]);
+  expect(leaves(['pointermove'], ['pointerdown', 'touch'])).toEqual([[false]]);
+  expect(leaves(['pointermove'], ['pointerdown', 'pen'], ['pointermove'])).toEqual([[true]]);
+});
+
 it('reads at every press, where it lies still too', () => {
   pointer('pointerenter', 50);
   pointer('pointerdown', 50);
