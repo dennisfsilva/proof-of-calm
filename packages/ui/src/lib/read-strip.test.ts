@@ -186,8 +186,28 @@ describe('a finger', () => {
     pointer('pointermove', 50, 'touch');
     pointer('pointerleave', 50, 'touch', list());
     pointer('pointerdown', 0, 'touch', button('inside'));
+    pointer('pointerup', 0, 'touch', button('inside'));
     expect(up()).toBe(3);
     pointer('pointerdown', 0, 'touch', button('after'));
+    expect(up()).toBe(3);
+    pointer('pointerup', 0, 'touch', button('after'));
+    expect(up()).toBeNull();
+  });
+
+  it('that begins outside and scrolls the page leaves what was raised, and a press there puts it down', () => {
+    const raise = () => {
+      pointer('pointerdown', 150, 'touch');
+      pointer('pointerup', 150, 'touch');
+    };
+    raise();
+    pointer('pointerdown', 0, 'touch', button('after'));
+    pointer('pointercancel', 0, 'touch', button('after'));
+    expect(up()).toBe(1);
+    pointer('pointerdown', 0, 'mouse', button('after'));
+    expect(up()).toBeNull();
+    raise();
+    // The page's own, as where another sample is chosen.
+    document.dispatchEvent(new Event('pointerdown'));
     expect(up()).toBeNull();
   });
 
@@ -437,6 +457,7 @@ describe('what a page without React loads with it', () => {
       'draw-svg',
       'read-finger',
       'read-mouse',
+      'read-outside',
       'shape',
       'strip-layout',
       'strip-shapes',

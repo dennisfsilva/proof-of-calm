@@ -3,6 +3,7 @@
 import { redraw } from './draw-svg';
 import { readFinger } from './read-finger';
 import { readMouse } from './read-mouse';
+import { readOutside } from './read-outside';
 import type { Shape } from './shape';
 import { pointAt, pointByKey, type WorthLayout } from './worth-layout';
 
@@ -121,13 +122,7 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
       end.signal,
     );
   }
-  document.addEventListener(
-    'pointerdown',
-    ({ target }) => {
-      if (!root.contains(target as Node)) rest();
-    },
-    heard,
-  );
+  readOutside(root, rest, end.signal);
   // What a mouse called up goes without moving it (WCAG 2.2, 1.4.13), so Escape is heard wherever the focus is, before
   // another part can keep it. The slider answers it itself, and keeps it; here it goes on to whoever it was for.
   document.addEventListener(

@@ -145,6 +145,32 @@ const tap = (page: Page, hasTouch: boolean, at: number, down: number) =>
         [at, down],
       );
 
+/** A finger that goes `by` px down the window, which scrolls the page up: a real one, or what a page hears of one. */
+async function swipeDown(page: Page, isReal: boolean, [x, y]: readonly [number, number], by: number) {
+  if (isReal) {
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', to?: number) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: to === undefined ? [] : [{ x, y: to }] });
+    await touch('touchStart', y);
+    for (let step = 1; step <= 10; step++) await touch('touchMove', y + (by * step) / 10);
+    // At rest before it lifts, or the page would go on by itself.
+    await page.waitForTimeout(150);
+    await touch('touchMove', y + by);
+    await touch('touchEnd');
+    return session.detach();
+  }
+  await page.evaluate(
+    ([clientX = 0, clientY = 0, by = 0]) => {
+      const touch = { clientX, clientY, pointerType: 'touch', pointerId: 8, isPrimary: true, bubbles: true };
+      const target = document.elementFromPoint(clientX, clientY);
+      target?.dispatchEvent(new PointerEvent('pointerdown', touch));
+      target?.dispatchEvent(new PointerEvent('pointercancel', touch));
+      scrollBy({ top: -by, behavior: 'instant' });
+    },
+    [x, y, by],
+  );
+}
+
 // The page picks the words that hold the room of the others while it is built, by these.
 test('the widths of the words are those of the page’s typefaces', async ({ page }) => {
   await open(page, '/pt');
@@ -176,6 +202,46 @@ const pressed = ({ ranges }: Parts) =>
 const daysOf = async ({ slider }: Parts) => Number(await slider.getAttribute('max')) + 1;
 /** The place of the last year in the row of three years. Of eleven years it is the fourth. */
 const YEAR = 1;
+
+test.describe('a finger on a small phone with its text at 200 %', () => {
+  test.use({ viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true });
+  for (const from of ['above the chart', 'on the chart'] as const)
+    test(`scrolls up to the words of a day from ${from}, and they stay until a tap elsewhere`, async ({
+      page,
+      browserName,
+    }) => {
+      const parts = await open(page, '/pt');
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      await expect.poll(async () => (await parts.day.boundingBox())?.height).toBeGreaterThan(500);
+      await parts.picture.evaluate((one) =>
+        scrollBy({ top: one.getBoundingClientRect().top - 300, behavior: 'instant' }),
+      );
+      // As wide as the window here, so nothing is beside it.
+      const { y } = await boxOf(parts.picture);
+      await page.touchscreen.tap(160, y + 90);
+      await speaks(parts, 'day', 'after a tap');
+      const read = await dayRead(parts);
+      const words = parts.day.locator('[data-line]').first();
+      await expect(words, 'the words begin above the window').not.toBeInViewport();
+      const start = from === 'on the chart' ? y + 30 : y - 100;
+      const isOnChart = await parts.chart.evaluate(
+        (one, at) => one.contains(document.elementFromPoint(100, at)),
+        start,
+      );
+      expect(isOnChart).toBe(from === 'on the chart');
+      for (let swipes = 0; swipes < 6 && ((await words.boundingBox())?.y ?? 0) < 0; swipes++) {
+        // The chart goes down with the page, and the next finger comes down above it.
+        await swipeDown(page, browserName === 'chromium', [100, swipes === 0 ? start : y - 100], 400);
+        await speaks(parts, 'day', `after ${swipes + 1} swipes`);
+      }
+      await expect(words).toBeInViewport();
+      expect(await dayRead(parts)).toBe(read);
+      await page.touchscreen.tap(160, 400);
+      await speaks(parts, 'rest', 'after a tap elsewhere');
+    });
+});
 
 for (const { path, names, label, drawn, days, aloud, group, buttons, year } of PAGES) {
   if (path == null) throw new Error('the landing page has no address');
