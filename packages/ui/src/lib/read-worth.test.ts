@@ -270,6 +270,16 @@ describe('a mouse', () => {
     expect(up()).toBe(0);
   });
 
+  it('that lies still leaves the point of a finger, where the page scrolls the chart away from under it', () => {
+    // Where it has read nothing, and where it read before the finger did.
+    for (const first of ['pointerenter', 'pointermove']) {
+      pointer(first, 5, 'mouse');
+      tap(3);
+      mouseLeaves();
+      expect(up(), first).toBe(3);
+    }
+  });
+
   it('gives back the point of the keys when it leaves, while they are there', () => {
     input().focus();
     key('PageDown');

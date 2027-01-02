@@ -285,6 +285,17 @@ describe('a mouse', () => {
     expect(up()).toBe(1);
   });
 
+  it('that lies still leaves what a finger raised, where the page scrolls the strip away from under it', () => {
+    // Where it has read nothing, and where it read before the finger did.
+    for (const first of ['pointerenter', 'pointermove']) {
+      pointer(first, 250, 'mouse');
+      pointer('pointerdown', 150, 'touch');
+      pointer('pointerup', 150, 'touch');
+      pointer('pointerleave', 250, 'mouse', list());
+      expect([up(), over()], first).toEqual([1, []]);
+    }
+  });
+
   it('is answered by Escape wherever the focus is, and its next move raises again', () => {
     for (const id of [null, 'before', 'inside']) {
       pointer('pointermove', 150, 'mouse');
