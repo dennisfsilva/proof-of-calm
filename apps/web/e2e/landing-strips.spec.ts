@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
-import { moveMouse, test } from './support';
+import { firstScreen, moveMouse, test } from './support';
 
 // The strips of the landing page (docs/UX.md §3 and §10): a list of words until the page's script has drawn them, and
 // from then on read by a finger, a mouse and the keys, in the place of the text over them. What each stripe says is
@@ -29,7 +29,7 @@ const PAGES = [
 ] as const satisfies readonly { path: ReturnType<typeof pageLink>; [key: string]: unknown }[];
 
 type Strips = { readonly strip: Locator; readonly place: Locator };
-const firstOf = (page: Page): Strips => partsIn(page.locator('main > :has(h1)'));
+const firstOf = (page: Page): Strips => partsIn(firstScreen(page));
 const sampleOf = (page: Page, name: string): Strips => partsIn(page.locator(`div[data-sample="${name}"]`));
 const partsIn = (within: Locator): Strips => ({
   strip: within.locator('[data-slot="strip"]'),

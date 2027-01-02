@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { type PageLanguage, pageLink } from '../lib/site/pages';
 import { onManySheets, printed, tornHeadings } from './sheets';
-import { brokenWords, cspViolations, recordCspViolations, test } from './support';
+import { brokenWords, cspViolations, firstScreen, recordCspViolations, test } from './support';
 
 // The landing page (docs/UX.md §3), in each language the table of pages has it built in. Here: what a visit asks for,
 // that it is out of search, how its first screen fills the window, and its headings. Its words: src/site/landing/landing.test.ts;
@@ -65,7 +65,6 @@ const textAt = (page: Page, size: string) =>
     document.documentElement.style.fontSize = fontSize;
   }, size);
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const firstScreen = (page: Page) => page.locator('main > :has(h1)');
 /** How many lines each part that matches takes, told apart by their middles: a box inside is taller than its words. */
 const lines = (page: Page, parts: string) =>
   firstScreen(page)
@@ -1087,7 +1086,7 @@ test.describe('the landing page’s plain parts and its end', () => {
     }) => {
       // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
       test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
-      const first = page.locator('main > :has(h1)');
+      const first = firstScreen(page);
       const sheetsFrom = async (width: number, format: string, reader: 'nobody' | 'a mouse' | 'the keys') => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
