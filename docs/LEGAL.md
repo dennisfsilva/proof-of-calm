@@ -500,7 +500,8 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   average person needs in order to decide can mislead (R2.q8), so can the way a true fact is shown (H3.q1), and no text
   says whether this is such a case. One of the three samples stands far above what was invested, so the question is a
   real one. Until then: as approved. The record is named as sample data, each sample says its day in words, the axis has
-  its dates, and the page opens it on a hard day and says so.
+  its dates, and the page opens it on a hard day and says so. A reader can call up the figure of any day drawn, and can
+  choose a shorter range, which changes the picture and never the figure over it.
 - **The counts at the server (L1).** We count how often some of our addresses are asked for. Is that a "gaining of
   access" to the person's device, which needs consent (Directive 2002/58/EC, Art. 5(3); Lei n.º 41/2004, art. 5)? The
   owner weighed it on 2026-12-11 for M3's page. ADR-0070 changes what is counted, so it comes back. Read on 29 December

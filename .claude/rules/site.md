@@ -53,7 +53,9 @@ Rules and the tool that checks each:
 - Nothing typed on a page leaves the device: not in a request, not in an address (the old `/en/holding-date` keeps its
   date behind the `#` until it leaves). No page asks for a price; samples carry their closes from the build (the page's
   e2e request log).
-- Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. The
+- Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. One
+  exception: how a read day of a chart compares with what had been invested, its difference and its percentage, is counted in
+  `apps/web/src/site/islands/day-standing.ts`, because the core's functions bring 3.5 kB, and its test holds it to them. The
   days of the three samples are fixed in their data and the daily rebuild never moves them. Which day
   each age and each picture is counted to: `docs/UX.md` §3. The answer's shade and ruler change with its words, always together (`showAnswer` in
   `apps/web/src/site/islands/landing-answer.ts`).

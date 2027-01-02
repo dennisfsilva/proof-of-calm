@@ -715,7 +715,8 @@ for (const { path, names, label, drawn, days, aloud, group, buttons, year } of P
     await parts.slider.press('Home');
     expect(await dayRead(parts)).toContain(year.begins);
     expect(plain(await parts.slider.getAttribute('aria-valuetext'))).toContain(year.begins.replace(/^\S+ /, ''));
-    // The strip has every purchase of the record in any range: the veil begins after those the day's words count.
+    // The strip has every purchase of the record in any range: the veil begins after those the day's words count. So it is
+    // in this sample of three years, where nothing was sold; what was sold since has no stripe (docs/UX.md §3).
     const bought = Number(/(\d+) \S+\.$/.exec(await dayRead(parts))?.[1]);
     const centres = await parts.buttons.evaluateAll((all) =>
       all.map((one) => one.getBoundingClientRect()).map(({ left, width }) => left + width / 2),
