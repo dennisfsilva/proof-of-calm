@@ -774,6 +774,7 @@
     {"date":"2026-12-28","close":"0.02147","sources":1,"only":"kraken"},
     {"date":"2026-12-29","close":"0.02034","sources":1,"only":"kraken"},
     {"date":"2026-12-30","close":"0.02032","sources":1,"only":"kraken"},
-    {"date":"2026-12-31","close":"0.02051","sources":1,"only":"kraken"}
+    {"date":"2026-12-31","close":"0.02051","sources":1,"only":"kraken"},
+    {"date":"2027-01-01","close":"0.01986","sources":1,"only":"kraken"}
   ]
 }
