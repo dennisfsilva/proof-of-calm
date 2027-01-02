@@ -3,6 +3,7 @@
 import { redraw } from './draw-svg';
 import { readFinger } from './read-finger';
 import { readMouse } from './read-mouse';
+import { readOutside } from './read-outside';
 import { stripeAt, stripeByKey } from './strip-layout';
 import { raisedShapes, type StripFrame, type StripPicture } from './strip-shapes';
 
@@ -139,9 +140,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     readMouse(list, mouseReading, end.signal);
     readFinger(list, { read: (x) => raise(under(x)), back: leave }, end.signal);
   }
-  on(document, 'pointerdown', ({ target }) => {
-    if (!root.contains(target as Node)) rest();
-  });
+  readOutside(root, rest, end.signal);
   // What a mouse called up goes without moving it (WCAG 2.2, 1.4.13), so Escape is heard wherever the focus is, before
   // another part can keep it. The list answers it itself, and keeps it; here it goes on to whoever it was for.
   document.addEventListener(

@@ -349,8 +349,24 @@ describe('a finger', () => {
     pointer('pointerleave', 6, 'touch');
     expect(up()).toBe(6);
     pointer('pointerdown', 0, 'touch', { to: 'inside' });
+    pointer('pointerup', 0, 'touch', { to: 'inside' });
     expect(up()).toBe(6);
     pointer('pointerdown', 0, 'touch', { to: 'after' });
+    expect(up()).toBe(6);
+    pointer('pointerup', 0, 'touch', { to: 'after' });
+    expect(up()).toBeNull();
+  });
+
+  it('that begins outside and scrolls the page leaves what is read, and a press there puts it to rest', () => {
+    tap(5);
+    pointer('pointerdown', 0, 'touch', { to: 'after' });
+    pointer('pointercancel', 0, 'touch', { to: 'after' });
+    expect(up()).toBe(5);
+    pressElsewhere();
+    expect(up()).toBeNull();
+    tap(5);
+    // The page's own, as where another sample is chosen.
+    document.dispatchEvent(new Event('pointerdown'));
     expect(up()).toBeNull();
   });
 
@@ -639,6 +655,8 @@ it('leaves no listener and no timer behind', () => {
   expect(key('End').defaultPrevented).toBe(false);
   setByReader(9);
   pointer('pointerdown', 0, 'touch', { to: 'after' });
+  pointer('pointerup', 0, 'touch', { to: 'after' });
+  pressElsewhere();
   part('after').focus();
   key('Escape');
   expect(show).not.toHaveBeenCalled();
@@ -660,6 +678,7 @@ it('loads no package with it, and nothing of the strip', () => {
     'draw-svg',
     'read-finger',
     'read-mouse',
+    'read-outside',
     'read-worth',
     'worth-layout',
   ]);
