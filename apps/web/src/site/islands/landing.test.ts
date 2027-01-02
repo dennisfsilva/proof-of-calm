@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 import { loadProfile } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
+import { DatasetSchema } from '@proofofcalm/data';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
+import { sampleCloses } from '../../../scripts/sample-closes';
 import { AgeWords } from '../landing/age-words';
 import { DateSection } from '../landing/date';
+import { Sample } from '../landing/sample';
 
 // The landing page's entry (docs/UX.md §3): what it starts and when, and what it does on another day.
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  Reflect.deleteProperty(document, 'fonts');
+  // The entry starts the page as it loads.
+  vi.resetModules();
+});
 
 it('starts each part in a task of its own on the page’s one day, and moves them all to a new day at once', async () => {
   const profile = await loadProfile('PT');
@@ -80,4 +88,25 @@ it('starts each part in a task of its own on the page’s one day, and moves the
   window.removeEventListener('error', failed);
   expect(failed).toHaveBeenCalled();
   expect([seen()[0], field.max]).toEqual(['3 years', '2028-10-20']);
+});
+
+it('starts the charts and their ranges on a page that has lost its words for an age', async () => {
+  const files = sampleCloses();
+  const closes = { BTC: DatasetSchema.parse(files.BTC).days, ETH: DatasetSchema.parse(files.ETH).days };
+  vi.useFakeTimers({ now: new Date('2027-10-20T12:00:00Z') });
+  document.body.innerHTML = `<span data-since="2025-10-20">1 year</span>${renderToStaticMarkup(
+    createElement(Sample, { name: 'threeYears', language: 'en', closes }),
+  )}`;
+  await import('./landing');
+  const broken: unknown[] = [];
+  for (let task = 0; task < 100 && vi.getTimerCount() > 0; task++)
+    try {
+      vi.advanceTimersToNextTimer();
+    } catch (error) {
+      broken.push(error);
+    }
+  expect(document.querySelector<HTMLElement>('[data-ranged]')?.dataset.ready, 'the ranges').toBe('');
+  expect(document.querySelector('[data-slot="worth-chart"]')?.closest('[role="img"]'), 'the chart').toBeNull();
+  // The ages say one at once, a sample's strip only when a stripe is read.
+  expect(broken.map(String).filter((error) => error.includes('no words for an age'))).toHaveLength(1);
 });

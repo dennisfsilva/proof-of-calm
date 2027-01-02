@@ -9,6 +9,13 @@ import { pageToday, readAgeWords, startAges } from './landing-today';
 
 let today = pageToday();
 
+let words: ReturnType<typeof readAgeWords> | undefined;
+/** Reads the page's words when a part first says an age, so one that says none starts without them. */
+const say: NonNullable<typeof words> = (age) => {
+  words ??= readAgeWords(document);
+  return words(age);
+};
+
 /** Each counts its part to the day it is given, and gives back what counts it to a later one. */
 const parts = [startAges, startStrips, startCharts, startAnswer, startDate];
 
@@ -17,7 +24,7 @@ const days = new EventTarget();
 // A task for each, so the browser can answer the reader between two of them and a part that fails stops no other.
 for (const start of parts)
   setTimeout(() => {
-    const count = start(today, readAgeWords(document));
+    const count = start(today, say);
     days.addEventListener('day', () => count(today));
   });
 
