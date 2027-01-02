@@ -2,7 +2,7 @@
 // by lib/vercel-config.ts), the deployment-protection bypass for a run against a deployment
 // (docs/OWNER-SETUP.md §3), the zoom-125 project's text zoom (docs/ENGINEERING.md §3) and the fixture
 // answers of /api/prices and /api/history/:coin (the latter alone for a spec with its own prices).
-import { test as base, type Page, type TestInfo } from '@playwright/test';
+import { test as base, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 /**
  * 125 % text zoom on the zoom-125 project, nothing elsewhere: a 20 px root, through the CSSOM so the CSP allows it.
@@ -25,6 +25,12 @@ export const test = base.extend({
     await provide(page);
   },
 });
+
+/**
+ * The landing page's first screen. Playwright answers `main > :has(h1)` itself and asks every element of the page for a
+ * heading, over a second a look on CI's WebKit; the filter asks `main`'s children alone.
+ */
+export const firstScreen = (page: Page): Locator => page.locator('main > *').filter({ has: page.locator('h1') });
 
 /** To a place on a picture, in two steps: a mouse that only came in reads nothing yet (docs/UX.md §10). */
 export async function moveMouse(page: Page, x: number, y: number): Promise<void> {
