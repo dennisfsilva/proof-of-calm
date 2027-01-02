@@ -289,8 +289,13 @@ platform without one.
   Portuguese, 43,972 and 44,787 compressed at quality 3, of which 9,599 and 9,641 came with every range of the two charts;
   there is no budget for it. Before it had its script, five runs of `/en` from one `pnpm build` on 2027-01-01 each gave a performance
   score of 1.00, 1,051 ms for the first paint, the largest paint (the title) and the Speed Index, at most 8 ms of blocking
-  time and no shift, and the same with its motion off; with the strips and the charts, the same day, a score of 1.00, 1,052 ms, a median
-  of 13 and at most 64 ms of blocking time, and no shift. The first record budget, 24,576 bytes, was
+  time and no shift, and the same with its motion off; with the strips and the charts, before the veil and the ranges, the
+  same day, a score of 1.00, 1,052 ms, a median
+  of 13 and at most 64 ms of blocking time, and no shift. Five runs on a GitHub runner each, also on 2027-01-01: with the
+  veil and every range (`lighthouse-branch.yml`, run 53215848914 of 481a5a2b2, benchmark index 2,939) a score of 1.00,
+  1,202 ms for the largest paint, a median of 79 and at most 105 ms of blocking time, and no shift; without them (`main`, run
+  53212131687 of 2e04c8047, index 2,566) 0.99, 1,052 ms, 104 and 128 ms. The page itself grew from 34,473 to 44,063 bytes as
+  sent, which costs one more round trip. The first record budget, 24,576 bytes, was
   set on 2026-12-09 from one `pnpm build` measured with brotli: the record island 21,244, 19,859,
   19,723 and 18,477 bytes at quality 3, 5, 9 and 11, the holding-date island 10,330, 9,592, 9,533 and
   8,982; the rule is 24,576 bytes while q5 is at most 20,480, otherwise q5 rounded up to the next KiB

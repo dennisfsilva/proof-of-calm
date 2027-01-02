@@ -118,8 +118,10 @@ The chart of a sample is read the same way, and its day stands in the same place
 how much more or less that was than what had been invested, and over how many purchases. That is the sentence of the app's
 chart (§7). A line stands on the day, with a dot on the value and one on what had been invested. What came after it
 fades towards the page's ground, as do the stripes not bought yet in the sample's strip, and the name of the highest day
-is away meanwhile. Only one of the two pictures speaks: when the other is read, the first goes back to rest, and the text at
-rest comes back once nobody reads. Without the script the chart is a picture with a name, and on paper it always is one.
+is away meanwhile. In the sample of eleven years a day's words can count more purchases than stripes stay strong, because
+a purchase sold since has no stripe: 30 November 2018 says "over 66 purchases", and 43 stripes stay.
+Only one of the two pictures speaks: when the other is read, the first goes back to rest, and the text at rest comes back
+once nobody reads. Without the script the chart is a picture with a name, and on paper it always is one.
 
 Under the chart a row of buttons says how far back it goes, with the ranges and the words of the app's chart (§7): All,
 1Y, 6M and 1M under three years of purchases, 5Y and 3Y too under eleven. A press changes the picture and never the
@@ -423,7 +425,8 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 - **Nothing is said by colour alone.** A stripe's age is in words, in a gap or in a notch as well; less and more are
   words and a sign.
 - Each stripe is a named thing for a screen reader: "Bitcoin, held for 2 years, 11 months. Bought 3 January 2024 for
-  €1,500.00." The chart reads aloud each day it draws, and has its table.
+  €1,500.00." The chart reads aloud each day it draws. The app's large chart has its table (§7); the
+  charts of the landing page have none.
 - The strip is one Tab stop, on the purchase where the keys were last, at first the one that always stands taller, else
   the newest. Before a script can answer, a sample's purchases are words and no stop. The keys of §9 go along it, and a
   long step is ten purchases. Escape puts the raised stripe down and keeps the place; pressed again, it closes the panel

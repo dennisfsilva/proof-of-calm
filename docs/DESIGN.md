@@ -556,7 +556,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   (solid, at 60 % and at 17 % of the ground's colour) and the stripe that stands up, out of sight until one does. The
   years stand in a row under it. A veil lies over the stripes not bought yet, in the page's ground at 76 %, from the
   middle of the gap before the first of them to the strip's right edge, over their words too, and over the row of years
-  from the tick of the first year that has none yet, so that no year's name is cut. It is there and
+  from the tick of the first year that has none yet, or from its name where that begins before the tick, so that no
+  year's name is cut. It is there and
   gone at once, no stripe moves or changes its shade, and it is for the eye alone: every stripe keeps its name, and the
   list over the veil answers as before. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
   three lines stays without, and when that is half of them or more, none speaks and the years are back. While amounts
@@ -709,7 +710,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
 - **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
   buttons that look like `Choice` (`sample-choice.tsx`) and need no script: a rule in `apps/web/src/next.css` shows the
   sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
-  its age line and the key, the chart of the whole record or, in its first weeks, the calendar, and whose closes these
+  its age line and the key, the chart, which opens on the whole record, or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it,
   and while a day of the chart is read, that day, what the purchases were worth and how that compares with what had been
