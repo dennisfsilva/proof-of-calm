@@ -1908,3 +1908,33 @@ the build prompt.
   browser's own language decides whether the day, the month or the year comes first. A rule that waited for the last
   digit of the year failed in two rounds. Answer once nothing more has come for a while, and try it key by key in all
   three orders (Chromium's `--lang`) and in an installed Firefox (#1062, three rounds; session 9, #880, 2027-01-01).
+- A guess of how wide a letter is decides what gets measured at all. The words that hold the room over a picture were
+  picked by guessed widths, a "1" as narrow as an "i"; the days that needed one line more had been dropped before
+  anything measured them. Pick by the typeface's own widths, word by word, in every type the line can be set in, and let
+  a browser test measure the table (`apps/web/src/site/landing/letter-widths.ts`). And a sweep from 300 px up at 100 %
+  says nothing of larger text: 393 px at 175 % is a page of 225 px (#1068; session 9, #880, 2027-01-01).
+- "Every day" of a chart is every day of the range that is drawn: a shorter one draws days that the whole record skips,
+  and some of those had the longest words. A sweep, a unit test and a browser test over a chart take all its ranges
+  (#1073; session 9, #880, 2027-01-01).
+- Search the documents for what a thing does and not for the name it has in the drawing. The veil over the stripes not
+  bought yet was put off because no document named it; `docs/UX.md` §7 had it in other words, and a reader of the
+  finished chart missed it at once (#1072; session 9, #880, 2027-01-01).
+- WebKit sends a `pointermove` when the page scrolls under a mouse that lies still, Chromium sends none: whoever scrolled
+  past lost the words on the page to whatever slid under the pointer. Compare the place with the last one heard
+  (`packages/ui/src/lib/read-mouse.ts`); `movementX` tells nothing, since Playwright's own moves have 0. A brief for
+  anything that answers a hover names this case, in WebKit (#1072; session 9, #880, 2027-01-01).
+- A test that guards a configuration loads it and asks what it resolves to. One that read `playwright.config.ts` as text
+  did not see a project that was added by reference. And browser tests are cut by project first: Playwright deals out
+  files by the number of their tests and not by minutes, and the iPhone's take twice as long as another project's
+  (#1067; session 9, #880, 2027-01-01).
+- In a drawing that a page stretches, a place is per cent and a way from an edge is px. A dot that had to stand 4.5 px
+  inside the picture was written as 1.41 % of the server's 320 px, and stood 18 px inside on a computer: before its script,
+  and on Firefox's paper. Write the place in per cent and the way as a `transform` (`packages/ui/src/lib/worth-shapes.ts`),
+  and hold an unmeasured drawing at 320, 680 and 1280 px (#1073; session 9, #880, 2027-01-01).
+- A listener that is added while an event is on its way does not hear that event. A second `beforeprint` listener counted
+  the page's day anew and so put a new strip on the page; the strip's own listener, which draws it for the sheet
+  (`watchPrinted` in `packages/ui/src/lib/picture-measure.ts`), came too late, and it printed at the window's width. Draw
+  nothing new during `beforeprint`, or lay out for the sheet what you drew in the same call (session 9, #880, 2027-01-02).
+- Playwright answers a `:has()` of CSS itself and asks every element of the page for it: on a page of 4,500 elements one
+  look took 1.2 s in CI's WebKit, and a test that looked 25 times went past its 30 s. Look among the few candidates with
+  `filter({ has })` (#1073; session 9, #880, 2027-01-02).
