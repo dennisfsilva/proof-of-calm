@@ -35,41 +35,42 @@ it('starts each part in a task of its own on the page’s one day, and moves the
     field.max,
   ];
   await import('./landing');
-  expect(seen(), 'nothing runs with the entry itself').toEqual(['1 year', '2 years', '9 months', '2026-10-20']);
+  expect(seen(), 'nothing runs with the entry itself').toEqual(['1 year', '5 years', '5 months', '2026-10-20']);
   expect(vi.getTimerCount()).toBeGreaterThan(0);
   vi.runAllTimers();
-  expect(seen()).toEqual(['2 years', '3 years', '9 months', '2027-10-20']);
+  expect(seen()).toEqual(['2 years', '6 years', '5 months', '2027-10-20']);
 
   const comeBackOn = (day: string, target: EventTarget, event: string) => {
     vi.setSystemTime(new Date(`${day}T12:00:00Z`));
     target.dispatchEvent(new Event(event));
   };
   comeBackOn('2027-11-20', document, 'visibilitychange');
-  expect(seen(), 'seen again').toEqual(['2 years, 1 month', '3 years', '10 months', '2027-11-20']);
-  comeBackOn('2028-01-04', window, 'pageshow');
-  expect(seen(), 'back from the browser’s memory').toEqual(['2 years, 2 months', '4 years', '', '2028-01-04']);
+  expect(seen(), 'seen again').toEqual(['2 years, 1 month', '6 years', '6 months', '2027-11-20']);
+  // The example is whole years old on this day, so the second line has nothing to say.
+  comeBackOn('2028-05-05', window, 'pageshow');
+  expect(seen(), 'back from the browser’s memory').toEqual(['2 years, 6 months', '7 years', '', '2028-05-05']);
   comeBackOn('2027-12-01', document, 'visibilitychange');
-  expect(seen(), 'a clock put back').toEqual(['2 years, 2 months', '4 years', '', '2028-01-04']);
+  expect(seen(), 'a clock put back').toEqual(['2 years, 6 months', '7 years', '', '2028-05-05']);
 
-  field.value = '2028-01-05';
+  field.value = '2028-05-06';
   field.dispatchEvent(new Event('input', { bubbles: true }));
   expect(none.textContent).toBe('That day has not come yet.');
-  comeBackOn('2028-01-05', document, 'visibilitychange');
+  comeBackOn('2028-05-06', document, 'visibilitychange');
   expect([none.textContent, ...seen()], 'the day has come').toEqual([
     '',
-    '2 years, 2 months',
+    '2 years, 6 months',
     'today',
     '',
-    '2028-01-05',
+    '2028-05-06',
   ]);
-  field.value = '2028-01-06';
-  comeBackOn('2028-01-06', field, 'input');
+  field.value = '2028-05-07';
+  comeBackOn('2028-05-07', field, 'input');
   expect([none.textContent, ...seen()], 'given past midnight on a page in view').toEqual([
     '',
-    '2 years, 2 months',
+    '2 years, 6 months',
     'today',
     '',
-    '2028-01-06',
+    '2028-05-07',
   ]);
 
   // A part that fails on the new day is reported and stops no other.

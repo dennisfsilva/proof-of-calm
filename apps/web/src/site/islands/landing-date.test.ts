@@ -8,6 +8,8 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import { AgeWords } from '../landing/age-words';
 import { Answer } from '../landing/answer';
 import { DateSection } from '../landing/date';
+import { EXAMPLE } from '../landing/example';
+import { longDate } from '../long-date';
 import { judge, startDate } from './landing-date';
 import { readAgeWords } from './landing-today';
 
@@ -106,8 +108,9 @@ describe('the field on the page', () => {
     expect(at('[data-tried]').hasAttribute('data-ready')).toBe(true);
     expect(at('[data-tried]').hasAttribute('data-own')).toBe(false);
     expect(input().max).toBe('2027-01-05');
-    expect(at('#tried-words').textContent).toBe('3 January 2024');
-    expect(told()).toBe('2024-01-03');
+    // In the field the day may break between its words.
+    expect(at('#tried-words').textContent).toBe(longDate('en')(EXAMPLE).replace(/\s/g, ' '));
+    expect(told()).toBe(EXAMPLE);
   });
 
   it('answers for what a browser kept in it', () => {
@@ -158,74 +161,74 @@ describe('the field on the page', () => {
       return told();
     });
   };
-  const EXAMPLE = '2024-01-03';
+  // The values below begin at the example, 5 May 2021: the part being typed is new, and the others are still its own.
 
   it.each([
     [
       'over another, in Chromium',
-      '2021-03-15',
+      '2024-03-15',
       [
         ['0', EXAMPLE],
-        ['3', '2024-03-03'],
-        ['1', '2024-03-01'],
-        ['5', '2024-03-15'],
+        ['3', '2021-03-05'],
+        ['1', '2021-03-01'],
+        ['5', '2021-03-15'],
         ['2', '0002-03-15'],
         ['0', '0020-03-15'],
         ['2', '0202-03-15'],
-        ['1', '2021-03-15'],
+        ['4', '2024-03-15'],
       ],
     ],
     [
       'with a day of one digit in Firefox, which sends it with the Tab and the year with its last digit',
-      '2021-03-02',
-      [['3', '2024-03-03'], ['2'], ['Tab', '2024-03-02'], ['2'], ['0'], ['2'], ['1', '2021-03-02']],
+      '2024-03-02',
+      [['3', '2021-03-05'], ['2'], ['Tab', '2021-03-02'], ['2'], ['0'], ['2'], ['4', '2024-03-02']],
     ],
     [
       'over one that does not exist',
-      '2021-11-30',
+      '2024-11-30',
       [
         ['1'],
-        ['1', '2024-11-03'],
+        ['1', '2021-11-05'],
         ['3'],
         ['1', ''],
         ['2'],
         ['0'],
         ['2'],
-        ['1', ''],
+        ['4', ''],
         ['ArrowLeft'],
-        ['3', '2021-11-03'],
-      ].concat([['0', '2021-11-30']]),
+        ['3', '2024-11-03'],
+      ].concat([['0', '2024-11-30']]),
     ],
     [
       'where the year comes first',
-      '2021-03-15',
+      '2024-03-15',
       [
-        ['2', '0002-01-03'],
-        ['0', '0020-01-03'],
-        ['2', '0202-01-03'],
-        ['1', '2021-01-03'],
-        ['0', '2021-01-03'],
-        ['3', '2021-03-03'],
-        ['1', '2021-03-01'],
-        ['5', '2021-03-15'],
+        ['2', '0002-05-05'],
+        ['0', '0020-05-05'],
+        ['2', '0202-05-05'],
+        ['4', '2024-05-05'],
+        ['0', '2024-05-05'],
+        ['3', '2024-03-05'],
+        ['1', '2024-03-01'],
+        ['5', '2024-03-15'],
       ],
     ],
-    ['as a day alone', '2024-01-05', [['ArrowRight'], ['0', ''], ['5', '2024-01-05']]],
+    ['as a day alone', '2021-05-03', [['ArrowRight'], ['0', ''], ['3', '2021-05-03']]],
     ['as a part that is cleared', '', [['Backspace', '']]],
     ['as a part that is cleared forwards', '', [['Delete', '']]],
     [
       'after the old one was cleared',
-      '2021-03-15',
+      '2024-03-15',
       [
         ['Backspace', ''],
         ['0'],
-        ['3', '2024-03-03'],
-        ['1', '2024-03-01'],
-        ['5', '2024-03-15'],
+        ['3', '2021-03-05'],
+        ['1', '2021-03-01'],
+        ['5', '2021-03-15'],
         ['2', '0002-03-15'],
         ['0', '0020-03-15'],
         ['2', '0202-03-15'],
-        ['1', '2021-03-15'],
+        ['4', '2024-03-15'],
       ],
     ],
   ] as [string, string, [string, string?][]][])('answers once a date typed %s', (_, last, steps) => {
@@ -239,11 +242,11 @@ describe('the field on the page', () => {
 
   it('follows at once with the day in words, and with the answer when who types leaves', () => {
     open();
-    typed([['3', '2024-03-03']]);
-    expect(at('#tried-words').textContent).toBe('3 March 2024');
+    typed([['3', '2021-03-05']]);
+    expect(at('#tried-words').textContent).toBe('5 March 2021');
     expect(told()).toBe(EXAMPLE);
     input().blur();
-    expect(told()).toBe('2024-03-03');
+    expect(told()).toBe('2021-03-05');
   });
 
   it('answers at once what is not typed: a step with a key, the picker, a wheel, and a paste', () => {
@@ -280,44 +283,44 @@ describe('the field on the page', () => {
   ])('waits for the year when a day of one digit, which Firefox held back, comes with %s', (_, leave) => {
     for (const [pause, answered] of [
       [250, EXAMPLE],
-      [1000, '2024-03-03'],
+      [1000, '2021-03-05'],
     ] as const) {
       open();
-      typed([['3', '2024-03-03'], ['2']]);
+      typed([['3', '2021-03-05'], ['2']]);
       vi.advanceTimersByTime(pause - 250);
       expect(told(), `${pause} ms after the 2`).toBe(answered);
       leave();
-      give('2024-03-02');
-      const after = [told(), ...typed([['2'], ['0'], ['2'], ['1', '2021-03-02']])];
+      give('2021-03-02');
+      const after = [told(), ...typed([['2'], ['0'], ['2'], ['4', '2024-03-02']])];
       expect(new Set(after), 'no answer on the way').toEqual(new Set([answered]));
       vi.advanceTimersByTime(650);
-      expect(told()).toBe('2021-03-02');
+      expect(told()).toBe('2024-03-02');
       document.body.replaceChildren();
     }
   });
 
   it('answers a date chosen with a pointer 900 ms after it where digits came before, and at once in a new visit', () => {
     open();
-    typed([['3', '2024-03-03']]);
+    typed([['3', '2021-03-05']]);
     vi.advanceTimersByTime(5000);
     click();
-    give('2024-07-01');
-    expect(told()).toBe('2024-03-03');
+    give('2021-07-01');
+    expect(told()).toBe('2021-03-05');
     vi.advanceTimersByTime(900);
-    expect(told()).toBe('2024-07-01');
+    expect(told()).toBe('2021-07-01');
     input().blur();
     input().focus();
     click();
-    give('2024-07-02');
-    expect(told()).toBe('2024-07-02');
+    give('2021-07-02');
+    expect(told()).toBe('2021-07-02');
   });
 
   it('still counts as typing over the keys that only move', () => {
     open();
     input().focus();
     for (const key of ['Tab', 'Shift', 'ArrowLeft', 'ArrowRight', '/', '.', '-']) {
-      give('2024-03-03', '3');
-      give('2024-03-02', key);
+      give('2021-03-05', '3');
+      give('2021-03-02', key);
       expect(told(), key).toBe(EXAMPLE);
     }
   });
@@ -355,8 +358,8 @@ describe('the field on the page', () => {
   it('says it at once to who leaves the field', () => {
     open();
     input().focus();
-    give('0202-01-03', '2');
-    expect(told()).toBe('2024-01-03');
+    give('0202-05-05', '2');
+    expect(told()).toBe(EXAMPLE);
     input().blur();
     expect(told()).toBe(SAID.en.empty);
   });
@@ -366,7 +369,7 @@ describe('the field on the page', () => {
     const own = () => at('[data-tried]').hasAttribute('data-own');
     give('2015-11-30');
     expect(own()).toBe(true);
-    give('2024-01-03');
+    give(EXAMPLE);
     expect(own()).toBe(false);
     // A value that has no answer leaves the last one on paper, and the line that is true of it.
     for (const none of ['', '2027-01-01', '2009-01-02']) {
