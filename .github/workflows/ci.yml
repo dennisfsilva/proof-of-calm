@@ -20,9 +20,9 @@
 # bundle secret scan and Today's application code (`node tools/size/today.ts`; weaker since Today's
 # code-splitting group put vendor and app code in one chunk, its method and budget kept: the lighthouse
 # job's script budget replaces the lost margin, docs/ENGINEERING.md §4) and the check that neither app
-# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and six e2e-shard jobs
-# run the Playwright matrix on it, its projects in three groups of two parts each (Playwright's --project
-# and --shard=i/2, 45 min each; once a green part passes 25 min, its group gets one more part); the
+# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and eight e2e-shard jobs
+# run the Playwright matrix on it, its projects in three groups of two, three and three parts (Playwright's --project
+# and --shard=i/n, 45 min each; once a green part passes 25 min, its group gets one more part); the
 # e2e-visual job, the required check, passes when the build and every part passed and is skipped when they are. lighthouse: the budgets against the local
 # build, on push to main (on a branch before a merge, `gh workflow run lighthouse-branch.yml --ref <branch>` runs the same steps), never on
 # a pull request (lighthouse-vercel.yml measures production at Vercel by itself, a preview by dispatch); every
@@ -426,15 +426,19 @@ jobs:
         include:
           - { group: iphone, projects: iphone, part: 1, parts: 2 }
           - { group: iphone, projects: iphone, part: 2, parts: 2 }
-          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 1, parts: 2 }
-          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 2, parts: 2 }
-          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 1, parts: 2 }
-          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 2, parts: 2 }
+          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 1, parts: 3 }
+          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 2, parts: 3 }
+          - { group: android-desktop, projects: android-small desktop desktop-wide, part: 3, parts: 3 }
+          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 1, parts: 3 }
+          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 2, parts: 3 }
+          - { group: tablet-zoom-motion, projects: tablet zoom-125 reduced-motion, part: 3, parts: 3 }
     # Measured on 2027-01-01 in the green run of #1065 (53171631161), five shards of the whole matrix: 24, 27,
     # 16, 16 and 17 minutes. Playwright cuts its list, project by project, into near-equal counts of tests and
     # not of minutes, and iphone's tests (WebKit) took 43 minutes in sum, each other project's 20 to 25: the
     # shard with most of iphone stayed the slowest in six, seven or eight too. So iphone is a group of its own.
     # By the durations of that run, the other six as one group of four parts have a slower slowest part than these.
+    # On 2027-01-02, in the green run 53223009511 of #1073, tablet-zoom-motion 1/2 took 26.9 minutes and android-desktop
+    # 1/2 25.9: three parts each. A cheaper lookup took about 40 % off the strips' tests and left both over the limit.
     # Each part keeps the 45-minute limit; once a green part passes 25 min, its group gets one more part. Of the
     # e2e jobs the ruleset requires only e2e-visual (docs/OWNER-SETUP.md §1), so it needs no change with them.
     timeout-minutes: 45

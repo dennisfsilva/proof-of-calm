@@ -177,3 +177,10 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   its own, the other six projects are two groups of three, and each group runs in two parts. Once a green
   part passes 25 minutes, its group gets one more part. `tools/lighthouse/workflows.test.ts` holds that
   every project stands in exactly one group and that each group's parts are whole.
+
+## Corrections recorded on 2027-01-02
+
+- **The last correction of 2027-01-01: "They are six" and "each group runs in two parts".** They are eight: `iphone`
+  stays in two parts, and the other two groups run in three each by the rule there. In the green run 53223009511 of
+  2027-01-02 the first part of `tablet`, `zoom-125` and `reduced-motion` took 26.9 minutes and the first of
+  `android-small`, `desktop` and `desktop-wide` 25.9.
